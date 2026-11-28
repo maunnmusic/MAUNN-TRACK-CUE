@@ -13,18 +13,19 @@ MAUNN is connected to the Supabase project configured in `supabase-config.js`. T
 
 Never put a Supabase **Secret** key or legacy **service_role** key in `supabase-config.js`, the renderer, or any public GitHub file.
 
-## 2. Create the Social Center database and private ZIP bucket
+## 2. Create the Social Center database and storage buckets
 
 1. In Supabase, open **SQL Editor → New query**.
-2. Copy the complete contents of `supabase/migrations/20261128_social_center.sql` from GitHub and run it.
-3. Confirm the migration created `profiles`, `friend_requests`, `chat_messages`, `file_shares`, `app_admins`, `app_bans`, and the private `friend-zip-shares` Storage bucket.
-4. In **Authentication → Providers → Email**, enable **Allow new users to sign up** and decide whether **Confirm email** should be enabled. With confirmation enabled, a new account must click the email link, return to MAUNN, and then sign in.
-5. In **Authentication → URL Configuration**, set **Site URL** to:
+2. Run the original migration `supabase/migrations/20261128_social_center.sql` if it has not already been applied.
+3. Run the new migration `supabase/migrations/20261129_social_center_v2.sql`. This adds editable public profiles, profile-logo storage, admin role markers, persistent friend/message notifications, and announcement broadcasts.
+4. Confirm both migrations have completed successfully. The project should contain the original private `friend-zip-shares` bucket and the new public `profile-logos` bucket.
+5. In **Authentication → Providers → Email**, enable **Allow new users to sign up** and decide whether **Confirm email** should be enabled. With confirmation enabled, users click the email link, return to MAUNN, and sign in.
+6. In **Authentication → URL Configuration**, set **Site URL** to:
    `https://github.com/maunnmusic/MAUNN-TRACK-CUE/releases/latest`
-   Add this same exact URL under **Redirect URLs**. MAUNN sends confirmation links back to this release page after Supabase verifies the email; return to the desktop app and sign in manually.
-7. Configure custom SMTP under **Authentication → Emails → SMTP Settings** before allowing ordinary users to register. Verify your sender address with your SMTP provider. The confirmation redirect should be `https://github.com/maunnmusic/MAUNN-TRACK-CUE/releases/latest` and must appear under allowed Redirect URLs.
+   Add this exact URL under **Redirect URLs** as well.
+7. In **Authentication → Emails → SMTP Settings**, enable custom SMTP and enter your verified sender's SMTP credentials. Use the sender address that your provider has authorized.
 
-The migration applies Row Level Security to profiles, friend requests, messages, file-share records and storage objects. All Chat is visible to signed-in, non-banned members. Direct messages and ZIP shares are restricted to accepted friends. ZIP uploads are limited to 25 MB.
+The policies restrict profiles to signed-in members, restrict profile-logo uploads to each user's own folder, keep ZIP sharing private between friends, and restrict announcement publishing to admins. Direct messages and friend requests generate persistent unread notifications; announcements generate pop-ups across MAUNN workspaces.
 
 ## 3. Deploy the admin Edge Functions
 
