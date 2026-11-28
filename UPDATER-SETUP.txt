@@ -1,30 +1,42 @@
-MAUNN APP SUITE — GitHub auto-updater setup
+MAUNN APP SUITE — Version 1.0.6
 
 Repository: https://github.com/maunnmusic/MAUNN-TRACK-CUE
-Current source version: 1.0.5
 
-APP CONTENTS
-The app now opens to a workspace chooser:
-- MAUNN TRACK CUE — existing cue list, review, Discord and Twitch features.
-- MAUNN PRODUCTION TOOLS — MIDI generator, WAV/MP3-to-MIDI melody converter and FL Studio shortcut reference, with a green/purple/grey theme.
+APP SELECTOR
+The app now starts at MAUNN LOGIN. After signing in, the MAUNN APP CENTER offers:
+- MAUNN TRACK CUE
+- MAUNN PRODUCTION TOOLS
+- MAUNN SOCIAL CENTER
 
-MIDI GENERATOR
-Enter BPM, key, length in bars, genre and optional artist mood reference. Exports an original 4-track MIDI file (chords, bass, melody and drums). Artist reference influences variation only; it does not copy existing melodies.
+PRODUCTION TOOLS
+- Uses the same Granse, Brigends Expanded and Phonk fonts as Track Cue.
+- MIDI content choices: Chords, Bassline, Melody, Arpeggio, Chords + Melody.
+- Also asks for BPM, key, bars, genre and optional artist mood reference.
+- Audio-to-MIDI is a best-effort monophonic lead pitch detector, not polyphonic stem separation; it analyses up to 45 seconds.
+- FL Studio shortcut reference has 222 searchable entries.
 
-WAV / MP3 TO MIDI
-Offline best-effort monophonic pitch-line detection. Not polyphonic transcription or instrument separation. First 45 seconds are analysed; clean solo melodies/bass lines work best.
+ONLINE ACCOUNTS AND SOCIAL CENTER
+The account service is not yet connected to a Supabase project. The URL and public publishable key in supabase-config.js are intentionally empty, so the login screen blocks access instead of creating fake/local-only accounts.
 
-FL STUDIO SHORTCUTS
-Searchable list based on Image-Line's published keyboard/mouse reference. Shortcuts can vary by window/plugin, and Image-Line says its reference is not exhaustive.
-Reference: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm
+Complete SUPABASE-SETUP.md:
+1) Create a Supabase project.
+2) Fill supabase-config.js with the project URL and sb_publishable_... key (never a secret key).
+3) Run supabase/migrations/20261128_social_center.sql in the Supabase SQL Editor.
+4) Enable email signup and email confirmation. Configure a production SMTP sender.
+5) Add GitHub Actions repository secrets SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF.
+6) Run GitHub Actions workflow "Deploy MAUNN Social Center backend".
+7) Register and confirm your own account, then run SUPABASE-BOOTSTRAP-ADMIN.sql with your registered email to grant the first Admin role.
 
-PUBLISH THE UPDATE
-1) Open the repository's Actions tab.
-2) Select "Build and publish MAUNN TRACK CUE (Windows)".
-3) Click "Run workflow", keep branch main, and start it.
-4) Wait for the Windows job to finish successfully.
-5) GitHub Actions publishes v1.0.5 and MAUNN-TRACK-CUE-Setup-1.0.5.exe with latest.yml and the blockmap.
-6) Existing updater-enabled installs will detect, download and offer to install 1.0.5.
+SUPABASE-BOOTSTRAP-ADMIN.sql contains a placeholder email; replace it only in the Supabase SQL Editor. Do not commit your personal email or service/secret keys to the repository.
 
-Older 1.0.0 installations do not have the updater and must first install the 1.0.1 bootstrap installer manually.
-No GitHub token is embedded in the app; GitHub Actions uses its temporary repository token to publish.
+APP SECURITY
+- Supabase Auth handles passwords.
+- Each account has a UUID user ID and unique username.
+- Remember Me uses Electron encrypted safeStorage; unchecked means memory-only until app closes.
+- Main Electron process checks authentication and ban status before opening workspaces.
+- RLS restricts private messages and ZIP sharing to accepted friends.
+- ZIP share limit: 25 MB, private bucket.
+- Admin actions run server-side and require an existing Admin role. The app client cannot promote itself.
+
+PUBLISH THE WINDOWS UPDATE
+After the Supabase project is configured, open GitHub Actions and run "Build and publish MAUNN TRACK CUE (Windows)" on main. The workflow publishes MAUNN-TRACK-CUE-Setup-1.0.6.exe, latest.yml and the blockmap as release v1.0.6.
