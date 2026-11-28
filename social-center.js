@@ -53,7 +53,8 @@ async function guardSession(){
   $('currentUsername').textContent=String(profile.username||'MAUNN MEMBER').toUpperCase();
   $('profileUsername').textContent=String(profile.username||'MAUNN MEMBER').toUpperCase();
   $('profileSummary').textContent=profile.description||'Customize your logo, bio and music/social links in Account Settings.';
-  if(profile.avatar_url)$('userAvatar').innerHTML='<img src="'+escapeHtml(profile.avatar_url)+'" alt="">';
+  const ownLogo=profileLogoUrl(profile.avatar_url);
+  if(ownLogo)$('userAvatar').innerHTML='<img src="'+escapeHtml(ownLogo)+'" alt="">';
   else $('userAvatar').textContent=(profile.username[0]||'M').toUpperCase();
   $('adminTabButton').classList.toggle('hidden',!isAdmin);
   return true;
@@ -65,6 +66,20 @@ async function queryProfiles(ids){
   const {data,error}=await supabaseClient.from('profiles').select('id,username,avatar_url,description,soundcloud_url,spotify_url,twitch_url,is_admin,created_at').in('id',unique);
   if(error)throw error;
   return new Map((data||[]).map(row=>[row.id,row]));
+}
+function profileLogoUrl(value){
+  try{
+    const url=new URL(String(value||''));
+    const allowed=String(cfg.url||'').replace(/\/$/,'')+'/storage/v1/object/public/profile-logos/';
+    return url.protocol==='https:'&&url.href.startsWith(allowed)?url.href:'';
+  }catch{return ''}
+}
+function externalProfileUrl(value,domain){
+  try{
+    const url=new URL(String(value||''));
+    const host=url.hostname.toLowerCase().replace(/^www\./,'');
+    return url.protocol==='https:'&&(host===domain||host.endsWith('.'+domain))?url.href:'';
+  }catch{return ''}
 }
 function userNameButton(id,name){
   return '<button class="profile-name-button" type="button" data-view-profile="'+id+'">'+escapeHtml(String(name||'MAUNN MEMBER').toUpperCase())+'</button>';
@@ -91,11 +106,15 @@ async function viewProfile(profileId){
     $('profilePublicName').textContent=String(row.username||'MAUNN MEMBER').toUpperCase();
     $('profilePublicRole').textContent=row.is_admin?'MAUNN ADMIN':'MAUNN MEMBER';
     $('profilePublicDescription').textContent=row.description||'This member has not added a description yet.';
-    $('profilePublicAvatar').innerHTML=row.avatar_url?'<img src="'+escapeHtml(row.avatar_url)+'" alt="">':escapeHtml((row.username||'M').slice(0,1).toUpperCase());
+    const logoUrl=profileLogoUrl(row.avatar_url);
+    $('profilePublicAvatar').innerHTML=logoUrl?'<img src="'+escapeHtml(logoUrl)+'" alt="">':escapeHtml((row.username||'M').slice(0,1).toUpperCase());
     const links=[];
-    if(row.soundcloud_url)links.push('<a class="profile-link" href="'+escapeHtml(row.soundcloud_url)+'" target="_blank" rel="noreferrer">SOUNDCLOUD</a>');
-    if(row.spotify_url)links.push('<a class="profile-link" href="'+escapeHtml(row.spotify_url)+'" target="_blank" rel="noreferrer">SPOTIFY</a>');
-    if(row.twitch_url)links.push('<a class="profile-link" href="'+escapeHtml(row.twitch_url)+'" target="_blank" rel="noreferrer">TWITCH</a>');
+    const soundcloudUrl=externalProfileUrl(row.soundcloud_url,'soundcloud.com');
+    const spotifyUrl=externalProfileUrl(row.spotify_url,'spotify.com');
+    const twitchUrl=externalProfileUrl(row.twitch_url,'twitch.tv');
+    if(soundcloudUrl)links.push('<a class="profile-link" href="'+escapeHtml(soundcloudUrl)+'" target="_blank" rel="noreferrer">SOUNDCLOUD</a>');
+    if(spotifyUrl)links.push('<a class="profile-link" href="'+escapeHtml(spotifyUrl)+'" target="_blank" rel="noreferrer">SPOTIFY</a>');
+    if(twitchUrl)links.push('<a class="profile-link" href="'+escapeHtml(twitchUrl)+'" target="_blank" rel="noreferrer">TWITCH</a>');
     $('profilePublicLinks').innerHTML=links.length?links.join(''):'<span class="row-meta">No connected profiles added yet.</span>';
     $('editOwnProfile').classList.toggle('hidden',profileId!==user.id);
     $('profileMessage').classList.add('hidden');
@@ -131,7 +150,7 @@ async function refreshFriends(){
     $('friendList').innerHTML=accepted.length?accepted.map(row=>{
       const friendId=row.from_user===user.id?row.to_user:row.from_user;
       const peer=profiles.get(friendId);
-      return '<div class="friend-row"><div class="avatar">'+(peer?.avatar_url?'<img src="'+escapeHtml(peer.avatar_url)+'" alt="">':escapeHtml((peer?.username||'M').slice(0,1).toUpperCase()))+'</div><div class="row-info"><div class="row-title">'+userNameButton(friendId,peer?.username||'Unknown user')+(peer?.is_admin?'<span class="badge admin">ADMIN</span>':'')+'</div><div class="row-meta">MAUNN FRIEND</div></div><div class="row-actions"><button class="mini" data-view-profile="'+friendId+'">PROFILE</button><button class="mini purple" data-open-dm="'+friendId+'">MESSAGE</button></div></div>';
+      return '<div class="friend-row"><div class="avatar">'+(profileLogoUrl(peer?.avatar_url)?'<img src="'+escapeHtml(profileLogoUrl(peer?.avatar_url))+'" alt="">':escapeHtml((peer?.username||'M').slice(0,1).toUpperCase()))+'</div><div class="row-info"><div class="row-title">'+userNameButton(friendId,peer?.username||'Unknown user')+(peer?.is_admin?'<span class="badge admin">ADMIN</span>':'')+'</div><div class="row-meta">MAUNN FRIEND</div></div><div class="row-actions"><button class="mini" data-view-profile="'+friendId+'">PROFILE</button><button class="mini purple" data-open-dm="'+friendId+'">MESSAGE</button></div></div>';
     }).join(''):'<div class="empty">You have not added any friends yet.</div>';
     $('incomingRequests').onclick=async event=>{
       const accept=event.target.closest('[data-accept]'),reject=event.target.closest('[data-reject]');
@@ -410,7 +429,8 @@ document.addEventListener('maunn:profile-updated',event=>{
   $('currentUsername').textContent=String(profile.username||'MAUNN MEMBER').toUpperCase();
   $('profileUsername').textContent=String(profile.username||'MAUNN MEMBER').toUpperCase();
   $('profileSummary').textContent=profile.description||'Customize your logo, bio and music/social links in Account Settings.';
-  if(profile.avatar_url)$('userAvatar').innerHTML='<img src="'+escapeHtml(profile.avatar_url)+'" alt="">';
+  const updatedLogo=profileLogoUrl(profile.avatar_url);
+  if(updatedLogo)$('userAvatar').innerHTML='<img src="'+escapeHtml(updatedLogo)+'" alt="">';
   else $('userAvatar').textContent=(profile.username[0]||'M').toUpperCase();
   if(viewedProfileId===user.id)viewProfile(user.id);
 });
