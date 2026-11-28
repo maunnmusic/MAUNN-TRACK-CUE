@@ -1,25 +1,30 @@
-MAUNN TRACK CUE — GitHub auto-updater setup
+MAUNN APP SUITE — GitHub auto-updater setup
 
 Repository: https://github.com/maunnmusic/MAUNN-TRACK-CUE
+Current source version: 1.0.5
 
-VERSION 1.0.4 — COUNTER THEME POLISH
-- Hide the counter chase SVG overlay by default so it does not appear as black boxes in the original theme. It is enabled only in blue theme.
-- Make the blue perimeter chase slower and more subtle: a fine trail, softer halo, and restrained leading highlight.
+APP CONTENTS
+The app now opens to a workspace chooser:
+- MAUNN TRACK CUE — existing cue list, review, Discord and Twitch features.
+- MAUNN PRODUCTION TOOLS — MIDI generator, WAV/MP3-to-MIDI melody converter and FL Studio shortcut reference, with a green/purple/grey theme.
 
-PUBLISH THE UPDATE:
+MIDI GENERATOR
+Enter BPM, key, length in bars, genre and optional artist mood reference. Exports an original 4-track MIDI file (chords, bass, melody and drums). Artist reference influences variation only; it does not copy existing melodies.
+
+WAV / MP3 TO MIDI
+Offline best-effort monophonic pitch-line detection. Not polyphonic transcription or instrument separation. First 45 seconds are analysed; clean solo melodies/bass lines work best.
+
+FL STUDIO SHORTCUTS
+Searchable list based on Image-Line's published keyboard/mouse reference. Shortcuts can vary by window/plugin, and Image-Line says its reference is not exhaustive.
+Reference: https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm
+
+PUBLISH THE UPDATE
 1) Open the repository's Actions tab.
 2) Select "Build and publish MAUNN TRACK CUE (Windows)".
 3) Click "Run workflow", keep branch main, and start it.
 4) Wait for the Windows job to finish successfully.
-5) GitHub Actions publishes v1.0.4 with MAUNN-TRACK-CUE-Setup-1.0.4.exe, latest.yml, and the blockmap.
-6) Existing updater-enabled installs will detect, download, and offer to install 1.0.4.
+5) GitHub Actions publishes v1.0.5 and MAUNN-TRACK-CUE-Setup-1.0.5.exe with latest.yml and the blockmap.
+6) Existing updater-enabled installs will detect, download and offer to install 1.0.5.
 
-Older 1.0.0 installations do not contain the updater and must first install the 1.0.1 bootstrap version manually.
-
-FUTURE UPDATES:
-1) Increase package.json version (e.g. 1.0.4 to 1.0.5).
-2) Commit app changes to main.
-3) Publish a matching version tag to start the workflow, or run the workflow manually.
-4) The app checks, downloads, and shows INSTALL & RESTART.
-
-No GitHub token is embedded in the app. GitHub Actions uses its temporary repository token to publish the installer and metadata.
+Older 1.0.0 installations do not have the updater and must first install the 1.0.1 bootstrap installer manually.
+No GitHub token is embedded in the app; GitHub Actions uses its temporary repository token to publish.
