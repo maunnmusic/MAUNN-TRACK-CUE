@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAUNN SOCIAL CENTER</title>
+<style>
+@font-face{font-family:"Granse";src:url("Granse-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Granse";src:url("Granse-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Brigends Expanded";src:url("Brigends-Expanded.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Phonk";src:url("Phonk-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+:root{color-scheme:dark;--purple:#b49cff;--green:#91e4ad;--grey:#9aa0ad;--bg:#101218;--panel:#1a1c25;--line:#ffffff20}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 30% -10%,#30284a 0,#171922 45%,#0c0e13 100%);color:#eef0f4;font:14px/1.5 "Granse",Segoe UI,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+.top{display:flex;align-items:center;gap:16px;padding:13px clamp(16px,3vw,42px);border-bottom:1px solid #ffffff1b;background:#0d1018dc;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.logo{width:min(220px,22vw);height:58px;object-fit:contain;object-position:left center}
+.brandmeta{flex:1;min-width:0}
+.kicker{color:var(--purple);font-size:9px;letter-spacing:.24em;font-weight:900}
+h1{font:400 clamp(16px,2vw,21px)/1.2 "Brigends Expanded",Impact,sans-serif;margin:2px 0 0;letter-spacing:.07em}
+.userbar{display:flex;flex-direction:column;align-items:flex-end;gap:2px;max-width:340px}
+.username{font-size:12px;color:#fff;font-weight:700}
+.userid{font-size:9px;color:#8b91a0;max-width:310px;overflow-wrap:anywhere}
+.topactions{display:flex;gap:7px;margin-left:8px}
+.btn{border:1px solid #ffffff2c;background:#242733;color:#e6e8ef;border-radius:7px;padding:9px 12px;font:400 10px "Brigends Expanded",sans-serif;letter-spacing:.06em;cursor:pointer}
+.btn:hover{border-color:#ffffff66;filter:brightness(1.1)}
+.btn-purple{background:#9479dd;border-color:#9479dd;color:#fff}
+.btn-green{background:#91e4ad;border-color:#91e4ad;color:#102319}
+.btn-danger{background:#5d2d38;border-color:#8f4454;color:#fff}
+.tabs{display:flex;gap:7px;padding:15px clamp(16px,3vw,42px) 0;flex-wrap:wrap}
+.tab{border:1px solid #ffffff24;background:#1a1c25;color:#aeb3c0;padding:10px 14px;border-radius:8px 8px 0 0;font:400 10px "Brigends Expanded",sans-serif;letter-spacing:.06em;cursor:pointer}
+.tab.active{background:#232632;color:var(--purple);border-color:#b49cff77;box-shadow:0 -3px 17px #b49cff15}
+main{max-width:1500px;margin:0 auto;padding:17px clamp(16px,3vw,42px) 45px}
+.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.card{border:1px solid var(--line);border-radius:12px;background:linear-gradient(150deg,#20232d,#171922);padding:18px;box-shadow:0 18px 46px #0004;min-width:0}
+.card h2{font:400 13px "Brigends Expanded",Impact,sans-serif;letter-spacing:.08em;margin:0 0 5px}
+.lede{color:#9da3b1;font-size:11px;margin:0 0 15px}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:10px;letter-spacing:.1em;font-weight:700;color:#c2c5cf}
+.field input,.field select,.compose textarea{width:100%;background:#10131c;border:1px solid #ffffff27;border-radius:7px;padding:10px 11px;color:#f2f3f7;outline:none}
+.field input:focus,.field select:focus,.compose textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #b49cff18}
+.stack{display:flex;flex-direction:column;gap:8px}
+.result-row,.friend-row,.request-row,.user-row{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #ffffff18;background:#141720;border-radius:8px;min-width:0}
+.row-info{flex:1;min-width:0}
+.row-title{font-weight:700;font-size:12px;color:#f0f0f5;overflow-wrap:anywhere}
+.row-meta{font-size:9px;color:#8990a0;overflow-wrap:anywhere}
+.row-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.mini{border:1px solid #ffffff24;background:#2b2f3a;color:#e5e7ec;border-radius:6px;padding:6px 8px;font-size:9px;cursor:pointer}
+.mini.purple{background:#483c63;border-color:#7966a9;color:#fff}
+.mini.green{background:#254937;border-color:#4b8b68;color:#c6f6d5}
+.mini.red{background:#542d38;border-color:#8b4b5d;color:#ffdce4}
+.empty{border:1px dashed #ffffff25;border-radius:8px;padding:18px;text-align:center;color:#8990a0;font-size:11px}
+.status{min-height:18px;margin-top:10px;font-size:10px;color:#9da3b1}
+.status.error{color:#ff9b9b}.status.good{color:var(--green)}
+.profile-card{display:flex;gap:12px;align-items:center;border:1px solid #b49cff33;background:#b49cff0b;border-radius:9px;padding:13px;margin-bottom:15px}
+.avatar{width:38px;height:38px;flex:0 0 auto;border-radius:11px;background:linear-gradient(135deg,#b49cff,#91e4ad);color:#1a1b26;display:grid;place-items:center;font:400 15px "Brigends Expanded",sans-serif}
+.profile-id{font:10px "Phonk",monospace;color:#b8aacd;overflow-wrap:anywhere}
+.chat-shell{border:1px solid #ffffff1f;border-radius:10px;background:#11141c;overflow:hidden;display:flex;flex-direction:column;height:min(62vh,610px);min-height:390px}
+.chat-head{padding:12px 14px;border-bottom:1px solid #ffffff1a;display:flex;align-items:center;justify-content:space-between}
+.chat-head strong{font:400 11px "Brigends Expanded",sans-serif;letter-spacing:.06em}
+.chat-head span{font-size:9px;color:#9198a6}
+.messages{padding:12px;display:flex;flex-direction:column;gap:8px;overflow:auto;flex:1}
+.message{max-width:min(80%,680px);padding:9px 11px;border:1px solid #ffffff17;border-radius:9px;background:#20232d;align-self:flex-start}
+.message.mine{align-self:flex-end;background:#342c48;border-color:#b49cff3e}
+.message-meta{font-size:9px;color:#a6a1b7;display:flex;gap:8px;margin-bottom:3px}
+.message-body{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;color:#f1f1f6}
+.attachment{display:inline-flex;margin-top:7px;color:#c4b3ff;font-size:10px;text-decoration:none;border:1px solid #9a81d855;padding:6px 8px;border-radius:6px}
+.compose{padding:10px;display:flex;gap:8px;border-top:1px solid #ffffff1a;background:#191c26}
+.compose textarea{resize:vertical;min-height:43px;max-height:100px;flex:1}
+.chat-compose-btn{align-self:stretch;min-width:90px}
+.zip-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#191c26}
+.zip-tools input{max-width:100%;font-size:10px;color:#adb2bf}
+.admin-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.admin-label{font-size:9px;color:#ffbdc7;letter-spacing:.18em}
+.users-list{display:flex;flex-direction:column;gap:8px}
+.user-row.banned{border-color:#a64f5b55;background:#321c25}
+.badge{display:inline-block;font-size:8px;letter-spacing:.08em;padding:3px 6px;border-radius:5px;background:#34313f;color:#c7b7ef;margin-left:6px}
+.badge.admin{background:#3b493e;color:#b7ebc4}.badge.banned{background:#5c2d37;color:#ffbac5}
+#adminTabButton{color:#ffb8c3}
+.footer{border-top:1px solid #ffffff16;margin:22px clamp(16px,3vw,42px) 0;padding:12px 0 20px;color:#71798a;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.hidden{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.top{flex-wrap:wrap}.logo{width:170px}.userbar{margin-left:auto}.topactions{margin-left:auto}.chat-shell{height:56vh}}
+@media(max-width:560px){.top{gap:10px}.brandmeta{flex-basis:calc(100% - 195px)}.userbar{align-items:flex-start;max-width:100%;width:100%}.topactions{width:100%;margin:0}.row-actions{justify-content:flex-start}.message{max-width:92%}.chat-compose-btn{min-width:66px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="maunn-app-center-logo.webp" alt="MAUNN Social Center">
+  <div class="brandmeta"><div class="kicker">MAUNN COMMUNITY</div><h1>SOCIAL CENTER</h1></div>
+  <div class="userbar"><div class="username" id="currentUsername">Loading profile…</div><div class="userid" id="currentUserId"></div></div>
+  <div class="topactions"><button class="btn" id="socialHome">APP CENTER</button><button class="btn btn-danger" id="socialLogout">LOG OUT</button></div>
+</header>
+<nav class="tabs">
+  <button class="tab active" data-tab="friends">FRIENDS</button>
+  <button class="tab" data-tab="all-chat">ALL CHAT</button>
+  <button class="tab" data-tab="direct">DIRECT MESSAGES</button>
+  <button class="tab hidden" id="adminTabButton" data-tab="admin">ADMIN</button>
+</nav>
+<main>
+<section class="panel active" id="panel-friends">
+  <div class="profile-card"><div class="avatar" id="userAvatar">M</div><div class="row-info"><div class="row-title" id="profileUsername">Your MAUNN profile</div><div class="row-meta">Your user ID is your unique account identifier. Share it with friends only when needed.</div><div class="profile-id" id="profileUuid"></div></div></div>
+  <div class="grid">
+    <div class="card">
+      <h2>FIND PEOPLE</h2><p class="lede">Search by exact username and send a friend request.</p>
+      <div class="field"><label for="friendSearch">USERNAME</label><input id="friendSearch" maxlength="24" placeholder="Search a username"></div>
+      <button class="btn btn-purple" id="searchFriends">SEARCH USERS</button>
+      <div class="stack" id="searchResults" style="margin-top:12px"><div class="empty">Search for a username to find friends.</div></div>
+      <div class="status" id="friendSearchStatus"></div>
+    </div>
+    <div class="card">
+      <h2>FRIEND REQUESTS</h2><p class="lede">Accept or reject requests sent to you.</p>
+      <div class="stack" id="incomingRequests"><div class="empty">No pending requests.</div></div>
+      <h2 style="margin-top:22px">YOUR FRIENDS</h2><p class="lede">Open a direct conversation with a friend.</p>
+      <div class="stack" id="friendList"><div class="empty">You have not added any friends yet.</div></div>
+      <div class="status" id="friendsStatus"></div>
+    </div>
+  </div>
+</section>
+<section class="panel" id="panel-all-chat">
+  <div class="card">
+    <h2>ALL CHAT</h2><p class="lede">The MAUNN community room. Only signed-in, non-banned accounts can read or post.</p>
+    <div class="chat-shell">
+      <div class="chat-head"><strong>MAUNN COMMUNITY CHAT</strong><span>PUBLIC TO SIGNED-IN MEMBERS</span></div>
+      <div class="messages" id="globalMessages"><div class="empty">Loading community messages…</div></div>
+      <div class="compose"><textarea id="globalMessageText" maxlength="3000" rows="2" placeholder="Write a message…"></textarea><button class="btn btn-purple chat-compose-btn" id="sendGlobal">SEND</button></div>
+    </div>
+    <div class="status" id="globalStatus"></div>
+  </div>
+</section>
+<section class="panel" id="panel-direct">
+  <div class="card">
+    <h2>DIRECT MESSAGES</h2><p class="lede">Private chat and ZIP project sharing with accepted friends.</p>
+    <div class="field"><label for="directFriend">CHOOSE FRIEND</label><select id="directFriend"><option value="">Select a friend…</option></select></div>
+    <div class="chat-shell">
+      <div class="chat-head"><strong id="directChatTitle">YOUR CONVERSATION</strong><span>PRIVATE BETWEEN FRIENDS</span></div>
+      <div class="messages" id="directMessages"><div class="empty">Choose a friend to open a conversation.</div></div>
+      <div class="compose"><textarea id="directMessageText" maxlength="3000" rows="2" placeholder="Message your friend…"></textarea><button class="btn btn-purple chat-compose-btn" id="sendDirect">SEND</button></div>
+      <div class="zip-tools"><input id="zipFile" type="file" accept=".zip,application/zip,application/x-zip-compressed"><button class="btn btn-green" id="sendZip">SHARE ZIP</button><span class="row-meta">ZIP only · max 25 MB · friends only</span></div>
+    </div>
+    <div class="status" id="directStatus"></div>
+  </div>
+</section>
+<section class="panel" id="panel-admin">
+  <div class="card">
+    <div class="admin-bar"><div><h2>ADMINISTRATION</h2><div class="admin-label">PRIVILEGED ACCESS · AUDIT ACTIONS CAREFULLY</div></div><button class="btn" id="refreshAdmin">REFRESH USERS</button></div>
+    <p class="lede">View registered accounts, promote or demote admins, and suspend or restore app access. These actions are verified by server-side admin functions.</p>
+    <div class="users-list" id="adminUsers"><div class="empty">Loading user directory…</div></div>
+    <div class="status" id="adminStatus"></div>
+  </div>
+</section>
+</main>
+<footer class="footer">MAUNN SOCIAL CENTER · RESPECT THE COMMUNITY · SHARE RESPONSIBLY</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
+<script src="supabase-config.js"></script>
+<script src="social-center.js"></script>
+</body></html>
