@@ -46,14 +46,21 @@ async function verifyCurrentAccount(){
  let userResponse=await fetch(url+'/auth/v1/user',{headers});
  if(userResponse.status===401&&session.refresh_token){
   const refresh=await fetch(url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
-  if(!refresh.ok)return {ok:false,code:'signed-out',message:'Your session expired. Please sign in again.'};
+  if(!refresh.ok){
+   if([400,401,403].includes(refresh.status))return {ok:false,code:'signed-out',message:'Your session expired. Please sign in again.'};
+   return {ok:false,code:'temporary',message:'The account service is temporarily unavailable. Your session has not been cleared.'};
+  }
   const fresh=await refresh.json();
   session={...session,...fresh};
   await writeStoredAuthSession(session);
   headers.Authorization='Bearer '+session.access_token;
   userResponse=await fetch(url+'/auth/v1/user',{headers});
  }
- if(!userResponse.ok)return {ok:false,code:'signed-out',message:'Please sign in again.'};
+ if(!userResponse.ok){
+  if(userResponse.status===401)return {ok:false,code:'signed-out',message:'Please sign in again.'};
+  if(userResponse.status===403)return {ok:false,code:'banned',message:'Supabase has blocked this account.'};
+  return {ok:false,code:'temporary',message:'The account service is temporarily unavailable. Your session has not been cleared.'};
+ }
  const account=await userResponse.json();
  if(!account||!account.id)return {ok:false,code:'signed-out',message:'Please sign in again.'};
  const banUrl=new URL(url+'/rest/v1/app_bans');
@@ -400,16 +407,23 @@ app.whenReady().then(async()=>{
  const autoImport=async()=>{try{const result=await importDiscordChannel(100);if(result.items.length){for(const win of BrowserWindow.getAllWindows())win.webContents.send('discord:auto-imported',result)}}catch(err){for(const win of BrowserWindow.getAllWindows())win.webContents.send('discord:auto-error',err.message||'Automatic Discord import failed')}};
  setTimeout(autoImport,8000);autoImportTimer=setInterval(autoImport,60000);
  // Re-check account and ban status while a MAUNN workspace is open.
+ let accountCheckRunning=false;
  setInterval(async()=>{
+  if(accountCheckRunning)return;
   const workspaces=BrowserWindow.getAllWindows().filter(win=>!win.isDestroyed()&&win.getTitle()!=='MAUNN ACCOUNT');
   if(!workspaces.length)return;
+  accountCheckRunning=true;
   try{
    const access=await verifyCurrentAccount();
    if(access.code==='banned'||access.code==='signed-out'){
     workspaces.forEach(win=>{if(!win.isDestroyed())win.close()});
     if(!BrowserWindow.getAllWindows().some(win=>!win.isDestroyed()&&win.getTitle()==='MAUNN ACCOUNT'))createWindow();
    }
-  }catch{}
+  }catch{
+   // Network and temporary service errors must not force users back to login.
+  }finally{
+   accountCheckRunning=false;
+  }
  },30000);
  app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow()});
 });
