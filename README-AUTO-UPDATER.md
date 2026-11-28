@@ -2,29 +2,31 @@
 
 Repository: https://github.com/maunnmusic/MAUNN-TRACK-CUE
 
-This project is configured for Windows NSIS auto-updates through public GitHub Releases using `electron-updater`.
+The Windows NSIS app is configured to check public GitHub Releases using `electron-updater`. The source, app assets, and release workflow are now committed on `main`.
 
-## First setup (one time)
+## First updater-enabled build (one time)
 
-1. Upload the contents of this folder to the **root** of `maunnmusic/MAUNN-TRACK-CUE` (not inside an extra nested folder).
-2. Commit the files to the default branch.
-3. Open **Releases → Draft a new release** in GitHub.
-4. Create/select tag **v1.0.1** and publish the release.
-5. Publishing the tag starts the Windows GitHub Actions workflow. It builds the installer and attaches the installer, `.blockmap`, and `latest.yml` update metadata to the release.
-6. When the workflow finishes successfully, download `MAUNN-TRACK-CUE-Setup-1.0.1.exe` from the release and install it once. This is the updater-enabled bootstrap version.
+The release tag `v1.0.1` was created before the source and workflow were uploaded, so pushing the files did not start a build. The workflow now also supports a manual run:
 
-The previous installed version did not include an updater, so it must be replaced once with this first updater-enabled installer.
+1. Open the repository's **Actions** tab.
+2. Select **Build and publish MAUNN TRACK CUE (Windows)**.
+3. Click **Run workflow**, keep branch **main**, and click **Run workflow** again.
+4. Open the run and wait for the Windows job to finish successfully.
+5. Open **Releases → v1.0.1** and download `MAUNN-TRACK-CUE-Setup-1.0.1.exe`. The workflow publishes the installer and updater metadata to the matching GitHub release.
+6. Install this build once. Existing 1.0.0 installs did not contain the updater and cannot update themselves to the first updater-enabled version.
+
+Do not create tag `v1.0.1` again; it already exists. A manual workflow run builds the current `main` source and uses the app version from `package.json`.
 
 ## Future updates
 
-1. Edit `package.json` in GitHub and increase `version` (for example `1.0.1` → `1.0.2`).
-2. Commit your app changes.
-3. Create and publish a release tag that exactly matches the package version (for example **v1.0.2**).
-4. GitHub Actions builds and uploads the Windows release automatically.
-5. The installed MAUNN TRACK CUE checks for updates on launch. It downloads a new release and then shows **INSTALL & RESTART**.
+1. Make the app changes and increase `version` in `package.json` (for example, `1.0.1` → `1.0.2`).
+2. Commit all changes to `main`.
+3. Create and publish a new release tag that matches the package version exactly (for example, `v1.0.2`).
+4. The tag starts the Windows workflow automatically. It builds and uploads the installer plus update metadata.
+5. Installed copies check for updates on launch. After an update downloads, the app shows **INSTALL & RESTART**.
 
-No GitHub access token is embedded in the app. Public releases are used for update downloads; the workflow uses GitHub's temporary Actions token to publish assets.
+No GitHub access token is embedded in the app. Public releases are used for update downloads; the workflow uses GitHub Actions' temporary repository token to publish.
 
 ## Local development
 
-`npm start` opens the app in development mode. Update checks are only active in the packaged Windows app.
+`npm start` opens the app in development mode. Automatic update checks run only in the packaged app.
