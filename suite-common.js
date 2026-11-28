@@ -14,7 +14,9 @@
     if (!(host === domain || host.endsWith('.' + domain)) || url.protocol !== 'https:') throw new Error('Only secure ' + domain + ' links are allowed.');
     return url.href;
   };
-  const css = \`
+  const css = `
+  @font-face{font-family:"Granse";src:url("Granse-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+  @font-face{font-family:"Granse";src:url("Granse-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
   .maunn-suite-toolbar{position:fixed;right:18px;bottom:18px;z-index:8000;display:flex;gap:7px;align-items:center;font:12px "Granse",sans-serif}
   .maunn-suite-tool{position:relative;border:1px solid #ffffff35;border-radius:9px;background:#171a24ed;color:#f2f3f7;padding:10px 13px;font:700 10px "Granse",sans-serif;letter-spacing:.05em;cursor:pointer;box-shadow:0 6px 22px #0008;backdrop-filter:blur(12px)}
   .maunn-suite-tool:hover{border-color:#daccb2;filter:brightness(1.12)}
@@ -46,12 +48,12 @@
   .maunn-suite-toast{position:fixed;right:20px;bottom:70px;z-index:8600;max-width:min(380px,calc(100vw - 40px));padding:12px 15px;background:#252a36;border:1px solid #ffffff30;border-radius:10px;color:#f4f5f8;font:12px "Granse",sans-serif;box-shadow:0 10px 35px #0009;display:none}
   .maunn-suite-toast.open{display:block}
   @media(max-width:560px){.maunn-suite-grid{grid-template-columns:1fr}.maunn-suite-field.full{grid-column:auto}.maunn-suite-toolbar{right:9px;bottom:9px}.maunn-suite-tool{padding:9px}.maunn-suite-modal{padding:16px}}
-  \`;
+  `;
   const style = document.createElement('style'); style.id='maunnSuiteStyle'; style.textContent=css; document.head.appendChild(style);
-  document.body.insertAdjacentHTML('beforeend', \`
+  document.body.insertAdjacentHTML('beforeend', `
     <div class="maunn-suite-toolbar" id="maunnSuiteToolbar">
-      <button class="maunn-suite-tool" id="maunnSuiteAccount" type="button">ACCOUNT SETTINGS</button>
-      <button class="maunn-suite-tool" id="maunnSuiteNotifications" type="button">NOTIFICATIONS<span id="maunnSuiteCount" class="maunn-suite-count" hidden>0</span><i id="maunnSuiteDot" class="maunn-suite-dot" hidden></i></button>
+      <button class="maunn-suite-tool" id="maunnSuiteAccount" type="button" hidden>ACCOUNT SETTINGS</button>
+      <button class="maunn-suite-tool" id="maunnSuiteNotifications" type="button" hidden>NOTIFICATIONS<span id="maunnSuiteCount" class="maunn-suite-count" hidden>0</span><i id="maunnSuiteDot" class="maunn-suite-dot" hidden></i></button>
       <button class="maunn-suite-tool" id="maunnSuiteUpdates" type="button">CHECK UPDATES</button>
     </div>
     <div class="maunn-suite-overlay" id="maunnSuiteAccountOverlay">
@@ -86,13 +88,13 @@
       </section>
     </div>
     <div class="maunn-suite-toast" id="maunnSuiteToast"></div>
-  \`);
+  `);
   function openOverlay(id){$(id)?.classList.add('open')}
   function closeOverlay(id){$(id)?.classList.remove('open')}
   document.querySelectorAll('[data-close-suite]').forEach(b=>b.addEventListener('click',()=>closeOverlay(b.dataset.closeSuite==='account'?'maunnSuiteAccountOverlay':'maunnSuiteNotificationsOverlay')));
   ['maunnSuiteAccountOverlay','maunnSuiteNotificationsOverlay','maunnSuiteAnnouncementOverlay'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)closeOverlay(id)}));
   function toast(message){const el=$('maunnSuiteToast');el.textContent=message;el.classList.add('open');clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove('open'),5000);}
-  let client=null, currentUser=null, currentProfile=null, notifications=[], notificationChannel=null, announcementNotification=null;
+  let client=null, currentUser=null, currentProfile=null, notifications=[], notificationChannel=null, announcementNotification=null, updateReady=false;
   function getClient(){
     if(client)return client;
     if(!window.supabase?.createClient||!isConfigured())return null;
@@ -216,6 +218,10 @@
   $('maunnSuiteAccount').addEventListener('click',openAccountSettings);
   $('maunnSuiteNotifications').addEventListener('click',openNotifications);
   $('maunnSuiteUpdates').addEventListener('click',async()=>{
+    if(updateReady){
+      try{await window.maunnUpdater.install()}catch(error){toast(error.message||'Could not install the update.')}
+      return;
+    }
     $('maunnSuiteUpdates').disabled=true;
     try{await window.maunnUpdater.check();toast('Checking for MAUNN updates…')}
     catch(error){toast(error.message||'Could not check for updates.')}
@@ -223,9 +229,9 @@
   });
   window.maunnUpdater?.onStatus(data=>{
     const button=$('maunnSuiteUpdates');
-    if(data.state==='downloaded'){button.textContent='INSTALL UPDATE';button.onclick=()=>window.maunnUpdater.install().catch(e=>toast(e.message));}
-    else if(data.state==='error'){button.textContent='UPDATE ERROR';button.title=data.message||'';}
-    else if(data.state==='current'){button.textContent='UP TO DATE';setTimeout(()=>button.textContent='CHECK UPDATES',3500);}
+    if(data.state==='downloaded'){updateReady=true;button.textContent='INSTALL UPDATE';}
+    else if(data.state==='error'){button.textContent='UPDATE ERROR';button.title=data.message||'';updateReady=false;}
+    else if(data.state==='current'){updateReady=false;button.textContent='UP TO DATE';setTimeout(()=>button.textContent='CHECK UPDATES',3500);}
     else if(data.state==='checking'||data.state==='downloading'){button.textContent='UPDATING…';}
   });
   $('maunnSuiteSaveProfile').addEventListener('click',saveProfile);
