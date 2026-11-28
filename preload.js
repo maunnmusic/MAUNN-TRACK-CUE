@@ -23,3 +23,11 @@ contextBridge.exposeInMainWorld('maunnUpdater',{
  install:()=>ipcRenderer.invoke('updater:install'),
  onStatus:callback=>ipcRenderer.on('updater:status',(_event,data)=>callback(data))
 });
+
+
+contextBridge.exposeInMainWorld('maunnLauncher',{
+ openApp:choice=>ipcRenderer.invoke('launcher:open-app',choice)
+});
+contextBridge.exposeInMainWorld('maunnProduction',{
+ saveMidi:payload=>ipcRenderer.invoke('production:save-midi',payload)
+});
