@@ -30,9 +30,11 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2
 .launch{font-family:'Brigends Expanded',Impact,sans-serif;border:0;border-radius:9px;padding:13px 16px;font-weight:400;font-size:10px;letter-spacing:.08em;cursor:pointer;margin-top:auto;transition:filter .2s ease,transform .2s ease}
 .launch:hover{filter:brightness(1.12);transform:translateY(-1px)}
 .cue-card .launch{background:#daccb2;color:#321016}
-.tools-card .launch{background:#8be0a5;color:#122219}\n.social-card .launch{background:#b49cff;color:#19152a}
+.tools-card .launch{background:#8be0a5;color:#122219}
+.social-card .launch{background:#b49cff;color:#19152a}
 .footer{text-align:center;margin-top:26px;color:#767d8d;font-size:10px;letter-spacing:.15em;text-transform:uppercase}
-@media(max-width:980px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:680px){.apps{grid-template-columns:1fr}.app-card{min-height:310px}.sub{margin-bottom:22px}.suite-logo{height:84px}}
+@media(max-width:980px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.apps{grid-template-columns:1fr}.app-card{min-height:310px}.sub{margin-bottom:22px}.suite-logo{height:84px}}
 </style>
 </head>
 <body>
@@ -67,7 +69,8 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2
 </main>
 <script>
 document.getElementById('launchCue').addEventListener('click',()=>window.maunnLauncher.openApp('track-cue'));
-document.getElementById('launchTools').addEventListener('click',()=>window.maunnLauncher.openApp('production-tools'));\ndocument.getElementById('launchSocial').addEventListener('click',()=>window.maunnLauncher.openApp('social-center'));
+document.getElementById('launchTools').addEventListener('click',()=>window.maunnLauncher.openApp('production-tools'));
+document.getElementById('launchSocial').addEventListener('click',()=>window.maunnLauncher.openApp('social-center'));
 </script>
 </body>
 </html>
