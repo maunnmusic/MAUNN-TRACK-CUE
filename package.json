@@ -1,7 +1,7 @@
 {
   "name": "maunn-track-cue",
-  "version": "1.0.5",
-  "description": "MAUNN app suite: Track Cue and Production Tools",
+  "version": "1.0.6",
+  "description": "MAUNN App Suite — Track Cue, Production Tools and Social Center",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -30,7 +30,13 @@
       "launcher.html",
       "production-tools.html",
       "production-tools.js",
-      "maunn-production-tools.webp"
+      "maunn-production-tools.webp",
+      "login.html",
+      "login.js",
+      "social-center.html",
+      "social-center.js",
+      "supabase-config.js",
+      "maunn-app-center-logo.webp"
     ],
     "win": {
       "target": "nsis",
