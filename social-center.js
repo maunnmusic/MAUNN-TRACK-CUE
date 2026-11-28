@@ -7,7 +7,7 @@ const setStatus = (id,message,type='') => {
   el.textContent=message;el.className='status'+(type?' '+type:'');
 };
 const cfg=window.MAUNN_SUPABASE_CONFIG||{};
-let supabaseClient=null,user=null,profile=null,currentFriendId='',isAdmin=false;
+let supabaseClient=null,user=null,profile=null,currentFriendId='',isAdmin=false,viewedProfileId=null;
 let globalChannel=null,directChannel=null;
 const storage={
   getItem:()=>window.maunnAuthStorage.getItem(),
@@ -22,7 +22,9 @@ function showTab(name){
   document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id==='panel-'+name));
   if(name==='all-chat')loadGlobalMessages();
   if(name==='direct')loadDirectMessages();
-  if(name==='admin'&&isAdmin)loadAdminUsers();
+  if(name==='profile'&&user)viewProfile(viewedProfileId||user.id);
+  if(name==='admin'&&isAdmin){loadAdminUsers();loadAnnouncements();}
+  if(name==='friends')markNotificationsRead('friend_request');
 }
 document.querySelectorAll('.tab[data-tab]').forEach(tab=>tab.addEventListener('click',()=>showTab(tab.dataset.tab)));
 $('socialHome').addEventListener('click',()=>window.maunnLauncher.openApp('home'));
@@ -44,16 +46,15 @@ async function guardSession(){
     setStatus('friendsStatus','Your account is suspended: '+ban.reason,'error');
     window.maunnLauncher.openApp('login');return false;
   }
-  const {data:profileRow,error:profileError}=await supabaseClient.from('profiles').select('id,username,created_at').eq('id',user.id).single();
-  if(profileError)throw new Error('Your profile could not be loaded. Check that the Social Center SQL migration was applied.');
+  const {data:profileRow,error:profileError}=await supabaseClient.from('profiles').select('id,username,avatar_url,description,soundcloud_url,spotify_url,twitch_url,is_admin,created_at').eq('id',user.id).single();
+  if(profileError)throw new Error('Your profile could not be loaded. Run the Social Center v2 SQL migration.');
   profile=profileRow;
-  $('currentUsername').textContent='@'+profile.username;
-  $('currentUserId').textContent='USER ID · '+user.id;
-  $('profileUsername').textContent='@'+profile.username;
-  $('profileUuid').textContent=user.id;
-  $('userAvatar').textContent=(profile.username[0]||'M').toUpperCase();
-  const {data:adminRow}=await supabaseClient.from('app_admins').select('user_id').eq('user_id',user.id).maybeSingle();
-  isAdmin=!!adminRow;
+  isAdmin=!!profile.is_admin;
+  $('currentUsername').textContent=String(profile.username||'MAUNN MEMBER').toUpperCase();
+  $('profileUsername').textContent=String(profile.username||'MAUNN MEMBER').toUpperCase();
+  $('profileSummary').textContent=profile.description||'Customize your logo, bio and music/social links in Account Settings.';
+  if(profile.avatar_url)$('userAvatar').innerHTML='<img src="'+escapeHtml(profile.avatar_url)+'" alt="">';
+  else $('userAvatar').textContent=(profile.username[0]||'M').toUpperCase();
   $('adminTabButton').classList.toggle('hidden',!isAdmin);
   return true;
 }
@@ -61,9 +62,57 @@ async function guardSession(){
 async function queryProfiles(ids){
   const unique=[...new Set(ids.filter(Boolean))];
   if(!unique.length)return new Map();
-  const {data,error}=await supabaseClient.from('profiles').select('id,username').in('id',unique);
+  const {data,error}=await supabaseClient.from('profiles').select('id,username,avatar_url,description,soundcloud_url,spotify_url,twitch_url,is_admin,created_at').in('id',unique);
   if(error)throw error;
   return new Map((data||[]).map(row=>[row.id,row]));
+}
+function userNameButton(id,name){
+  return '<button class="profile-name-button" type="button" data-view-profile="'+id+'">'+escapeHtml(String(name||'MAUNN MEMBER').toUpperCase())+'</button>';
+}
+async function markNotificationsRead(type,actorId){
+  if(!user)return;
+  try{
+    let query=supabaseClient.from('user_notifications').update({read_at:new Date().toISOString()}).eq('recipient_id',user.id).eq('notification_type',type).is('read_at',null);
+    if(actorId)query=query.eq('actor_id',actorId);
+    const {error}=await query;
+    if(error)throw error;
+    window.maunnSuite?.refresh?.();
+  }catch(error){console.warn('Could not mark notifications read:',error.message||error)}
+}
+function openFriendConversation(id){
+  currentFriendId=id;$('directFriend').value=id;showTab('direct');loadDirectMessages();
+}
+async function viewProfile(profileId){
+  if(!user||!profileId)return;
+  try{
+    const row=profileId===user.id?profile:(await queryProfiles([profileId])).get(profileId);
+    if(!row)throw new Error('This profile could not be found.');
+    viewedProfileId=profileId;
+    $('profilePublicName').textContent=String(row.username||'MAUNN MEMBER').toUpperCase();
+    $('profilePublicRole').textContent=row.is_admin?'MAUNN ADMIN':'MAUNN MEMBER';
+    $('profilePublicDescription').textContent=row.description||'This member has not added a description yet.';
+    $('profilePublicAvatar').innerHTML=row.avatar_url?'<img src="'+escapeHtml(row.avatar_url)+'" alt="">':escapeHtml((row.username||'M').slice(0,1).toUpperCase());
+    const links=[];
+    if(row.soundcloud_url)links.push('<a class="profile-link" href="'+escapeHtml(row.soundcloud_url)+'" target="_blank" rel="noreferrer">SOUNDCLOUD</a>');
+    if(row.spotify_url)links.push('<a class="profile-link" href="'+escapeHtml(row.spotify_url)+'" target="_blank" rel="noreferrer">SPOTIFY</a>');
+    if(row.twitch_url)links.push('<a class="profile-link" href="'+escapeHtml(row.twitch_url)+'" target="_blank" rel="noreferrer">TWITCH</a>');
+    $('profilePublicLinks').innerHTML=links.length?links.join(''):'<span class="row-meta">No connected profiles added yet.</span>';
+    $('editOwnProfile').classList.toggle('hidden',profileId!==user.id);
+    $('profileMessage').classList.add('hidden');
+    $('profileAddFriend').classList.add('hidden');
+    $('profileStatus').textContent='';
+    if(profileId!==user.id){
+      const {data:rows,error}=await supabaseClient.from('friend_requests').select('id,from_user,to_user,status').or('from_user.eq.'+user.id+',to_user.eq.'+user.id).limit(500);
+      if(error)throw error;
+      const relation=(rows||[]).find(x=>(x.from_user===user.id?x.to_user:x.from_user)===profileId);
+      if(relation?.status==='accepted')$('profileMessage').classList.remove('hidden');
+      else{
+        $('profileAddFriend').classList.remove('hidden');
+        $('profileAddFriend').textContent=relation?.status==='pending'?'REQUEST PENDING':'ADD FRIEND';
+        $('profileAddFriend').disabled=relation?.status==='pending';
+      }
+    }
+  }catch(error){setStatus('profileStatus',error.message||'Could not load profile.','error')}
 }
 
 async function refreshFriends(){
@@ -77,39 +126,56 @@ async function refreshFriends(){
     const accepted=rows.filter(row=>row.status==='accepted');
     $('incomingRequests').innerHTML=incoming.length?incoming.map(row=>{
       const peer=profiles.get(row.from_user);
-      return '<div class="request-row"><div class="row-info"><div class="row-title">@'+escapeHtml(peer?.username||'Unknown user')+'</div><div class="row-meta">Friend request · '+escapeHtml(row.from_user)+'</div></div><div class="row-actions"><button class="mini green" data-accept="'+row.id+'">ACCEPT</button><button class="mini red" data-reject="'+row.id+'">DECLINE</button></div></div>';
+      return '<div class="request-row"><div class="row-info"><div class="row-title">'+userNameButton(row.from_user,peer?.username||'Unknown user')+'</div><div class="row-meta">Friend request</div></div><div class="row-actions"><button class="mini green" data-accept="'+row.id+'">ACCEPT</button><button class="mini red" data-reject="'+row.id+'">DECLINE</button></div></div>';
     }).join(''):'<div class="empty">No pending requests.</div>';
     $('friendList').innerHTML=accepted.length?accepted.map(row=>{
       const friendId=row.from_user===user.id?row.to_user:row.from_user;
       const peer=profiles.get(friendId);
-      return '<div class="friend-row"><div class="avatar">'+escapeHtml((peer?.username||'M').slice(0,1).toUpperCase())+'</div><div class="row-info"><div class="row-title">@'+escapeHtml(peer?.username||'Unknown user')+'</div><div class="row-meta">'+escapeHtml(friendId)+'</div></div><div class="row-actions"><button class="mini purple" data-open-dm="'+friendId+'">MESSAGE</button></div></div>';
+      return '<div class="friend-row"><div class="avatar">'+(peer?.avatar_url?'<img src="'+escapeHtml(peer.avatar_url)+'" alt="">':escapeHtml((peer?.username||'M').slice(0,1).toUpperCase()))+'</div><div class="row-info"><div class="row-title">'+userNameButton(friendId,peer?.username||'Unknown user')+(peer?.is_admin?'<span class="badge admin">ADMIN</span>':'')+'</div><div class="row-meta">MAUNN FRIEND</div></div><div class="row-actions"><button class="mini" data-view-profile="'+friendId+'">PROFILE</button><button class="mini purple" data-open-dm="'+friendId+'">MESSAGE</button></div></div>';
     }).join(''):'<div class="empty">You have not added any friends yet.</div>';
     $('incomingRequests').onclick=async event=>{
       const accept=event.target.closest('[data-accept]'),reject=event.target.closest('[data-reject]');
       const target=accept||reject;if(!target)return;
-      const status=accept?'accepted':'rejected';
-      const {error}=await supabaseClient.from('friend_requests').update({status,updated_at:new Date().toISOString()}).eq('id',target.dataset[accept?'accept':'reject']).eq('to_user',user.id);
-      if(error)setStatus('friendsStatus',error.message,'error');else{setStatus('friendsStatus',status==='accepted'?'Friend request accepted.':'Request declined.','good');await refreshFriends();}
+      const nextStatus=accept?'accepted':'rejected';
+      const {error}=await supabaseClient.from('friend_requests').update({status:nextStatus,updated_at:new Date().toISOString()}).eq('id',target.dataset[accept?'accept':'reject']).eq('to_user',user.id);
+      if(error)setStatus('friendsStatus',error.message,'error');else{setStatus('friendsStatus',nextStatus==='accepted'?'Friend request accepted.':'Request declined.','good');await refreshFriends();}
     };
     $('friendList').onclick=event=>{
-      const btn=event.target.closest('[data-open-dm]');if(!btn)return;
-      currentFriendId=btn.dataset.openDm;$('directFriend').value=currentFriendId;showTab('direct');loadDirectMessages();
+      const btn=event.target.closest('[data-open-dm]');if(btn){openFriendConversation(btn.dataset.openDm);return}
+      const view=event.target.closest('[data-view-profile]');if(view){viewedProfileId=view.dataset.viewProfile;showTab('profile');}
     };
     const select=$('directFriend'),selected=select.value;
     select.innerHTML='<option value="">Select a friend…</option>'+accepted.map(row=>{
       const id=row.from_user===user.id?row.to_user:row.from_user,peer=profiles.get(id);
-      return '<option value="'+id+'">'+escapeHtml(peer?.username||'Unknown user')+'</option>';
+      return '<option value="'+id+'">'+escapeHtml(String(peer?.username||'Unknown user').toUpperCase())+'</option>';
     }).join('');
     select.value=accepted.some(row=>(row.from_user===user.id?row.to_user:row.from_user)===selected)?selected:'';
     currentFriendId=select.value;
     if(currentFriendId)loadDirectMessages();
+    if(document.querySelector('.tab[data-tab="friends"]').classList.contains('active'))markNotificationsRead('friend_request');
   }catch(error){setStatus('friendsStatus',error.message||'Could not load friends.','error')}
 }
+$('viewOwnProfile').addEventListener('click',()=>{viewedProfileId=user?.id;showTab('profile')});
+$('editOwnProfile').addEventListener('click',()=>window.maunnSuite?.openAccountSettings?.());
+$('profileMessage').addEventListener('click',()=>{if(viewedProfileId)openFriendConversation(viewedProfileId)});
+$('profileAddFriend').addEventListener('click',async()=>{
+  if(!viewedProfileId||$('profileAddFriend').disabled)return;
+  const button=$('profileAddFriend');button.disabled=true;
+  try{
+    const {error}=await supabaseClient.from('friend_requests').insert({from_user:user.id,to_user:viewedProfileId,status:'pending'});
+    if(error)throw error;
+    button.textContent='REQUEST SENT';setStatus('profileStatus','Friend request sent.','good');await refreshFriends();
+  }catch(error){setStatus('profileStatus',error.message||'Could not send friend request.','error');button.disabled=false}
+});
+document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-view-profile]');
+  if(button){viewedProfileId=button.dataset.viewProfile;showTab('profile')}
+});
 $('searchFriends').addEventListener('click',async()=>{
   const term=$('friendSearch').value.trim().toLowerCase();
   if(term.length<3){setStatus('friendSearchStatus','Enter at least 3 characters.','error');return}
   try{
-    const {data,error}=await supabaseClient.from('profiles').select('id,username').ilike('username',term.replace(/[%_]/g,'')).neq('id',user.id).limit(15);
+    const {data,error}=await supabaseClient.from('profiles').select('id,username,is_admin,avatar_url').ilike('username',term.replace(/[%_]/g,'')).neq('id',user.id).limit(15);
     if(error)throw error;
     if(!data?.length){$('searchResults').innerHTML='<div class="empty">No users found for that username.</div>';return}
     const ids=new Set(data.map(row=>row.id));
@@ -123,7 +189,7 @@ $('searchFriends').addEventListener('click',async()=>{
       else if(request?.status==='pending'&&request.to_user===user.id)action='<button class="mini green" data-accept-search="'+request.id+'">ACCEPT</button>';
       else if(request?.status==='pending')action='<span class="badge">PENDING</span>';
       else action='<button class="mini purple" data-add-friend="'+row.id+'">ADD FRIEND</button>';
-      return '<div class="result-row"><div class="row-info"><div class="row-title">@'+escapeHtml(row.username)+'</div><div class="row-meta">'+escapeHtml(row.id)+'</div></div><div class="row-actions">'+action+'</div></div>';
+      return '<div class="result-row"><div class="row-info"><div class="row-title">'+userNameButton(row.id,row.username)+(row.is_admin?'<span class="badge admin">ADMIN</span>':'')+'</div><div class="row-meta">MAUNN MEMBER</div></div><div class="row-actions"><button class="mini" data-view-profile="'+row.id+'">VIEW PROFILE</button>'+action+'</div></div>';
     }).join('');
     setStatus('friendSearchStatus',data.length+' matching user(s).','good');
   }catch(error){setStatus('friendSearchStatus',error.message||'User search failed.','error')}
@@ -138,7 +204,6 @@ $('searchResults').addEventListener('click',async event=>{
     if(result.error)throw result.error;
     setStatus('friendSearchStatus',add?'Friend request sent.':'Friend request accepted.','good');
     await refreshFriends();
-    $('friendSearch').dispatchEvent(new Event('change'));
   }catch(error){setStatus('friendSearchStatus',error.message||'Could not update friend request.','error')}
 });
 
