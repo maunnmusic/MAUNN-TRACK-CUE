@@ -80,7 +80,7 @@ function createAppWindow(file,title,backgroundColor,width=1440,height=940,minWid
  return win;
 }
 function createWindow(){
- mainWindow=createAppWindow('launcher.html','MAUNN APP CENTER','#101218',1120,760,900,620);
+ mainWindow=createAppWindow('login.html','MAUNN ACCOUNT','#101218',700,830,560,700);
  return mainWindow;
 }
 app.whenReady().then(async()=>{
@@ -299,9 +299,11 @@ app.whenReady().then(async()=>{
 
  ipcMain.handle('launcher:open-app',async(event,choice)=>{
   const configs={
-   home:{file:'launcher.html',title:'MAUNN APP CENTER',backgroundColor:'#101218',width:1120,height:760,minWidth:900,minHeight:620},
+   login:{file:'login.html',title:'MAUNN ACCOUNT',backgroundColor:'#101218',width:700,height:830,minWidth:560,minHeight:700},
+   home:{file:'launcher.html',title:'MAUNN APP CENTER',backgroundColor:'#101218',width:1320,height:900,minWidth:900,minHeight:620},
    'track-cue':{file:'index.html',title:'MAUNN TRACK CUE',backgroundColor:'#7a2127',width:1440,height:940,minWidth:900,minHeight:650},
-   'production-tools':{file:'production-tools.html',title:'MAUNN PRODUCTION TOOLS',backgroundColor:'#11131a',width:1500,height:980,minWidth:1050,minHeight:700}
+   'production-tools':{file:'production-tools.html',title:'MAUNN PRODUCTION TOOLS',backgroundColor:'#11131a',width:1500,height:980,minWidth:1050,minHeight:700},
+   'social-center':{file:'social-center.html',title:'MAUNN SOCIAL CENTER',backgroundColor:'#11131a',width:1480,height:960,minWidth:1000,minHeight:700}
   };
   const config=configs[String(choice||'')];
   if(!config)throw new Error('Unknown MAUNN workspace.');
@@ -309,6 +311,12 @@ app.whenReady().then(async()=>{
   const next=createAppWindow(config.file,config.title,config.backgroundColor,config.width,config.height,config.minWidth,config.minHeight);
   mainWindow=next;
   if(current&&!current.isDestroyed())current.close();
+  return {ok:true};
+ });
+ ipcMain.handle('launcher:open-url',async(_event,url)=>{
+  const value=String(url||'');
+  if(!value.startsWith('https://'))throw new Error('Only secure https links can be opened.');
+  await shell.openExternal(value);
   return {ok:true};
  });
  ipcMain.handle('production:save-midi',async(event,payload={})=>{
