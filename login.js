@@ -7,6 +7,7 @@ const status = (message, type='') => {
 };
 let supabaseClient = null;
 let mode = 'login';
+const CONFIRM_REDIRECT_URL = 'https://github.com/maunnmusic/MAUNN-TRACK-CUE/releases/latest';
 
 function withTimeout(promise, message, ms=15000) {
   let timer;
@@ -15,7 +16,16 @@ function withTimeout(promise, message, ms=15000) {
     new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); })
   ]).finally(() => clearTimeout(timer));
 }
-
+function authErrorMessage(error) {
+  const code = String(error?.code || '');
+  const message = String(error?.message || 'Account request failed.');
+  if (code === 'email_not_confirmed') return 'Your email is not confirmed yet. Open the confirmation email, click its link, then return here and sign in.';
+  if (code === 'email_address_not_authorized' || /email address not authorized/i.test(message)) return 'Supabase has not been configured to send to this address. Its built-in sender only reaches project team members. Configure custom SMTP in Supabase Auth.';
+  if (code === 'over_email_send_rate_limit' || /email rate limit exceeded/i.test(message)) return 'Supabase email sending limit reached. Configure custom SMTP, then resend the confirmation email.';
+  if (code === 'redirect_to_not_allowed' || /redirect.*not allowed/i.test(message)) return 'The confirmation redirect is not allow-listed. Add https://github.com/maunnmusic/MAUNN-TRACK-CUE/releases/latest in Supabase Authentication → URL Configuration → Redirect URLs.';
+  if (code === 'user_already_exists' || /user already registered/i.test(message)) return 'This email already has an account. Sign in instead, or resend its confirmation email.';
+  return message;
+}
 function setMode(next) {
   mode = next;
   const registering = mode === 'register';
@@ -26,6 +36,7 @@ function setMode(next) {
   $('showRegister').classList.toggle('active', registering);
   $('submitAuth').textContent = registering ? 'CREATE ACCOUNT' : 'SIGN IN';
   $('loginPassword').autocomplete = registering ? 'new-password' : 'current-password';
+  $('resendConfirmation').classList.add('hidden');
   status(registering ? 'Create an account with your email, username and password.' : 'Sign in with your MAUNN account.');
 }
 $('showLogin').addEventListener('click', () => setMode('login'));
@@ -56,7 +67,7 @@ async function init() {
     return;
   }
   if(!configured()){
-    status('Online accounts are not connected yet. Add your Supabase project URL and publishable key in supabaseClient-config.js, then apply the database setup.', 'error');
+    status('Online accounts are not connected. Check supabase-config.js and apply the database setup.', 'error');
     $('submitAuth').disabled = true;
     return;
   }
@@ -101,11 +112,31 @@ $('rememberMe').addEventListener('change',async()=>{
     status(error.message||'Could not update session storage.','error');
   }
 });
+$('resendConfirmation').addEventListener('click',async()=>{
+  const email=$('loginEmail').value.trim();
+  if(!email){status('Enter your email address first.','error');return;}
+  const button=$('resendConfirmation');
+  button.disabled=true;
+  try{
+    const {error}=await supabaseClient.auth.resend({
+      type:'signup',
+      email,
+      options:{emailRedirectTo:CONFIRM_REDIRECT_URL}
+    });
+    if(error)throw error;
+    status('Confirmation email requested. Check your inbox and spam folder.','good');
+  }catch(error){
+    status(authErrorMessage(error),'error');
+  }finally{
+    button.disabled=false;
+  }
+});
 $('loginForm').addEventListener('submit',async event=>{
   event.preventDefault();
   if(!supabaseClient)return;
   const button=$('submitAuth');
   button.disabled=true;
+  $('resendConfirmation').classList.add('hidden');
   try{
     const email=$('loginEmail').value.trim();
     const password=$('loginPassword').value;
@@ -116,25 +147,34 @@ $('loginForm').addEventListener('submit',async event=>{
       if(password.length<8)throw new Error('Use a password with at least 8 characters.');
       status('Creating your MAUNN account…');
       const {data,error}=await supabaseClient.auth.signUp({
-        email,password,
-        options:{data:{username}}
+        email,
+        password,
+        options:{
+          emailRedirectTo:CONFIRM_REDIRECT_URL,
+          data:{username}
+        }
       });
       if(error)throw error;
       if(data.session){
         await openAppCenter();
       }else{
         setMode('login');
-        status('Account created. Check your email for the confirmation link, then return here and sign in.','good');
+        $('resendConfirmation').classList.remove('hidden');
+        status('Account created. Confirm your email from the message we sent, then return here and sign in.','good');
       }
     }else{
       status('Signing in…');
       const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
-      if(error)throw error;
+      if(error){
+        if(error.code==='email_not_confirmed')$('resendConfirmation').classList.remove('hidden');
+        throw error;
+      }
       if(!data.user)throw new Error('Sign-in did not return a user account.');
       await openAppCenter();
     }
   }catch(error){
-    status(error.message||'Account request failed.','error');
+    status(authErrorMessage(error),'error');
+    if(error?.code==='email_not_confirmed')$('resendConfirmation').classList.remove('hidden');
   }finally{
     button.disabled=false;
   }
