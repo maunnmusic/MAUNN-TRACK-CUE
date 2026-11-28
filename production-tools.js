@@ -111,54 +111,68 @@ async function saveMidiBytes(bytes,filename) {
   return true;
 }
 function createArrangement(settings) {
-  const info=midiKeyInfo(settings.key),random=makeRandom([settings.bpm,settings.key,settings.bars,settings.genre,settings.artist].join('|'));
+  const info=midiKeyInfo(settings.key),content=settings.contentMode||'chords+melody';
+  const random=makeRandom([settings.bpm,settings.key,settings.bars,settings.genre,settings.artist,content].join('|'));
   const progression=GENRE_PROGRESSIONS[settings.genre]||[0,4,5,3];
   const melodyShape=MELODY_SHAPES[settings.genre]||MELODY_SHAPES.Pop;
-  const chordNotes=[],bassNotes=[],leadNotes=[],drumNotes=[];
-  const ticksPerBeat=480,ticksPerBar=1920;
+  const chordNotes=[],bassNotes=[],leadNotes=[],arpNotes=[];
+  const ticksPerBar=1920;
   const sparse=['Ambient','Cinematic'].includes(settings.genre);
   const trap=['Trap','Hip-Hop'].includes(settings.genre);
+  const wantsChords=content==='chords'||content==='chords+melody';
+  const wantsBass=content==='bassline';
+  const wantsMelody=content==='melody'||content==='chords+melody';
+  const wantsArp=content==='arp';
   for(let bar=0;bar<settings.bars;bar++){
     const start=bar*ticksPerBar,degree=progression[bar%progression.length];
     const chord=[scaleNote(info,degree,48),scaleNote(info,degree+2,48),scaleNote(info,degree+4,48)];
     if(['Ambient','R&B','Cinematic'].includes(settings.genre))chord.push(scaleNote(info,degree+6,48));
-    chord.forEach((note,i)=>addNote(chordNotes,start, ticksPerBar-50,note+(i===2&&settings.genre==='Trance'?12:0),i===0?76:66));
-    const bassRoot=scaleNote(info,degree,36);
-    const bassPattern=trap?[0,720,960,1440]:['House','Disco'].includes(settings.genre)?[0,480,960,1440]:[0,960];
-    bassPattern.forEach((beat,index)=>{
-      const pitch=index===2&&random()>.55?scaleNote(info,degree+4,36):bassRoot;
-      const duration=trap?180:Math.min(420,ticksPerBar-beat-20);
-      addNote(bassNotes,start+beat,duration,pitch,trap?86:77);
-    });
-    const shape=melodyShape.slice();
-    const steps=trap?[0,2,4,6]:[0,1,2,3,4,5,6,7];
-    steps.forEach((step,index)=>{
-      const chance=sparse?(index%2===0?.72:.32):trap?.75:.88;
-      if(random()>chance)return;
-      const offset=shape[(bar+index)%shape.length];
-      const variation=random()>.74?(random()>.5?2:-2):0;
-      const pitch=scaleNote(info,degree+offset+variation,72);
-      const tick=start+step*240;
-      const duration=(trap?120:180)+Math.floor(random()*90);
-      addNote(leadNotes,tick,duration,pitch,65+Math.floor(random()*25));
-    });
-    const kick=36,snare=38,hat=42,openHat=46;
-    const kickSteps=trap?[0,6,8,14]:[0,8];
-    kickSteps.forEach(step=>{if(random()>(trap?.12:.08))addNote(drumNotes,start+step*120,90,kick,98)});
-    const snareSteps=trap?[8]:[4,12];
-    snareSteps.forEach(step=>addNote(drumNotes,start+step*120,80,settings.genre==='R&B'?39:snare,89));
-    const hatStep=trap?2:2;
-    for(let step=0;step<16;step+=hatStep){
-      if(random()>(trap?.1:.18))addNote(drumNotes,start+step*120,55,(step===14&&random()>.6)?openHat:hat,trap?58:50);
+    if(wantsChords){
+      chord.forEach((note,i)=>addNote(chordNotes,start,ticksPerBar-50,note+(i===2&&settings.genre==='Trance'?12:0),i===0?76:66));
+    }
+    if(wantsBass){
+      const bassRoot=scaleNote(info,degree,36);
+      const bassPattern=trap?[0,720,960,1440]:['House','Disco'].includes(settings.genre)?[0,480,960,1440]:[0,960];
+      bassPattern.forEach((beat,index)=>{
+        const pitch=index===2&&random()>.55?scaleNote(info,degree+4,36):bassRoot;
+        const duration=trap?180:Math.min(420,ticksPerBar-beat-20);
+        addNote(bassNotes,start+beat,duration,pitch,trap?86:77);
+      });
+    }
+    if(wantsMelody){
+      const shape=melodyShape.slice();
+      const steps=trap?[0,2,4,6]:[0,1,2,3,4,5,6,7];
+      steps.forEach((step,index)=>{
+        const chance=sparse?(index%2===0?.72:.32):trap?.75:.88;
+        if(random()>chance)return;
+        const offset=shape[(bar+index)%shape.length];
+        const variation=random()>.74?(random()>.5?2:-2):0;
+        const pitch=scaleNote(info,degree+offset+variation,72);
+        const tick=start+step*240;
+        const duration=(trap?120:180)+Math.floor(random()*90);
+        addNote(leadNotes,tick,duration,pitch,65+Math.floor(random()*25));
+      });
+    }
+    if(wantsArp){
+      const arpDegrees=[degree,degree+2,degree+4,degree+2,degree+4,degree+6,degree+4,degree+2];
+      const arpSteps=trap?12:8;
+      for(let step=0;step<arpSteps;step++){
+        const degreeOffset=arpDegrees[step%arpDegrees.length];
+        const octave=step>=4?12:0;
+        const note=scaleNote(info,degreeOffset,72)+octave;
+        const tick=start+step*(ticksPerBar/arpSteps);
+        addNote(arpNotes,tick,Math.round(ticksPerBar/arpSteps*.78),note,68+Math.floor(random()*18));
+      }
     }
   }
-  return [
-    {name:'MAUNN - Chords',channel:0,program:4,notes:chordNotes},
-    {name:'MAUNN - Bass',channel:1,program:38,notes:bassNotes},
-    {name:'MAUNN - Melody',channel:2,program:81,notes:leadNotes},
-    {name:'MAUNN - Drums',channel:9,program:null,notes:drumNotes}
-  ];
+  const tracks=[];
+  if(wantsChords)tracks.push({name:'MAUNN - Chords',channel:0,program:4,notes:chordNotes});
+  if(wantsBass)tracks.push({name:'MAUNN - Bassline',channel:1,program:38,notes:bassNotes});
+  if(wantsMelody)tracks.push({name:'MAUNN - Melody',channel:2,program:81,notes:leadNotes});
+  if(wantsArp)tracks.push({name:'MAUNN - Arpeggio',channel:3,program:10,notes:arpNotes});
+  return tracks;
 }
+
 $('randomizeMidi').addEventListener('click',()=>{
   const keys=['C Major','A Minor','D Minor','F Major','G Minor','E Minor','G Major','B Minor'];
   const genres=Object.keys(GENRE_PROGRESSIONS);
@@ -169,17 +183,17 @@ $('randomizeMidi').addEventListener('click',()=>{
   $('midiStatus').textContent='A new starting point is ready. Add an artist reference or generate the MIDI.';
 });
 $('generateMidi').addEventListener('click',async()=>{
-  const bpm=Number($('midiBpm').value),bars=Number($('midiLength').value),key=$('midiKey').value,genre=$('midiGenre').value,artist=$('midiArtist').value.trim();
+  const bpm=Number($('midiBpm').value),bars=Number($('midiLength').value),key=$('midiKey').value,genre=$('midiGenre').value,artist=$('midiArtist').value.trim(),contentMode=$('midiContent').value;
   if(!Number.isFinite(bpm)||bpm<40||bpm>240){$('midiStatus').textContent='BPM must be between 40 and 240.';$('midiStatus').className='status error';return}
   if(!Number.isInteger(bars)||bars<1||bars>64){$('midiStatus').textContent='Length must be 1 to 64 bars.';$('midiStatus').className='status error';return}
   const button=$('generateMidi');button.disabled=true;$('midiStatus').className='status';$('midiStatus').textContent='Creating your original MIDI arrangement…';
   try{
-    const tracks=createArrangement({bpm,bars,key,genre,artist});
+    const tracks=createArrangement({bpm,bars,key,genre,artist,contentMode});
     const bytes=buildMidi(tracks,bpm);
-    const saved=await saveMidiBytes(bytes,'MAUNN-'+genre.replace(/[^A-Za-z0-9]+/g,'-')+'-'+key.replace(/ /g,'-')+'.mid');
+    const saved=await saveMidiBytes(bytes,'MAUNN-'+contentMode+'-'+genre.replace(/[^A-Za-z0-9]+/g,'-')+'-'+key.replace(/ /g,'-')+'.mid');
     if(saved){
       $('previewTempo').textContent=String(bpm);$('previewKey').textContent=key;$('previewBars').textContent=String(bars);$('previewTracks').textContent=String(tracks.length);
-      $('midiStatus').textContent='MIDI saved. It contains chord, bass, melody and drum tracks. Assign instruments in FL Studio.';$('midiStatus').className='status good';
+      $('midiStatus').textContent='MIDI saved with '+tracks.length+' track'+(tracks.length===1?'':'s')+' for '+$('midiContent').selectedOptions[0].textContent+'. Assign instruments in FL Studio.';$('midiStatus').className='status good';
     }else{$('midiStatus').textContent='Save cancelled.';}
   }catch(error){$('midiStatus').textContent='MIDI export failed: '+(error.message||error);$('midiStatus').className='status error'}
   finally{button.disabled=false}
