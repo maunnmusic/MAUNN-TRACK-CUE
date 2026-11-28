@@ -120,6 +120,11 @@ begin
 end;
 $$;
 
+revoke all on function public.notify_maunn_friend_request() from public, anon, authenticated;
+revoke all on function public.notify_maunn_direct_message() from public, anon, authenticated;
+revoke all on function public.notify_maunn_announcement() from public, anon, authenticated;
+revoke all on function public.sync_maunn_profile_admin_marker() from public, anon, authenticated;
+
 drop trigger if exists maunn_notify_friend_request on public.friend_requests;
 create trigger maunn_notify_friend_request
 after insert on public.friend_requests
@@ -158,8 +163,7 @@ as $$
 begin
   insert into public.user_notifications(recipient_id,actor_id,notification_type,title,body,entity_id)
   select p.id,new.created_by,'announcement',new.title,new.body,new.id
-  from public.profiles p
-  where p.id <> new.created_by;
+  from public.profiles p;
   return new;
 end;
 $$;
