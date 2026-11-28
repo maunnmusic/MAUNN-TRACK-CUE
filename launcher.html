@@ -14,7 +14,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2
 .wrap{width:min(1040px,100%);margin:auto}
 .kicker{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#a9aebb;text-align:center;font-weight:800}
 .suite-logo{display:flex;justify-content:center;align-items:center;height:104px;margin:8px 0 12px}.suite-logo img{width:min(470px,76vw);max-height:94px;object-fit:contain;filter:drop-shadow(0 4px 18px #ffffff1b)}
-.sub{text-align:center;color:#aeb2bf;margin:0 0 34px}
+.sub{text-align:center;color:#d1c3a8;margin:0 0 34px;font:400 clamp(17px,2.2vw,22px)/1.4 'Brigends Expanded',Impact,sans-serif;letter-spacing:.04em}
 .apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .app-card{min-height:360px;text-align:left;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(155deg,#272a35,#171922 72%);padding:22px;display:flex;flex-direction:column;align-items:stretch;box-shadow:0 24px 70px #0007;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
 .app-card:hover{transform:translateY(-4px);border-color:#ffffff55;box-shadow:0 30px 85px #0009}
@@ -23,11 +23,11 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2
 .logo-box{height:116px;display:flex;align-items:center;justify-content:center;margin-bottom:22px}
 .logo-box img{max-width:100%;max-height:110px;object-fit:contain}
 .tools-card .logo-box img{max-width:100%;filter:drop-shadow(0 5px 14px #0009)}
-.app-name{font-family:'Brigends Expanded',Impact,sans-serif;font-size:16px;font-weight:400;letter-spacing:.07em;margin:0 0 7px;min-height:38px}
+.app-name{font-family:'Granse',Segoe UI,Arial,sans-serif;font-size:16px;font-weight:400;letter-spacing:.07em;margin:0 0 7px;min-height:38px}
 .app-desc{font-size:13px;color:#b3b6c1;margin:0 0 22px;min-height:54px}
 .features{font-size:11px;color:#9298a7;letter-spacing:.04em;display:flex;gap:7px;flex-wrap:wrap;margin-bottom:21px}
 .features span{border:1px solid #ffffff1d;border-radius:20px;padding:4px 9px}
-.launch{font-family:'Brigends Expanded',Impact,sans-serif;border:0;border-radius:9px;padding:13px 16px;font-weight:400;font-size:10px;letter-spacing:.08em;cursor:pointer;margin-top:auto;transition:filter .2s ease,transform .2s ease}
+.launch{font-family:'Granse',Segoe UI,Arial,sans-serif;font-weight:700;border:0;border-radius:9px;padding:13px 16px;font-weight:400;font-size:10px;letter-spacing:.08em;cursor:pointer;margin-top:auto;transition:filter .2s ease,transform .2s ease}
 .launch:hover{filter:brightness(1.12);transform:translateY(-1px)}
 .cue-card .launch{background:#daccb2;color:#321016}
 .tools-card .launch{background:#8be0a5;color:#122219}
@@ -40,7 +40,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2
 <body>
 <main class="wrap">
 <div class="kicker">MAUNN SOFTWARE SUITE</div>
-<div class="suite-logo"><img src="maunn-app-center-logo.webp" alt="MAUNN logo"></div>
+<div class="suite-logo"><img src="maunn-logo.webp" alt="MAUNN logo"></div>
 <p class="sub">Choose which MAUNN application to open.</p>
 <div class="apps">
 <section class="app-card cue-card">
@@ -58,7 +58,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2
 <button class="launch" id="launchTools" type="button">OPEN PRODUCTION TOOLS <span aria-hidden="true">→</span></button>
 </section>
 <section class="app-card social-card">
-<div class="logo-box"><img src="maunn-app-center-logo.webp" alt="MAUNN SOCIAL CENTER"></div>
+<div class="logo-box"><img src="maunn-logo.webp" alt="MAUNN SOCIAL CENTER"></div>
 <h2 class="app-name">MAUNN SOCIAL CENTER</h2>
 <p class="app-desc">Find friends, share ZIP projects, and talk in direct messages or the community-wide All Chat.</p>
 <div class="features"><span>FRIENDS</span><span>ALL CHAT</span><span>ZIP SHARING</span><span>ADMIN</span></div>
@@ -72,5 +72,8 @@ document.getElementById('launchCue').addEventListener('click',()=>window.maunnLa
 document.getElementById('launchTools').addEventListener('click',()=>window.maunnLauncher.openApp('production-tools'));
 document.getElementById('launchSocial').addEventListener('click',()=>window.maunnLauncher.openApp('social-center'));
 </script>
+<script src="./node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script src="suite-common.js"></script>
 </body>
 </html>
