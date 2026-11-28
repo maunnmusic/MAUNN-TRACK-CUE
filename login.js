@@ -5,7 +5,7 @@ const status = (message, type='') => {
   $('authStatus').textContent = message;
   $('authStatus').className = 'status' + (type ? ' ' + type : '');
 };
-let supabase = null;
+let supabaseClient = null;
 let mode = 'login';
 
 function withTimeout(promise, message, ms=15000) {
@@ -37,13 +37,13 @@ function configured() {
     String(cfg.publishableKey||'').startsWith('sb_publishable_');
 }
 async function openAppCenter() {
-  const {data:{session},error} = await supabase.auth.getSession();
+  const {data:{session},error} = await supabaseClient.auth.getSession();
   if(error)throw error;
   if(!session?.user)throw new Error('Please sign in first.');
-  const {data:ban,error:banError} = await supabase.from('app_bans').select('reason').eq('user_id',session.user.id).maybeSingle();
+  const {data:ban,error:banError} = await supabaseClient.from('app_bans').select('reason').eq('user_id',session.user.id).maybeSingle();
   if(banError)throw new Error('Account service is not ready. Apply the Supabase database setup first.');
   if(ban){
-    await supabase.auth.signOut();
+    await supabaseClient.auth.signOut();
     await window.maunnAuthStorage.removeItem();
     throw new Error('This account has been suspended from MAUNN. Contact an administrator.');
   }
@@ -56,7 +56,7 @@ async function init() {
     return;
   }
   if(!configured()){
-    status('Online accounts are not connected yet. Add your Supabase project URL and publishable key in supabase-config.js, then apply the database setup.', 'error');
+    status('Online accounts are not connected yet. Add your Supabase project URL and publishable key in supabaseClient-config.js, then apply the database setup.', 'error');
     $('submitAuth').disabled = true;
     return;
   }
@@ -73,12 +73,12 @@ async function init() {
       setItem:(_key,value)=>window.maunnAuthStorage.setItem(_key,value),
       removeItem:()=>window.maunnAuthStorage.removeItem()
     };
-    supabase=window.supabase.createClient(cfg.url,cfg.publishableKey,{
+    supabaseClient=window.supabase.createClient(cfg.url,cfg.publishableKey,{
       auth:{storage,storageKey:'maunn-app-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
     });
     status('Connecting to the MAUNN account service…');
     const {data:{session},error}=await withTimeout(
-      supabase.auth.getSession(),
+      supabaseClient.auth.getSession(),
       'The account service took too long to respond. Check your internet connection and try again.'
     );
     if(error)throw error;
@@ -103,7 +103,7 @@ $('rememberMe').addEventListener('change',async()=>{
 });
 $('loginForm').addEventListener('submit',async event=>{
   event.preventDefault();
-  if(!supabase)return;
+  if(!supabaseClient)return;
   const button=$('submitAuth');
   button.disabled=true;
   try{
@@ -115,7 +115,7 @@ $('loginForm').addEventListener('submit',async event=>{
       if(!/^[a-z0-9_]{3,24}$/.test(username))throw new Error('Username must be 3–24 characters using letters, numbers or underscore.');
       if(password.length<8)throw new Error('Use a password with at least 8 characters.');
       status('Creating your MAUNN account…');
-      const {data,error}=await supabase.auth.signUp({
+      const {data,error}=await supabaseClient.auth.signUp({
         email,password,
         options:{data:{username}}
       });
@@ -128,7 +128,7 @@ $('loginForm').addEventListener('submit',async event=>{
       }
     }else{
       status('Signing in…');
-      const {data,error}=await supabase.auth.signInWithPassword({email,password});
+      const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
       if(error)throw error;
       if(!data.user)throw new Error('Sign-in did not return a user account.');
       await openAppCenter();
