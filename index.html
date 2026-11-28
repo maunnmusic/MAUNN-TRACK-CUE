@@ -441,6 +441,19 @@ body.blue-theme #twitchConnectionPill{color:#fff!important}
 .update-status{font-size:10px;line-height:1.35;text-align:right;color:var(--muted);max-width:230px}
 #checkUpdatesButton:disabled{opacity:.65;cursor:wait}
 @media(max-width:1050px){.update-control{min-width:130px}.update-status{font-size:9px}}
+
+/* Blue theme: restore the animated conic border and add a matching blue glow.
+   Keep the border transparent so the moving gradient remains visible. */
+body.blue-theme .count-card{
+  border:1px solid transparent!important;
+  animation:countBorderChase 3.4s linear infinite,blueCountGlow 2.6s ease-in-out infinite;
+}
+@keyframes blueCountGlow{
+  0%,100%{box-shadow:0 0 7px #1649ff44,0 0 14px #1649ff22}
+  50%{box-shadow:0 0 12px #1649ffbb,0 0 25px #1649ff66}
+}
+body.blue-theme .count-card.reviewed-stat{animation-delay:-1.7s,-1.3s}
+
 </style></head>
 <body><div id="themeTransition" aria-hidden="true"></div>
 <header><div class="brand"><img class="brandlogo" src="maunn-track-cue.webp" alt="MAUNN TRACK CUE wordmark"><div class="now-playing-header" aria-live="polite"><div class="now-playing-label">NOW PLAYING</div><div class="now-playing-artist" id="headerNowArtist">NO TRACK SELECTED</div><div class="now-playing-title" id="headerNowTitle">—</div></div></div><div class="count-stack" aria-label="Cue statistics"><div class="count-card"><div class="count-value" id="cueHeaderCount">0</div><div class="count-label">TRACKS IN CUE</div></div><div class="count-card reviewed-stat"><div class="count-value" id="reviewedHeaderCount">0</div><div class="count-label">REVIEWED TRACKS</div></div></div><div class="update-control"><button id="checkUpdatesButton" class="secondary" type="button">CHECK FOR UPDATES</button><div id="updateStatusText" class="update-status" aria-live="polite">Auto-check enabled · v1.0.1</div></div></header>
