@@ -1,6 +1,6 @@
 {
   "name": "maunn-track-cue",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "MAUNN App Suite — Track Cue, Production Tools and Social Center",
   "main": "main.js",
   "scripts": {
@@ -42,7 +42,8 @@
       "social-center.js",
       "supabase-config.js",
       "maunn-app-center-logo.webp",
-      "node_modules/@supabase/supabase-js/dist/umd/supabase.js"
+      "node_modules/@supabase/supabase-js/dist/umd/supabase.js",
+      "suite-common.js"
     ],
     "win": {
       "target": "nsis",
