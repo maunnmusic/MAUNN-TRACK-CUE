@@ -1,6 +1,6 @@
 {
   "name": "maunn-track-cue",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "MAUNN TRACK CUE — personal music cue and review app",
   "main": "main.js",
   "scripts": {
