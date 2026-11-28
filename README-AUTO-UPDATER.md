@@ -2,36 +2,52 @@
 
 Repository: https://github.com/maunnmusic/MAUNN-TRACK-CUE
 
-The Windows app now opens at the MAUNN workspace chooser. Select **MAUNN TRACK CUE** or **MAUNN PRODUCTION TOOLS**.
+## Version 1.0.6
 
-## Included in version 1.0.5
+The desktop app now starts at **MAUNN LOGIN**. After authentication it opens the **MAUNN APP CENTER**, where members can choose:
 
-### MAUNN TRACK CUE
-The existing music cue and review app remains available from the launch chooser. It retains the SoundCloud cue list, reviewed tracks, Discord import, Twitch chat and its existing themes.
+- **MAUNN TRACK CUE** — the existing cue list, review desk, Discord import and Twitch chat.
+- **MAUNN PRODUCTION TOOLS** — the green/purple/grey production workspace using the same Granse, Brigends Expanded and Phonk fonts as Track Cue.
+- **MAUNN SOCIAL CENTER** — friends, direct messages, All Chat, ZIP sharing and an Admin page for authorised administrators.
 
-### MAUNN PRODUCTION TOOLS
-- **MIDI Generator:** BPM, key, length in bars, genre and optional artist mood reference. Exports an original four-track MIDI file containing chords, bass, melody and drums.
-- **WAV / MP3 to MIDI:** Offline pitch detection and MIDI export for a best-effort monophonic lead line. It is not polyphonic stem separation; dense mixes, chords and drums will not be split into separate notes. The first 45 seconds are analysed.
-- **FL Studio Shortcuts:** Searchable categories based on Image-Line's published Keyboard & Mouse Shortcuts reference. FL Studio shortcuts are context-dependent and the official page itself notes it is not exhaustive. See the source at https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm.
+### Production Tools MIDI Generator
 
-The Production Tools workspace uses its own green, purple and grey theme and the supplied MAUNN PRODUCTION TOOLS logo.
+The MIDI content selector creates one of five original arrangements:
+- **Chords**
+- **Bassline**
+- **Melody**
+- **Arpeggio**
+- **Chords + Melody**
+
+Set BPM, key, length in bars, genre and an optional artist mood reference. The MIDI contains only the selected musical parts. The artist field is a variation seed/reference and does not copy an existing artist's melodies.
+
+The WAV/MP3-to-MIDI tool remains a best-effort monophonic pitch-line detector, not full polyphonic stem separation. It analyses up to the first 45 seconds. The FL Studio shortcut reference contains 222 searchable entries and includes a link to Image-Line's reference.
+
+## Important: online accounts require your Supabase project
+
+The account, friendship, chat, file-sharing and moderation services use Supabase. The public repository contains the client and secure database/Edge Function setup, but **does not contain your Supabase project URL or publishable key**. Until you connect and configure your own project, registration and Social Center will show a setup message and will not enable App Center access.
+
+Follow **[SUPABASE-SETUP.md](SUPABASE-SETUP.md)**:
+1. Create a Supabase project and fill in `supabase-config.js` with its project URL and `sb_publishable_...` key.
+2. Run `supabase/migrations/20261128_social_center.sql` in the Supabase SQL Editor.
+3. Enable email signup/confirmation and configure a production SMTP sender.
+4. Add GitHub Actions secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_REF`, then run **Deploy MAUNN Social Center backend**.
+5. Register your own account, confirm your email, and use `SUPABASE-BOOTSTRAP-ADMIN.sql` to grant the first Admin role.
+
+Never put a Supabase Secret/service-role key in this public repository or desktop client. Admin functions use privileged keys only in Supabase's server-side environment.
+
+## Security model
+
+- Passwords are handled by Supabase Auth; they are not stored in the app's files.
+- User ID is the Supabase Auth UUID.
+- Remember Me stores the auth session using Electron's encrypted `safeStorage`; with Remember Me off, session data remains in memory only until the app closes.
+- The main Electron process checks the signed-in session and ban status before opening workspaces, and rechecks while a workspace is open.
+- Profiles, friend requests, chats and file shares use Postgres Row Level Security.
+- Direct messages and ZIP shares are only available between accepted friends. ZIP files are limited to 25 MB and stored in a private bucket.
+- Admin role changes and bans are verified in server-side Edge Functions. A client cannot grant itself Admin privileges.
 
 ## Publish the Windows installer
 
-1. Open the repository's **Actions** tab.
-2. Select **Build and publish MAUNN TRACK CUE (Windows)**.
-3. Click **Run workflow**, keep branch **main**, and start it.
-4. Wait for the Windows build to complete.
-5. GitHub Actions publishes release **v1.0.5**, including `MAUNN-TRACK-CUE-Setup-1.0.5.exe`, `latest.yml` and the blockmap.
-6. Existing updater-enabled installs will detect 1.0.5, download it and show **INSTALL & RESTART**.
+After configuring Supabase, open GitHub **Actions** and run **Build and publish MAUNN TRACK CUE (Windows)** on `main`. GitHub Actions builds and publishes `MAUNN-TRACK-CUE-Setup-1.0.6.exe`, `latest.yml` and the blockmap to release `v1.0.6`.
 
-Older 1.0.0 installs did not include the updater. They must first install the 1.0.1 bootstrap version manually.
-
-## Future updates
-
-1. Make the app changes and increase `version` in `package.json` (for example, `1.0.5` → `1.0.6`).
-2. Commit changes to `main`.
-3. Publish a matching release tag, or run the workflow manually to build the version in `package.json`.
-4. Installed copies check for updates on launch.
-
-No GitHub access token is embedded in the app. The workflow uses GitHub Actions' temporary repository token to publish release assets.
+Existing updater-enabled installations can then detect the new release. Older 1.0.0 installations did not include the updater and must first install the 1.0.1 bootstrap version manually.
