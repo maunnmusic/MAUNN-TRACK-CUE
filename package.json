@@ -1,7 +1,7 @@
 {
   "name": "maunn-track-cue",
-  "version": "1.0.4",
-  "description": "MAUNN TRACK CUE — personal music cue and review app",
+  "version": "1.0.5",
+  "description": "MAUNN app suite: Track Cue and Production Tools",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -26,7 +26,11 @@
       "Granse-Bold.ttf",
       "maunn-track-cue.webp",
       "app-icon.ico",
-      "discord-watermark-white.png"
+      "discord-watermark-white.png",
+      "launcher.html",
+      "production-tools.html",
+      "production-tools.js",
+      "maunn-production-tools.webp"
     ],
     "win": {
       "target": "nsis",
