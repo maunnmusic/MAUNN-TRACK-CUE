@@ -10,8 +10,9 @@ const { autoUpdater } = require('electron-updater');
 let mainWindow = null;
 let twitchClient = null;
 let authSessionMemory = null;
-let authRememberSession = false;
+let authRememberSession = true;
 const authSessionPath = () => path.join(app.getPath('userData'),'maunn-auth-session.bin');
+const authPreferencePath = () => path.join(app.getPath('userData'),'maunn-auth-preference.json');
 let discordImportLock = null;
 function stopTwitchClient(){
  if(!twitchClient)return;
@@ -84,7 +85,12 @@ function createWindow(){
 }
 app.whenReady().then(async()=>{
  await fsp.mkdir(importsDir(),{recursive:true});
- try{await fsp.access(authSessionPath());authRememberSession=true}catch{authRememberSession=false}
+ try{
+  const pref=JSON.parse(await fsp.readFile(authPreferencePath(),'utf8'));
+  authRememberSession=typeof pref.remember==='boolean'?pref.remember:true;
+ }catch{authRememberSession=true;try{await fsp.writeFile(authPreferencePath(),JSON.stringify({remember:true}),'utf8')}catch{}}
+ if(authRememberSession){try{await fsp.access(authSessionPath())}catch{authRememberSession=true}}
+ else{try{await fsp.unlink(authSessionPath())}catch{}}
  ipcMain.handle('auth-storage:get-remember',()=>authRememberSession);
  ipcMain.handle('auth-storage:get',async()=>{
   if(authRememberSession){
@@ -114,6 +120,7 @@ app.whenReady().then(async()=>{
  });
  ipcMain.handle('auth-storage:set-remember',async(_event,remember)=>{
   const next=!!remember;
+  await fsp.writeFile(authPreferencePath(),JSON.stringify({remember:next}),'utf8');
   if(next===authRememberSession)return {ok:true,remember:next};
   if(next){
    if(!safeStorage.isEncryptionAvailable())throw new Error('Secure session storage is unavailable on this device.');
