@@ -112,10 +112,10 @@ $('searchFriends').addEventListener('click',async()=>{
     const {data,error}=await supabase.from('profiles').select('id,username').ilike('username',term.replace(/[%_]/g,'')).neq('id',user.id).limit(15);
     if(error)throw error;
     if(!data?.length){$('searchResults').innerHTML='<div class="empty">No users found for that username.</div>';return}
-    const ids=data.map(row=>row.id);
-    const {data:existing,error:requestError}=await supabase.from('friend_requests').select('id,from_user,to_user,status').or('and(from_user.eq.'+user.id+',to_user.in.('+ids.join(',')+')),and(to_user.eq.'+user.id+',from_user.in.('+ids.join(',')+'))');
+    const ids=new Set(data.map(row=>row.id));
+    const {data:existing,error:requestError}=await supabase.from('friend_requests').select('id,from_user,to_user,status').or('from_user.eq.'+user.id+',to_user.eq.'+user.id).order('created_at',{ascending:false}).limit(500);
     if(requestError)throw requestError;
-    const map=new Map((existing||[]).map(row=>[row.from_user===user.id?row.to_user:row.from_user,row]));
+    const map=new Map((existing||[]).filter(row=>ids.has(row.from_user===user.id?row.to_user:row.from_user)).map(row=>[row.from_user===user.id?row.to_user:row.from_user,row]));
     $('searchResults').innerHTML=data.map(row=>{
       const request=map.get(row.id);
       let action='';
