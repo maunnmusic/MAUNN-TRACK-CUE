@@ -31,3 +31,12 @@ contextBridge.exposeInMainWorld('maunnLauncher',{
 contextBridge.exposeInMainWorld('maunnProduction',{
  saveMidi:payload=>ipcRenderer.invoke('production:save-midi',payload)
 });
+
+
+contextBridge.exposeInMainWorld('maunnAuthStorage',{
+ getRemember:()=>ipcRenderer.invoke('auth-storage:get-remember'),
+ setRemember:value=>ipcRenderer.invoke('auth-storage:set-remember',!!value),
+ getItem:()=>ipcRenderer.invoke('auth-storage:get'),
+ setItem:(_key,value)=>ipcRenderer.invoke('auth-storage:set',value),
+ removeItem:()=>ipcRenderer.invoke('auth-storage:remove')
+});
