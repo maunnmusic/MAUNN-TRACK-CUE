@@ -8,6 +8,14 @@ const status = (message, type='') => {
 let supabase = null;
 let mode = 'login';
 
+function withTimeout(promise, message, ms=15000) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+
 function setMode(next) {
   mode = next;
   const registering = mode === 'register';
@@ -43,7 +51,7 @@ async function openAppCenter() {
 }
 async function init() {
   if(!window.supabase?.createClient){
-    status('Could not load the account library. Check your internet connection and restart.', 'error');
+    status('The local account library did not load. Reinstall the latest MAUNN update.', 'error');
     $('submitAuth').disabled = true;
     return;
   }
@@ -53,7 +61,11 @@ async function init() {
     return;
   }
   try {
-    const remember = await window.maunnAuthStorage.getRemember();
+    status('Opening secure account storage…');
+    const remember = await withTimeout(
+      window.maunnAuthStorage.getRemember(),
+      'Secure account storage did not respond. Close and restart MAUNN.'
+    );
     $('rememberMe').checked = !!remember;
     const cfg=window.MAUNN_SUPABASE_CONFIG;
     const storage={
@@ -64,16 +76,21 @@ async function init() {
     supabase=window.supabase.createClient(cfg.url,cfg.publishableKey,{
       auth:{storage,storageKey:'maunn-app-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
     });
-    const {data:{session},error}=await supabase.auth.getSession();
+    status('Connecting to the MAUNN account service…');
+    const {data:{session},error}=await withTimeout(
+      supabase.auth.getSession(),
+      'The account service took too long to respond. Check your internet connection and try again.'
+    );
     if(error)throw error;
     if(session?.user){
       status('Remembered session found. Checking account access…');
       await openAppCenter();
       return;
     }
-    status('Sign in to open the MAUNN App Center.');
+    status('Sign in or register to open the MAUNN App Center.');
   } catch(error) {
     status(error.message||'Could not initialize your account session.','error');
+    $('submitAuth').disabled = true;
   }
 }
 $('rememberMe').addEventListener('change',async()=>{
