@@ -6,6 +6,7 @@ const { pathToFileURL } = require('url');
 const crypto = require('crypto');
 const tmi = require('tmi.js');
 const { autoUpdater } = require('electron-updater');
+const supabaseConfig = require('./supabase-config.js');
 
 let mainWindow = null;
 let twitchClient = null;
@@ -13,6 +14,61 @@ let authSessionMemory = null;
 let authRememberSession = true;
 const authSessionPath = () => path.join(app.getPath('userData'),'maunn-auth-session.bin');
 const authPreferencePath = () => path.join(app.getPath('userData'),'maunn-auth-preference.json');
+async function readStoredAuthSession(){
+ try{
+  if(authRememberSession){
+   if(!safeStorage.isEncryptionAvailable())return null;
+   return safeStorage.decryptString(await fsp.readFile(authSessionPath()));
+  }
+  return authSessionMemory;
+ }catch{return authSessionMemory}
+}
+async function writeStoredAuthSession(value){
+ const serialized=JSON.stringify(value);
+ if(authRememberSession){
+  if(!safeStorage.isEncryptionAvailable())throw new Error('Secure session storage is unavailable.');
+  await fsp.writeFile(authSessionPath(),safeStorage.encryptString(serialized));
+ }else{
+  authSessionMemory=serialized;
+ }
+}
+async function verifyCurrentAccount(){
+ const url=String(supabaseConfig.url||'').replace(/\\/$/,'');
+ const key=String(supabaseConfig.publishableKey||'');
+ if(!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(url)||!key.startsWith('sb_publishable_')){
+  return {ok:false,code:'not-configured',message:'Online accounts are not configured. Complete SUPABASE-SETUP.md first.'};
+ }
+ let session=null;
+ try{session=JSON.parse(await readStoredAuthSession()||'null')}catch{}
+ if(!session||!session.access_token||!session.refresh_token)return {ok:false,code:'signed-out',message:'Please sign in to continue.'};
+ const headers={apikey:key,Authorization:'Bearer '+session.access_token};
+ let userResponse=await fetch(url+'/auth/v1/user',{headers});
+ if(userResponse.status===401&&session.refresh_token){
+  const refresh=await fetch(url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
+  if(!refresh.ok)return {ok:false,code:'signed-out',message:'Your session expired. Please sign in again.'};
+  const fresh=await refresh.json();
+  session={...session,...fresh};
+  await writeStoredAuthSession(session);
+  headers.Authorization='Bearer '+session.access_token;
+  userResponse=await fetch(url+'/auth/v1/user',{headers});
+ }
+ if(!userResponse.ok)return {ok:false,code:'signed-out',message:'Please sign in again.'};
+ const account=await userResponse.json();
+ if(!account||!account.id)return {ok:false,code:'signed-out',message:'Please sign in again.'};
+ const banUrl=new URL(url+'/rest/v1/app_bans');
+ banUrl.searchParams.set('select','user_id,reason');
+ banUrl.searchParams.set('user_id','eq.'+account.id);
+ banUrl.searchParams.set('limit','1');
+ const banResponse=await fetch(banUrl,{headers});
+ if(!banResponse.ok)return {ok:false,code:'backend',message:'Could not verify account status. Check the Supabase schema and connection.'};
+ const bans=await banResponse.json();
+ if(Array.isArray(bans)&&bans.length){
+  authSessionMemory=null;
+  try{await fsp.unlink(authSessionPath())}catch{}
+  return {ok:false,code:'banned',message:'This account is suspended from MAUNN.'};
+ }
+ return {ok:true,user:account};
+}
 let discordImportLock = null;
 function stopTwitchClient(){
  if(!twitchClient)return;
@@ -307,6 +363,10 @@ app.whenReady().then(async()=>{
   };
   const config=configs[String(choice||'')];
   if(!config)throw new Error('Unknown MAUNN workspace.');
+  if(choice!=='login'){
+   const access=await verifyCurrentAccount();
+   if(!access.ok)throw new Error(access.message);
+  }
   const current=BrowserWindow.fromWebContents(event.sender);
   const next=createAppWindow(config.file,config.title,config.backgroundColor,config.width,config.height,config.minWidth,config.minHeight);
   mainWindow=next;
