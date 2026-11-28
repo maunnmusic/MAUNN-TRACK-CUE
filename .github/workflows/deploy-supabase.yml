@@ -25,5 +25,5 @@ jobs:
         run: |
           test -n "$SUPABASE_ACCESS_TOKEN"
           test -n "$SUPABASE_PROJECT_REF"
-          supabase functions deploy social-admin-users --project-ref "$SUPABASE_PROJECT_REF"
-          supabase functions deploy social-admin-action --project-ref "$SUPABASE_PROJECT_REF"
+          supabase functions deploy social-admin-users --project-ref "$SUPABASE_PROJECT_REF" --yes
+          supabase functions deploy social-admin-action --project-ref "$SUPABASE_PROJECT_REF" --yes
