@@ -209,10 +209,12 @@ $('searchResults').addEventListener('click',async event=>{
 
 function renderMessages(target,messages,profiles,shares){
   target.innerHTML=messages.length?messages.map(row=>{
-    const name=profiles.get(row.sender_id)?.username||'MAUNN user';
+    const sender=profiles.get(row.sender_id)||{username:'MAUNN MEMBER'};
+    const name=userNameButton(row.sender_id,sender.username);
+    const role=sender.is_admin?'<span class="badge admin">ADMIN</span>':'';
     const time=new Date(row.created_at).toLocaleString();
     const attachment=shares.get(row.attachment_id);
-    return '<article class="message '+(row.sender_id===user.id?'mine':'')+'"><div class="message-meta"><strong>'+escapeHtml('@'+name)+'</strong><span>'+escapeHtml(time)+'</span></div><div class="message-body">'+escapeHtml(row.body)+'</div>'+(attachment?'<a class="attachment" href="#" data-download-share="'+attachment.id+'">DOWNLOAD ZIP · '+escapeHtml(attachment.file_name)+'</a>':'')+'</article>';
+    return '<article class="message '+(row.sender_id===user.id?'mine':'')+'"><div class="message-meta"><strong>'+name+role+'</strong><span>'+escapeHtml(time)+'</span></div><div class="message-body">'+escapeHtml(row.body)+'</div>'+(attachment?'<a class="attachment" href="#" data-download-share="'+attachment.id+'">DOWNLOAD ZIP · '+escapeHtml(attachment.file_name)+'</a>':'')+'</article>';
   }).join(''):'<div class="empty">No messages yet. Say hello.</div>';
   target.scrollTop=target.scrollHeight;
 }
@@ -242,13 +244,14 @@ async function loadDirectMessages(){
   if(!user||!currentFriendId){$('directMessages').innerHTML='<div class="empty">Choose a friend to open a conversation.</div>';$('directChatTitle').textContent='YOUR CONVERSATION';return}
   try{
     const {data:friend}=await supabaseClient.from('profiles').select('username').eq('id',currentFriendId).single();
-    $('directChatTitle').textContent=friend?'CHAT WITH @'+friend.username:'YOUR CONVERSATION';
+    $('directChatTitle').textContent=friend?'CHAT WITH '+String(friend.username).toUpperCase():'YOUR CONVERSATION';
     const filter='and(sender_id.eq.'+user.id+',recipient_id.eq.'+currentFriendId+'),and(sender_id.eq.'+currentFriendId+',recipient_id.eq.'+user.id+')';
     const {data,error}=await supabaseClient.from('chat_messages').select('id,sender_id,recipient_id,body,attachment_id,created_at').or(filter).order('created_at',{ascending:true}).limit(120);
     if(error)throw error;
     const info=await enrichMessages(data||[]);
     renderMessages($('directMessages'),data||[],info.profiles,info.shares);
-    setStatus('directStatus','Private conversation with @'+(friend?.username||'friend')+'.','good');
+    setStatus('directStatus','Private conversation with '+String(friend?.username||'friend').toUpperCase()+'.','good');
+    markNotificationsRead('direct_message',currentFriendId);
   }catch(error){setStatus('directStatus',error.message||'Could not load conversation.','error')}
 }
 $('directFriend').addEventListener('change',()=>{currentFriendId=$('directFriend').value;loadDirectMessages()});
@@ -326,6 +329,28 @@ function startRealtime(){
     .subscribe();
 }
 
+async function loadAnnouncements(){
+  if(!isAdmin)return;
+  try{
+    const {data,error}=await supabaseClient.from('announcements').select('id,title,body,created_at').order('created_at',{ascending:false}).limit(10);
+    if(error)throw error;
+    $('announcementList').innerHTML=(data||[]).length?(data||[]).map(item=>'<div class="user-row"><div class="row-info"><div class="row-title">'+escapeHtml(item.title)+'</div><div class="row-meta">'+escapeHtml(item.body)+'</div><div class="row-meta">'+escapeHtml(new Date(item.created_at).toLocaleString())+'</div></div><span class="badge admin">SENT</span></div>').join(''):'<div class="empty">No announcements have been published yet.</div>';
+  }catch(error){$('announcementList').innerHTML='<div class="empty">Could not load announcements: '+escapeHtml(error.message||'Unknown error')+'</div>'}
+}
+$('publishAnnouncement').addEventListener('click',async()=>{
+  const title=$('announcementTitle').value.trim(),body=$('announcementBody').value.trim();
+  if(!title||!body){setStatus('announcementStatus','Add both a title and message.','error');return}
+  const button=$('publishAnnouncement');button.disabled=true;
+  try{
+    const {error}=await supabaseClient.from('announcements').insert({title,body,created_by:user.id});
+    if(error)throw error;
+    $('announcementTitle').value='';$('announcementBody').value='';
+    setStatus('announcementStatus','Announcement published to MAUNN members.','good');
+    await loadAnnouncements();
+  }catch(error){setStatus('announcementStatus',error.message||'Could not publish announcement.','error')}
+  finally{button.disabled=false}
+});
+
 async function loadAdminUsers(){
   if(!isAdmin)return;
   $('adminUsers').innerHTML='<div class="empty">Loading registered accounts…</div>';
@@ -337,7 +362,7 @@ async function loadAdminUsers(){
       const badges=(item.is_admin?'<span class="badge admin">ADMIN</span>':'')+(item.banned?'<span class="badge banned">BANNED</span>':'');
       const roleAction=item.is_admin?'demote':'promote';
       const banAction=item.banned?'unban':'ban';
-      return '<div class="user-row '+(item.banned?'banned':'')+'"><div class="row-info"><div class="row-title">'+escapeHtml('@'+(item.username||'no-username'))+badges+'</div><div class="row-meta">'+escapeHtml(item.email)+' · '+escapeHtml(item.id)+'</div><div class="row-meta">Registered '+escapeHtml(new Date(item.created_at).toLocaleDateString())+(item.banned?' · '+escapeHtml(item.ban_reason):'')+'</div></div><div class="row-actions">'+(item.id===user.id?'<span class="badge">YOU</span>':'')+'<button class="mini purple" data-admin-action="'+roleAction+'" data-user-id="'+item.id+'" '+(item.id===user.id?'disabled':'')+'>'+(item.is_admin?'REMOVE ADMIN':'MAKE ADMIN')+'</button><button class="mini '+(item.banned?'green':'red')+'" data-admin-action="'+banAction+'" data-user-id="'+item.id+'" '+(item.id===user.id?'disabled':'')+'>'+(item.banned?'UNBAN':'BAN')+'</button></div></div>';
+      return '<div class="user-row '+(item.banned?'banned':'')+'"><div class="row-info"><div class="row-title">'+escapeHtml(String(item.username||'NO USERNAME').toUpperCase())+badges+'</div><div class="row-meta">'+escapeHtml(item.email)+'</div><div class="row-meta">Registered '+escapeHtml(new Date(item.created_at).toLocaleDateString())+(item.banned?' · '+escapeHtml(item.ban_reason):'')+'</div></div><div class="row-actions">'+(item.id===user.id?'<span class="badge">YOU</span>':'')+'<button class="mini purple" data-admin-action="'+roleAction+'" data-user-id="'+item.id+'" '+(item.id===user.id?'disabled':'')+'>'+(item.is_admin?'REMOVE ADMIN':'MAKE ADMIN')+'</button><button class="mini '+(item.banned?'green':'red')+'" data-admin-action="'+banAction+'" data-user-id="'+item.id+'" '+(item.id===user.id?'disabled':'')+'>'+(item.banned?'UNBAN':'BAN')+'</button></div></div>';
     }).join(''):'<div class="empty">No registered users were found.</div>';
     setStatus('adminStatus',users.length+' account(s) loaded.','good');
   }catch(error){$('adminUsers').innerHTML='<div class="empty">Admin list unavailable.</div>';setStatus('adminStatus',error.message||'Admin function is unavailable. Deploy the Supabase Edge Functions.','error')}
@@ -371,8 +396,11 @@ async function init(){
     const valid=await guardSession();
     if(!valid)return;
     await refreshFriends();
+    viewedProfileId=user.id;
+    await viewProfile(user.id);
     startRealtime();
     loadGlobalMessages();
+    if(isAdmin)loadAnnouncements();
   }catch(error){setStatus('friendsStatus',error.message||'Could not load Social Center.','error')}
 }
 init();
