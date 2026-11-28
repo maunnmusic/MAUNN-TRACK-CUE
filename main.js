@@ -133,7 +133,7 @@ function canonicalSoundCloud(raw){try{const u=new URL(raw);u.hostname=u.hostname
 function authorInfo(msg, textParts){const user=msg.author||{};const display=String(user.global_name||user.username||'Discord user');const username=String(user.username||display);let twitch='';const texts=[...(textParts||[]),...(msg.embeds||[]).flatMap(e=>[e.url||'',e.description||'',e.title||''])].join(' ');const match=texts.match(/(?:https?:\/\/)?(?:www\.)?twitch\.tv\/([A-Za-z0-9_]{3,25})/i);if(match)twitch=match[1];return {discordName:display,discordUsername:username,twitchName:twitch}}
 
 function createAppWindow(file,title,backgroundColor,width=1440,height=940,minWidth=900,minHeight=650){
- const win=new BrowserWindow({width,height,minWidth,minHeight,backgroundColor,title,icon:path.join(__dirname,'app-icon.ico'),
+ const win=new BrowserWindow({width,height,minWidth,minHeight,fullscreen:true,autoHideMenuBar:true,backgroundColor,title,icon:path.join(__dirname,'app-icon.ico'),
   webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  win.loadFile(path.join(__dirname,file));
  win.webContents.setWindowOpenHandler(({url})=>{
