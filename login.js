@@ -84,7 +84,7 @@ async function init() {
       setItem:(_key,value)=>window.maunnAuthStorage.setItem(_key,value),
       removeItem:()=>window.maunnAuthStorage.removeItem()
     };
-    supabaseClient=window.supabase.createClient(cfg.url,cfg.publishableKey,{
+    supabaseClient=window.maunnSuiteClient||window.supabase.createClient(cfg.url,cfg.publishableKey,{
       auth:{storage,storageKey:'maunn-app-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
     });
     status('Connecting to the MAUNN account service…');
