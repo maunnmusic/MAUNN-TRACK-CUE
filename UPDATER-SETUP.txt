@@ -40,3 +40,16 @@ APP SECURITY
 
 PUBLISH THE WINDOWS UPDATE
 After the Supabase project is configured, open GitHub Actions and run "Build and publish MAUNN TRACK CUE (Windows)" on main. The workflow publishes MAUNN-TRACK-CUE-Setup-1.0.6.exe, latest.yml and the blockmap as release v1.0.6.
+
+
+## Supabase project connected in version 1.0.7
+
+The public project URL and publishable key have now been added to `supabase-config.js`.
+Project reference: `zynhalckbxhvopfwrkji`.
+
+The remaining activation steps are still required:
+- Run `supabase/migrations/20261128_social_center.sql` in the Supabase SQL Editor.
+- Enable Email sign-up and email confirmation, and configure a production SMTP sender.
+- Add GitHub Actions secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_REF` (project ref: `zynhalckbxhvopfwrkji`).
+- Run **Deploy MAUNN Social Center backend**.
+- Register your account, confirm your email, and execute the first-admin SQL template.
