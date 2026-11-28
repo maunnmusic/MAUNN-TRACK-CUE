@@ -1,0 +1,39 @@
+MAUNN TRACK CUE — Discord Import Edition
+Build:
+  npm.cmd install
+  npm.cmd run build-win
+Installer appears in dist\MAUNN-TRACK-CUE-Setup-1.0.0.exe
+
+Discord setup:
+1. In Discord Developer Portal create an application and add a Bot.
+2. Copy the bot token; keep it private. Never send it to anyone.
+3. Invite the bot to your server using OAuth2 URL Generator with bot scope and View Channel + Read Message History permissions. The bot must have access to the target channel. In the Developer Portal > Bot, enable Message Content Intent so it can read posted SoundCloud URLs.
+4. In Discord User Settings > Advanced enable Developer Mode; right-click the channel and Copy Channel ID.
+5. Open MAUNN TRACK CUE > Discord Import, enter bot token and channel ID, and Save connection.
+6. Click Import channel music now for an initial scan. After connection is saved, the app also checks the latest 100 messages automatically every 60 seconds while it is open.
+
+The app stores the bot token encrypted with Windows secure storage. It scans up to 500 recent messages and imports SoundCloud URLs plus MP3/WAV attachments up to 60 MB each. Attachments are saved under the app's local user data folder. The importer uses a bot account and Discord's API; it does not use a user token or self-bot.
+
+Automatic import and duplicate handling:
+- SoundCloud URLs are normalized and stored in a persistent import history.
+- MP3/WAV attachments are deduplicated by SHA-256 file content, so reposting the same audio file does not add it again even if Discord creates a new attachment ID.
+- The Discord poster display name is shown on imported cue items. Twitch is displayed when the post contains a Twitch profile link. Discord bot APIs do not expose a member's private linked Twitch connection; showing that account connection requires individual Discord OAuth authorization.
+- Auto-import scans the newest 100 messages every 60 seconds while the desktop app is running. Use Import channel music now for a deeper scan of up to 500 recent messages.
+
+Cue and review workflow updates:
+- Remove all clears the entire active cue after confirmation.
+- Mark as reviewed moves the selected/current cue track into the persistent Reviewed tracks tab; a track can be returned to the cue.
+- Artist is displayed beneath each track title. For files named Artist - Title, the artist/title are parsed automatically; the artist field can also be edited in the Review desk. SoundCloud artist is inferred from the track URL path.
+- Discord role is shown as a color-matched role tag when the bot can resolve the member's guild roles. The bot must be able to read the channel and fetch guild member/role data.
+- SoundCloud embed color, local waveform bars, and audio control accent use #daccb2. The supplied Brigends Expanded font is packaged for the MAUNN TRACK CUE heading.
+
+
+Twitch SoundCloud bot integration:
+1. Open MAUNN TRACK CUE > Twitch Chat.
+2. Enter the Twitch bot account username and its OAuth chat token. Enter it only in the app; do not put it in source files or share it in chat.
+3. Click Save credentials. The app encrypts the token with Windows secure storage and connects to #tigerenlp.
+4. The integrated bot watches chat messages, imports SoundCloud links into the cue, and records the actual Twitch username as "USER FROM TWITCH: username".
+5. The same normalized SoundCloud link is only added once. If a link is already in the cue from a previous version, the app updates it with the sender's username instead of adding another row.
+The Twitch client is based on the supplied bot's tmi.js message detection. The app does not send the bot's chat reply, and it does not include the uploaded .env file or its token.
+
+Twitch Chat: enter bot username and OAuth chat token in the Twitch Chat tab, save, then connect. Incoming SoundCloud links appear in the log; click a logged link to add it to the cue. Open Twitch chat popout uses https://www.twitch.tv/popout/tigerenlp/chat?popout=.

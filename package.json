@@ -1,0 +1,60 @@
+{
+  "name": "maunn-track-cue",
+  "version": "1.0.1",
+  "description": "MAUNN TRACK CUE — personal music cue and review app",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build-win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.maunn.trackcue",
+    "productName": "MAUNN TRACK CUE",
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js",
+      "package.json",
+      "maunn-logo.webp",
+      "Brigends-Expanded.otf",
+      "Phonk-Regular.otf",
+      "Granse-Regular.ttf",
+      "Granse-Bold.ttf",
+      "maunn-track-cue.webp",
+      "app-icon.ico",
+      "discord-watermark-white.png"
+    ],
+    "win": {
+      "target": "nsis",
+      "artifactName": "MAUNN-TRACK-CUE-Setup-${version}.${ext}",
+      "icon": "app-icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "app-icon.ico",
+      "uninstallerIcon": "app-icon.ico"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "maunnmusic",
+        "repo": "MAUNN-TRACK-CUE",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "tmi.js": "^1.8.5",
+    "electron-updater": "^6.6.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/maunnmusic/MAUNN-TRACK-CUE.git"
+  },
+  "homepage": "https://github.com/maunnmusic/MAUNN-TRACK-CUE"
+}

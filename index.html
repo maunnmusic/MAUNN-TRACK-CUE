@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAUNN TRACK CUE</title>
+<style>
+:root{color-scheme:dark;--bg:#101116;--panel:#1a1a23;--line:#30303d;--text:#f4f3f8;--muted:#a6a4b4;--accent:#c7ff4a;--purple:#9d7bff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#252238 0,#101116 45%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:28px max(22px,calc((100vw - 1150px)/2));border-bottom:1px solid #ffffff12;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.brand{display:flex;gap:16px;align-items:center}.brandlogo{width:165px;height:46px;object-fit:contain;object-position:left center}.brandtitle{border-left:1px solid var(--line);padding-left:16px}.libraryPlayback{background:#111119;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:210px;display:flex;align-items:center;justify-content:center}.libraryPlayback .scframe{height:450px!important;min-height:450px}.libraryPlayback audio{height:54px;width:100%;padding:12px}.waveformpanel .content{padding:20px}.logo{width:42px;height:42px;border-radius:13px;background:var(--accent);color:#151515;display:grid;place-items:center;font-size:22px;font-weight:900}.eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase;font-weight:700}h1{font-size:25px;margin:2px 0 0;letter-spacing:-.04em}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:12px}
+.tabs{max-width:1150px;margin:24px auto 0;padding:0 22px;display:flex;gap:8px}.tab{background:#1a1a23;border:1px solid var(--line);color:var(--muted);padding:10px 17px;border-radius:11px 11px 0 0}.tab.active{background:var(--accent);color:#171717;border-color:var(--accent)}.tab span{display:inline-block;background:#ffffff20;border-radius:20px;padding:1px 7px;margin-left:5px;font-size:12px}.libraryTab{max-width:1150px;margin:0 auto;padding:0 22px}.librarylist{display:flex;flex-direction:column;gap:9px}.libraryrow{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px;border:1px solid var(--line);background:#13131b;border-radius:12px}.libraryrow .libname{font-weight:700;overflow-wrap:anywhere}.libraryrow .libmeta{font-size:12px;color:var(--muted);margin-top:4px}main{max-width:1150px;margin:28px auto;padding:0 22px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:20px}.panel{background:#1a1a23e8;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 12px 40px #0002}.panelhead{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panelhead h2{font-size:15px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:3px}.content{padding:20px}.formrow{display:flex;gap:9px;margin-bottom:12px}.input,textarea,select{width:100%;background:#111119;border:1px solid #383846;border-radius:10px;color:var(--text);padding:12px 13px;font:inherit;outline:none}.input:focus,textarea:focus{border-color:var(--purple)}button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:#171717;font-weight:750;cursor:pointer;font:inherit;white-space:nowrap}button:hover{filter:brightness(1.06)}button.secondary{background:#292936;color:var(--text);border:1px solid #3b3b49}button.small{padding:7px 10px;font-size:12px}button.danger{color:#ffb5b5;background:#342226;border:1px solid #5c343a}.hint{color:var(--muted);font-size:12px;margin:5px 0 18px}.divider{height:1px;background:var(--line);margin:18px 0}.sectionlabel{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;font-weight:700;margin:0 0 10px}.drop{border:1px dashed #555568;border-radius:13px;padding:19px;text-align:center;background:#111119;color:var(--muted)}.drop strong{color:var(--text);display:block;margin-bottom:4px}.drop.drag{border-color:var(--accent);background:#c7ff4a0b}.cuehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.tracklist{display:flex;flex-direction:column;gap:9px}.track{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);background:#13131b;border-radius:12px;padding:11px}.num{color:#777789;font-size:12px;text-align:center}.trackname{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trackmeta{font-size:11px;color:var(--muted);margin-top:3px}.trackactions{display:flex;gap:5px}.trackactions button{padding:6px 8px;font-size:12px}.empty{padding:28px 10px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.player{padding:15px;border-radius:13px;background:#111119;border:1px solid var(--line);margin-bottom:16px}.now{font-weight:700;margin-bottom:9px}.audio{width:100%;height:36px}.reviewgrid{display:grid;grid-template-columns:1fr 110px;gap:10px;margin-bottom:10px}textarea{min-height:130px;resize:vertical}.score{display:flex;align-items:center;gap:7px}.score input{width:100%;accent-color:var(--accent)}.saved{color:var(--accent);font-size:12px;min-height:18px}.reviewlist{display:flex;flex-direction:column;gap:10px;margin-top:14px}.review{border:1px solid var(--line);border-radius:11px;padding:12px;background:#13131b}.reviewtop{display:flex;justify-content:space-between;gap:10px;font-weight:700}.review p{margin:7px 0 0;color:#c7c5d1;font-size:13px;white-space:pre-wrap}.scframe{width:100%;height:166px;border:0;border-radius:10px;margin-top:12px;background:#111}.foot{max-width:1150px;margin:0 auto;padding:0 22px 28px;color:#777789;font-size:11px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#292936;border:1px solid #444452;border-radius:10px;padding:10px 15px;display:none;z-index:5}
+@media(max-width:850px){main{grid-template-columns:1fr}header{padding:20px 22px}.pill{display:none}}@media(max-width:480px){.formrow{flex-direction:column}.reviewgrid{grid-template-columns:1fr}.track{grid-template-columns:24px minmax(0,1fr)}.trackactions{grid-column:2;justify-content:flex-start}}
+
+/* MAUNN CYBER-DUSK redesign — based on the supplied HTML */
+:root{
+ color-scheme:dark;
+ --bg:#7a2127;--panel:#5e1a20;--line:#b58a80;--text:#daccb2;
+ --muted:#c4a99c;--accent:#dbcdb3;--purple:#e9d9c8;
+ --deep:#451319;--paper:#dbcdb3;--ink:#351014;
+}
+html,body{min-height:100%;background:#7a2127!important}
+body{
+ color:var(--text);font-family:Verdana,Tahoma,"Lucida Sans Unicode",Arial,sans-serif;
+ background:
+  radial-gradient(ellipse at 50% -15%,rgba(218,204,178,.12),transparent 44%),
+  radial-gradient(ellipse at 5% 100%,rgba(35,5,10,.25),transparent 45%),
+  #7a2127!important;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;
+ background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(20,0,0,.22) 4px);
+ mix-blend-mode:multiply;z-index:0}
+header,nav,main,.libraryTab,.foot{position:relative;z-index:1}
+header{max-width:none;padding:24px clamp(20px,4vw,64px);border-bottom:1px solid #daccb233;background:linear-gradient(180deg,#54151b33,transparent);gap:24px}
+.brand{gap:20px}
+.brandlogo{width:190px;height:56px;filter:drop-shadow(0 0 15px #fff4);animation:logoBreath 4s ease-in-out infinite}
+.brandtitle{border-left:1px solid #daccb255;padding-left:20px}
+.eyebrow{color:#e6d8c2;letter-spacing:.23em;font-size:10px}
+h1{color:#f3eadc;font-family:"Arial Black",Impact,Verdana,sans-serif;font-size:clamp(20px,2.1vw,30px);letter-spacing:.035em;text-shadow:0 2px 15px #2a0509}
+@keyframes logoBreath{0%,100%{filter:drop-shadow(0 0 8px #fff2)}50%{filter:drop-shadow(0 0 17px #fff7)}}
+.pill{color:#e2cfb8;border:1px solid #daccb266;background:#4c121866;border-radius:3px;letter-spacing:.1em;text-transform:uppercase;font-size:10px}
+.tabs{max-width:none;margin:20px clamp(20px,4vw,64px) 0;padding:0;gap:8px}
+.tab{background:#4a1118aa;border:1px solid #daccb255;color:#daccb2;border-radius:3px 3px 0 0;padding:12px 20px;text-transform:uppercase;font-size:11px;font-weight:700;letter-spacing:.12em}
+.tab.active{background:#dbcdb3;color:#42131a;border-color:#f0e5d2;box-shadow:0 -4px 20px #e8d8c21b}
+.tab span{background:#7a2127;color:#dbcdb3}
+main{max-width:none;margin:0 clamp(20px,4vw,64px);padding:24px 0 30px;grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);gap:20px}
+.libraryTab{max-width:none;margin:0 clamp(20px,4vw,64px);padding:0 0 30px}
+.panel{background:linear-gradient(145deg,#5c1a20f2,#4a1219f5);border:1px solid #daccb255;border-radius:5px;box-shadow:0 18px 50px #26070a4a, inset 0 1px #fff1;backdrop-filter:blur(12px)}
+.panelhead{padding:18px 22px;border-bottom:1px solid #daccb233;background:#3e0f151f}
+.panelhead h2{color:#f0e3cf;font-family:"Arial Black",Impact,Verdana,sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:13px}
+.sub{color:#c9ad9e;font-size:11px;letter-spacing:.02em}
+.content{padding:22px}
+.sectionlabel{color:#e0cbb4;letter-spacing:.2em;font-size:10px}
+.input,textarea,select{background:#3c1016;border:1px solid #daccb244;border-radius:3px;color:#f0e3cf;box-shadow:inset 0 2px 8px #21070a35}
+.input::placeholder,textarea::placeholder{color:#b9968a}
+.input:focus,textarea:focus,select:focus{border-color:#dbcdb3;box-shadow:0 0 0 2px #dbcdb31a}
+button{background:#dbcdb3;color:#42131a;border-radius:3px;font-weight:800;letter-spacing:.04em;box-shadow:0 3px 10px #25070a22}
+button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+button.secondary{background:#4b151b;color:#e3d2bb;border:1px solid #daccb266}
+button.danger{background:#381016;color:#e4b3aa;border:1px solid #9b5a5a}
+.drop{background:#3c10164d;border:1px dashed #daccb277;border-radius:4px;color:#c9ad9e}
+.drop strong{color:#f2e5d2}
+.drop.drag{border-color:#f1e3cc;background:#dbcdb30d}
+.divider{background:#daccb233}
+.track,.libraryrow,.review{background:#3d10164d;border:1px solid #daccb233;border-radius:4px}
+.track:hover,.libraryrow:hover{background:#6a2028aa;border-color:#daccb277}
+.trackname,.libname,.now,.reviewtop{color:#f2e4d0}
+.trackmeta,.libmeta{color:#c4a99c}
+.num{color:#dbcdb3;font-family:Georgia,serif;font-style:italic}
+.player,.libraryPlayback{background:#2e0c12;border:1px solid #daccb244;border-radius:4px}
+.libraryPlayback{min-height:250px}
+.libraryPlayback .scframe{height:450px!important;min-height:450px}
+.localwave{background:#2e0c12!important}
+.localwave,.wavewrap{border-radius:3px}
+.wavehint{color:#c9ad9e;letter-spacing:.14em;font-size:10px}
+.audio{accent-color:#dbcdb3}
+textarea{min-height:145px}
+.score input{accent-color:#dbcdb3}
+.saved{color:#e7d6bd}
+.empty{border:1px dashed #daccb244;color:#c4a99c;border-radius:4px}
+.review p{color:#daccb2}
+.foot{max-width:none;margin:0 clamp(20px,4vw,64px);padding:0 0 24px;color:#b99588;letter-spacing:.03em}
+.toast{background:#dbcdb3;color:#42131a;border:1px solid #f0e5d2;border-radius:3px}
+@media(max-width:850px){
+ header{padding:18px 20px}.brandlogo{width:112px;height:38px}.brandtitle{padding-left:12px}
+ main{grid-template-columns:1fr;margin:0 20px}.tabs{margin:18px 20px 0}.libraryTab{margin:0 20px}
+}
+@media(max-width:480px){.brand{gap:10px}.brandlogo{width:84px}.brandtitle{padding-left:9px}h1{font-size:17px}.eyebrow{font-size:8px}}
+
+
+.discordToken{width:100%}
+#discordStatus{color:#e3d2bb}
+#discordResults{max-height:420px;overflow:auto}
+button:disabled{opacity:.55;cursor:wait}
+
+@font-face{font-family:"Brigends Expanded";src:url("Brigends-Expanded.otf") format("opentype");font-display:swap}
+h1{font-family:"Brigends Expanded",Impact,sans-serif!important;letter-spacing:.055em!important;font-weight:400!important}
+.audio{accent-color:#daccb2}
+.localwave{display:block;width:100%;height:180px;cursor:pointer}
+.localwave-play{color:#daccb2}
+.trackartist{font-size:11px;color:#daccb2;opacity:.9;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.04em}
+.discord-role{display:inline-block;margin:5px 5px 0 0;padding:2px 7px;border:1px solid currentColor;border-radius:3px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#18080a55;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.trackactions button.review-track{background:#daccb2;color:#42131a;border:1px solid #f0e5d2}
+.tab.reviewed-active{background:#daccb2;color:#42131a}
+.reviewedrow{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px;border:1px solid var(--line);background:#3d10164d;border-radius:4px;margin-bottom:9px}
+.reviewedartist{font-size:11px;color:#daccb2;margin-top:4px}
+#markReviewed{margin-top:10px;background:#daccb2;color:#42131a}
+
+
+/* Requested cue library controls, tab typography, and cue numbering */
+.tab{font-family:"Brigends Expanded",Impact,sans-serif!important;font-size:10px;letter-spacing:.07em;font-weight:400!important}
+.num{font-family:"Brigends Expanded",Impact,sans-serif!important;font-style:normal!important;font-size:12px;letter-spacing:.025em}
+.first-cue-track .num,.num.first-cue-number{color:#d6ae45!important;text-shadow:0 0 5px #f4d46b,0 0 13px #c99b25,0 0 24px #b77b14;filter:drop-shadow(0 0 5px #d6ae45)}
+.library-cue-head{gap:14px;flex-wrap:wrap}.library-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.libraryrow{cursor:grab;transition:background .15s,border-color .15s,transform .15s}.libraryrow:active{cursor:grabbing}.libraryrow.dragging{opacity:.42}.libraryrow.drag-over{border-color:#daccb2!important;box-shadow:0 0 0 2px #daccb222;transform:translateY(-1px)}
+.libraryrow .libmeta{line-height:1.5}.libraryrow .trackartist{white-space:normal}.libraryrow .library-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.libraryrow .library-actions button{font-size:10px;padding:7px 9px}
+#libraryArtistInfo{min-height:16px;color:#daccb2;letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+@media(max-width:680px){.library-tools{width:100%;justify-content:flex-start}.library-tools .input{max-width:none!important;flex:1;min-width:150px}.libraryrow{grid-template-columns:34px minmax(0,1fr)}.libraryrow .library-actions{grid-column:2;justify-content:flex-start}}
+
+
+/* Typography and MAUNN header refinements */
+@font-face{font-family:"Granse";src:url("Granse-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Granse";src:url("Granse-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Phonk";src:url("Phonk-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+body,button,input,textarea,select,.sectionlabel,.sub,.pill,.trackname,.trackmeta,.libname,.libmeta,.reviewtop,.review p,.eyebrow,.count-label,.count-value,.tab{font-family:"Granse",sans-serif!important}
+h1{font-family:"Brigends Expanded",sans-serif!important;text-shadow:none!important;filter:none!important}
+.num{font-family:"Phonk",sans-serif!important;font-style:normal!important;font-size:15px!important;letter-spacing:.015em!important}
+.first-cue-track .num,.num.first-cue-number{color:#e0bd65!important;text-shadow:0 0 2px #e0bd6540,0 0 5px #d6ae4522!important;filter:none!important}
+.eyebrow{display:none!important}
+.brandtitle{border-left:1px solid #daccb255;padding-left:20px}
+.brandlogo{filter:brightness(0) saturate(100%) invert(84%) sepia(15%) saturate(500%) hue-rotate(350deg) brightness(92%) contrast(90%)!important;transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .45s ease;transform-origin:center}
+.brandlogo:hover{transform:scale(1.055) rotate(-1.5deg);filter:brightness(0) saturate(100%) invert(84%) sepia(15%) saturate(500%) hue-rotate(350deg) brightness(112%) contrast(105%) drop-shadow(0 0 7px #daccb299) drop-shadow(0 0 18px #daccb255)!important}
+.tab{font-size:13px!important;letter-spacing:.13em!important;padding:13px 21px!important}
+.count-stack{display:grid;gap:8px;min-width:185px}
+@property --count-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+.count-card{--count-angle:0deg;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:13px;padding:8px 13px;border-radius:4px;background:linear-gradient(145deg,#4a1218,#3c0e14) padding-box,conic-gradient(from var(--count-angle),#daccb233 0deg,#daccb233 245deg,#f0e0bd 285deg,#daccb2 315deg,#daccb233 350deg) border-box;border:1px solid transparent;animation:countBorderChase 3.4s linear infinite;box-shadow:0 0 10px #daccb20a}
+@keyframes countBorderChase{to{--count-angle:360deg}}
+.count-value{font-family:"Phonk",sans-serif!important;font-size:21px;line-height:1;color:#e5d3b7;text-shadow:0 0 7px #daccb255;min-width:25px}
+.count-label{font-size:9px;letter-spacing:.13em;color:#daccb2;text-align:right;white-space:nowrap}
+.count-card.reviewed-stat{animation-delay:-1.7s}
+@media(max-width:650px){header{align-items:flex-start;flex-direction:column}.count-stack{width:100%;grid-template-columns:1fr 1fr}.count-card{padding:8px}.count-label{font-size:8px}}
+
+
+/* Blue theme toggle, cue-list import and tab interaction */
+:root{--maunn-theme:#daccb2}
+body,header,.panel,.track,.libraryrow,.review,.input,textarea,select,.player,.libraryPlayback,.tab,.count-card,.pill,button{transition:background-color .65s ease,color .55s ease,border-color .55s ease,box-shadow .6s ease,filter .55s ease}
+.brandtitle h1{color:#daccb2!important;text-shadow:none!important}
+.brandlogo{cursor:pointer}
+.brandlogo:focus-visible{outline:2px solid #daccb2;outline-offset:6px}
+.theme-changed-toast{font-family:"Granse",sans-serif;font-size:9px;letter-spacing:.22em;color:#daccb2;opacity:0;transform:translateY(-5px);height:0;overflow:hidden;transition:opacity .25s ease,transform .25s ease}
+.theme-changed-toast.show{opacity:1;transform:translateY(0);height:auto;margin-top:7px}
+.tab{font-weight:800!important;position:relative;overflow:hidden;isolation:isolate}
+.tab:before{content:"";position:absolute;inset:-2px auto -2px -55%;width:42%;background:linear-gradient(100deg,transparent,#fff9e8aa,transparent);transform:skewX(-22deg);opacity:0;z-index:-1}
+.tab:hover:before{opacity:1;animation:tabGlowSweep .75s ease forwards}
+@keyframes tabGlowSweep{from{left:-55%}to{left:125%}}
+.cue-import-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.cue-import-tools .formrow{flex:1;min-width:260px;margin:0}
+#saveReview{min-height:38px;height:38px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center}
+#markReviewed{min-height:38px;height:38px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center}
+#themeTransition{position:fixed;inset:0;z-index:9999;pointer-events:none;background:#1649ff;clip-path:circle(0% at 50% 50%);opacity:0}
+#themeTransition.run{animation:themeReveal .85s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes themeReveal{0%{clip-path:circle(0% at 50% 50%);opacity:.9}65%{clip-path:circle(150% at 50% 50%);opacity:.9}100%{clip-path:circle(150% at 50% 50%);opacity:0}}
+body.blue-theme{
+ --bg:#050b26;--panel:#09133c;--line:#1649ff;--text:#1649ff;--muted:#8ea9ff;--accent:#1649ff;--purple:#1649ff;
+ background:radial-gradient(ellipse at 50% -15%,#142d8a 0,#050b26 52%)!important;color:#1649ff!important
+}
+body.blue-theme:before{opacity:.1;background:repeating-linear-gradient(0deg,transparent 0 3px,#1649ff22 4px)}
+body.blue-theme header{background:linear-gradient(180deg,#1649ff22,transparent);border-color:#1649ff66}
+body.blue-theme .panel{background:linear-gradient(145deg,#0b174bfa,#071033f7);border-color:#1649ff77;box-shadow:0 18px 50px #0007,inset 0 1px #1649ff22}
+body.blue-theme .panelhead{background:#1649ff0c;border-color:#1649ff44}
+body.blue-theme .panelhead h2,body.blue-theme .trackname,body.blue-theme .libname,body.blue-theme .now,body.blue-theme .reviewtop,body.blue-theme h1{color:#1649ff!important}
+body.blue-theme .sub,body.blue-theme .trackmeta,body.blue-theme .libmeta,body.blue-theme .hint,body.blue-theme .foot{color:#8ea9ff}
+body.blue-theme .input,body.blue-theme textarea,body.blue-theme select,body.blue-theme .player,body.blue-theme .libraryPlayback{background:#030820!important;border-color:#1649ff66!important;color:#1649ff!important}
+body.blue-theme .input::placeholder,body.blue-theme textarea::placeholder{color:#607bd7}
+body.blue-theme .tab{background:#071033;color:#1649ff;border-color:#1649ff77}
+body.blue-theme .tab.active,body.blue-theme button:not(.secondary):not(.danger){background:#1649ff;color:#02071d;border-color:#4770ff}
+body.blue-theme button.secondary{background:#0b174b;color:#1649ff;border-color:#1649ff77}
+body.blue-theme button.danger{background:#180d35;color:#9eaeff;border-color:#4d5fff}
+body.blue-theme .pill,body.blue-theme .count-card{background-color:#071033;color:#1649ff;border-color:#1649ff}
+body.blue-theme .count-value,body.blue-theme .count-label{color:#1649ff;text-shadow:0 0 8px #1649ff66}
+body.blue-theme .count-card{background:linear-gradient(145deg,#0b174b,#030820) padding-box,conic-gradient(from var(--count-angle),#1649ff33 0deg,#1649ff33 245deg,#1649ff 285deg,#7190ff 315deg,#1649ff33 350deg) border-box}
+body.blue-theme .brandtitle h1{color:#1649ff!important}
+body.blue-theme .brandlogo{filter:brightness(0) saturate(100%) invert(23%) sepia(100%) saturate(6550%) hue-rotate(228deg) brightness(100%) contrast(105%)!important}
+body.blue-theme .brandlogo:hover{filter:brightness(0) saturate(100%) invert(23%) sepia(100%) saturate(6550%) hue-rotate(228deg) brightness(115%) contrast(115%) drop-shadow(0 0 8px #1649ff) drop-shadow(0 0 18px #1649ff88)!important}
+body.blue-theme .theme-changed-toast{color:#1649ff}
+body.blue-theme .num,body.blue-theme .trackartist,body.blue-theme .discord-role,body.blue-theme .reviewedartist{color:#1649ff}
+body.blue-theme .first-cue-track .num,body.blue-theme .num.first-cue-number{color:#1649ff!important;text-shadow:0 0 3px #1649ff55,0 0 8px #1649ff33!important}
+body.blue-theme .track,body.blue-theme .libraryrow,body.blue-theme .review,body.blue-theme .reviewedrow{background:#071033;border-color:#1649ff44}
+body.blue-theme .track:hover,body.blue-theme .libraryrow:hover{background:#0d1b55;border-color:#1649ff}
+body.blue-theme .localwave{background:#030820!important}
+body.blue-theme .audio{accent-color:#1649ff}
+body.blue-theme .saved{color:#1649ff}
+body.blue-theme .empty{color:#8ea9ff;border-color:#1649ff55}
+
+
+body.blue-theme .sectionlabel,body.blue-theme .eyebrow,body.blue-theme .trackartist,body.blue-theme .discord-role,body.blue-theme .reviewedartist,body.blue-theme .wavehint,body.blue-theme .saved,body.blue-theme .review p,body.blue-theme .foot,body.blue-theme .libraryPlayback .empty,body.blue-theme .libraryrow .libname,body.blue-theme .libraryrow .libmeta,body.blue-theme .reviewtop,body.blue-theme .now,body.blue-theme .trackname,body.blue-theme .trackmeta,body.blue-theme .sub,body.blue-theme .hint,body.blue-theme .count-label,body.blue-theme .count-value{color:#1649ff!important}
+body.blue-theme .trackartist{opacity:1}
+body.blue-theme .sectionlabel{border-color:#1649ff}
+body.blue-theme .tab:not(.active){color:#1649ff!important}
+body.blue-theme .tab.active{color:#030820!important}
+body.blue-theme .brandlogo{filter:brightness(0) saturate(100%) invert(23%) sepia(100%) saturate(6550%) hue-rotate(228deg) brightness(100%) contrast(105%)!important}
+
+
+/* Reliable theme control and isolated tab pages */
+[hidden]{display:none!important}
+.tabs{align-items:stretch;flex-wrap:wrap}
+.theme-toggle{margin-left:auto;min-width:142px;font-weight:800!important;letter-spacing:.08em;border-radius:11px!important;position:relative;overflow:hidden}
+.theme-toggle:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 15%,#ffffff38 48%,transparent 78%);transform:translateX(-140%);transition:transform .5s ease;pointer-events:none}
+.theme-toggle:hover:after{transform:translateX(140%)}
+.tab-page{will-change:opacity,filter,transform;transform-origin:center top}
+.tab-page.tab-leaving{animation:tabBlurOut .22s ease both;pointer-events:none}
+.tab-page.tab-entering{animation:tabBlurIn .42s cubic-bezier(.2,.7,.2,1) both}
+@keyframes tabBlurOut{to{opacity:0;filter:blur(14px);transform:translateY(7px) scale(.992)}}
+@keyframes tabBlurIn{from{opacity:0;filter:blur(14px);transform:translateY(9px) scale(.992)}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.tab-page.tab-leaving,.tab-page.tab-entering{animation-duration:.01ms}}
+
+
+/* Final blue-theme corrections: crisp tab labels, white brand, and reliable hidden pages */
+html,body{min-height:100%;background-color:#050b26}
+[hidden],#reviewTab[hidden],.libraryTab[hidden],.tab-page[hidden]{display:none!important}
+body.blue-theme{background:#050b26!important;background-image:radial-gradient(ellipse at 50% -15%,#142d8a 0,#050b26 58%)!important;color:#1649ff!important}
+body.blue-theme .brandtitle h1{color:#fff!important;text-shadow:0 0 10px #1649ff55!important}
+body.blue-theme .brandlogo{filter:brightness(0) invert(1)!important;drop-shadow:none}
+body.blue-theme .brandlogo{filter:brightness(0) invert(1) drop-shadow(0 0 4px #1649ff66)!important}
+body.blue-theme .brandlogo:hover{filter:brightness(0) invert(1) drop-shadow(0 0 6px #1649ff99) drop-shadow(0 0 12px #1649ff55)!important}
+body.blue-theme .tab{background:#071033!important;color:#1649ff!important;border-color:#1649ff88!important;font-weight:900!important;text-shadow:0 0 5px #1649ff33}
+body.blue-theme .tab.active{background:#fff!important;color:#1649ff!important;border-color:#fff!important;box-shadow:0 0 12px #1649ff44}
+body.blue-theme .tab.theme-toggle{background:#1649ff!important;color:#fff!important;border-color:#1649ff!important}
+body.blue-theme .tab.theme-toggle.active{background:#fff!important;color:#1649ff!important}
+body.blue-theme .tab span{background:#1649ff!important;color:#fff!important}
+#themeTransition{display:none;position:fixed;inset:0;z-index:99999;pointer-events:none;opacity:0;background:#1649ff;clip-path:none!important;filter:none!important;backdrop-filter:blur(0);transition:opacity .38s ease,backdrop-filter .38s ease}
+#themeTransition.theme-cover{display:block;opacity:0;backdrop-filter:blur(16px)}
+#themeTransition.theme-cover.is-visible{opacity:1}
+#themeTransition.theme-cover.is-fading{opacity:0;backdrop-filter:blur(0)}
+
+
+body.blue-theme .tab.theme-toggle{font-weight:900!important;letter-spacing:.08em!important}
+body.blue-theme .tab:not(.active):not(.theme-toggle){color:#1649ff!important}
+body.blue-theme .tab.active:not(.theme-toggle){background:#fff!important;color:#1649ff!important}
+
+
+/* Full-viewport backgrounds prevent the document canvas showing through at page bottoms */
+html,body{width:100%;min-height:100vh;height:auto;background-color:#7a2127!important}
+html{background:#7a2127!important}
+body{min-height:100vh!important;background-color:#7a2127!important;background-attachment:fixed!important}
+html.blue-theme-root,html.blue-theme-root body{background-color:#050b26!important}
+html.blue-theme-root body,body.blue-theme{min-height:100vh!important;background-color:#050b26!important;background-image:radial-gradient(ellipse at 50% -15%,#142d8a 0,#050b26 58%)!important;background-attachment:fixed!important}
+html.blue-theme-root body:before{position:fixed;inset:0}
+
+
+/* Header now-playing layout and supplied MAUNN TRACK CUE wordmark */
+header{min-height:104px}
+.brand{flex:1;min-width:0;gap:26px}
+.brandlogo{width:min(310px,28vw)!important;height:78px!important;object-fit:contain!important;object-position:left center!important;flex:0 0 auto}
+.now-playing-header{border-left:1px solid var(--line);padding:4px 0 4px 22px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.now-playing-label{font-size:10px;font-weight:900;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.now-playing-artist{font-size:13px;font-weight:900;letter-spacing:.08em;color:var(--text);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(42vw,560px)}
+.now-playing-title{font-size:17px;font-weight:900;letter-spacing:.025em;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(42vw,560px)}
+body.blue-theme .now-playing-label{color:#8ea9ff!important}
+body.blue-theme .now-playing-artist,body.blue-theme .now-playing-title{color:#fff!important;text-shadow:0 0 8px #1649ff44}
+@media(max-width:760px){header{align-items:flex-start!important;flex-direction:column!important}.brand{width:100%}.brandlogo{width:180px!important;height:62px!important}.now-playing-header{padding-left:14px}.count-stack{width:100%}.now-playing-artist,.now-playing-title{max-width:70vw}}
+/* Animated blue chase around both cue/review counters */
+body.blue-theme .count-card{position:relative;isolation:isolate;background:#071033!important;border:1px solid transparent!important;box-shadow:0 0 12px #1649ff22!important}
+body.blue-theme .count-card:before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--count-angle),#1649ff22 0deg,#1649ff22 230deg,#1649ff 270deg,#fff 300deg,#1649ff 320deg,#1649ff22 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:-1}
+body.blue-theme .count-value,body.blue-theme .count-label{position:relative;z-index:1}\nbody.blue-theme .count-value{color:#fff!important;text-shadow:0 0 8px #1649ff66!important}
+body.blue-theme .count-label{color:#1649ff!important}
+
+
+body.blue-theme .brandlogo{filter:drop-shadow(0 0 4px #1649ff88)!important}
+body.blue-theme .brandlogo:hover{filter:drop-shadow(0 0 7px #1649ffcc)!important}
+
+
+/* Blue theme typography: raise contrast across every page and component */
+body.blue-theme,
+body.blue-theme p,
+body.blue-theme label,
+body.blue-theme small,
+body.blue-theme li,
+body.blue-theme span,
+body.blue-theme .muted,
+body.blue-theme .subtitle,
+body.blue-theme .description,
+body.blue-theme .trackartist,
+body.blue-theme .trackmeta,
+body.blue-theme .libmeta,
+body.blue-theme .reviewed-date,
+body.blue-theme .empty,
+body.blue-theme .now-playing-label,
+body.blue-theme .count-label,
+body.blue-theme .panel-heading,
+body.blue-theme .section-heading,
+body.blue-theme .form-hint,
+body.blue-theme .wavehint,
+body.blue-theme .rolewrap,
+body.blue-theme .discord-status,
+body.blue-theme .toast,
+body.blue-theme .review-card,
+body.blue-theme .libraryrow,
+body.blue-theme .reviewed-row,
+body.blue-theme .trackname,
+body.blue-theme .libname,
+body.blue-theme .review-title,
+body.blue-theme .review-artist,
+body.blue-theme .cue-info,
+body.blue-theme .footer-note,
+body.blue-theme .content-header,
+body.blue-theme .card-title,
+body.blue-theme .card-description{
+ color:#eaf0ff!important;
+}
+body.blue-theme h1,
+body.blue-theme h2,
+body.blue-theme h3,
+body.blue-theme h4,
+body.blue-theme .now-playing-artist,
+body.blue-theme .now-playing-title,
+body.blue-theme .count-value,
+body.blue-theme strong,
+body.blue-theme b{color:#fff!important}
+body.blue-theme input,
+body.blue-theme textarea,
+body.blue-theme select,
+body.blue-theme option{
+ color:#f4f7ff!important;
+ background-color:#071033!important;
+}
+body.blue-theme input::placeholder,
+body.blue-theme textarea::placeholder{color:#b8c8ff!important;opacity:1!important}
+body.blue-theme button,
+body.blue-theme .button,
+body.blue-theme .secondary,
+body.blue-theme .danger,
+body.blue-theme .review-track{
+ color:#f4f7ff!important;
+}
+body.blue-theme .tab:not(.active):not(.theme-toggle){color:#dce6ff!important}
+body.blue-theme .tab.active:not(.theme-toggle){color:#1649ff!important}
+body.blue-theme .tab.theme-toggle{color:#fff!important}
+body.blue-theme .count-label{color:#dce6ff!important}
+body.blue-theme .now-playing-label{color:#c8d6ff!important}
+body.blue-theme a{color:#cbd8ff!important}
+body.blue-theme .discord-role{color:#f4f7ff!important}
+
+
+/* Header composition: bring NOW PLAYING substantially closer to the left edge */
+header{justify-content:flex-start!important;gap:24px!important}
+header>.brand{flex:1 1 auto!important;gap:10px!important;min-width:0!important}
+header>.brand>.brandlogo{width:min(220px,22vw)!important;height:70px!important}
+header>.brand>.now-playing-header{margin-left:0!important;padding-left:12px!important;flex:0 1 440px!important;max-width:440px!important}
+header>.count-stack{flex:0 0 185px!important;margin-left:auto!important}
+header .now-playing-artist,header .now-playing-title{max-width:100%!important}
+@media(max-width:900px){
+ header>.brand>.brandlogo{width:min(180px,24vw)!important;height:60px!important}
+ header>.brand>.now-playing-header{flex-basis:320px!important}
+}
+@media(max-width:700px){
+ header{gap:12px!important}
+ header>.brand{flex-wrap:wrap!important}
+ header>.brand>.brandlogo{width:200px!important}
+ header>.brand>.now-playing-header{flex:1 1 100%!important;margin-left:0!important;border-left:0!important;border-top:1px solid var(--line);padding:10px 0 0!important;max-width:100%!important}
+}
+
+
+/* Ensure the blue counter border chase animates independently and remains visible */
+@property --count-angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes blueCounterBorderChase{from{--count-angle:0deg}to{--count-angle:360deg}}
+body.blue-theme .count-card{
+ --count-angle:0deg;
+ animation:blueCounterBorderChase 2.8s linear infinite!important;
+ position:relative!important;
+ isolation:isolate!important;
+ overflow:visible!important;
+ border:1px solid transparent!important;
+ background:linear-gradient(145deg,#0b174b,#030820) padding-box!important;
+ box-shadow:0 0 12px #1649ff33!important;
+}
+body.blue-theme .count-card.reviewed-stat{animation-delay:-1.4s!important}
+body.blue-theme .count-card:before{
+ content:""!important;
+ position:absolute!important;
+ inset:-1.5px!important;
+ border-radius:inherit!important;
+ padding:2px!important;
+ background:conic-gradient(from var(--count-angle),#1649ff22 0deg,#1649ff22 205deg,#1649ff 260deg,#ffffff 300deg,#1649ff 330deg,#1649ff22 360deg)!important;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;
+ -webkit-mask-composite:xor!important;
+ mask-composite:exclude!important;
+ pointer-events:none!important;
+ z-index:1!important;
+}
+body.blue-theme .count-card>*{position:relative!important;z-index:2!important}
+/* Discord tab: subtle white Discord watermark behind its panel and controls */
+#discordTab{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+#discordTab:before{
+ content:"";
+ position:absolute;
+ width:min(780px,92vw);
+ height:min(780px,92vw);
+ left:50%;
+ top:48%;
+ transform:translate(-50%,-50%) rotate(-13deg) scale(1.08);
+ background:url("./discord-watermark-white.png") center/contain no-repeat;
+ opacity:.105;
+ filter:blur(5px);
+ pointer-events:none;
+ z-index:0;
+}
+#discordTab>.panel{position:relative;z-index:1}
+body.blue-theme #discordTab:before{opacity:.14;filter:blur(6px)}
+
+
+/* Robust rotating border chase: animate the border layer itself, not a CSS variable */
+@keyframes maunnCounterChaseRotate{to{transform:rotate(360deg)}}
+body.blue-theme .count-card{position:relative!important;isolation:isolate!important;overflow:visible!important;border:1px solid #1649ff!important;background:#071033!important;box-shadow:0 0 12px #1649ff33!important}
+body.blue-theme .count-card:before{
+ content:""!important;position:absolute!important;inset:-2px!important;padding:2px!important;border-radius:inherit!important;
+ background:conic-gradient(from 0deg,#1649ff22 0deg,#1649ff22 220deg,#1649ff 265deg,#fff 300deg,#1649ff 330deg,#1649ff22 360deg)!important;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0)!important;
+ -webkit-mask-composite:xor!important;mask-composite:exclude!important;
+ pointer-events:none!important;z-index:1!important;transform-origin:center center!important;
+ animation:maunnCounterChaseRotate 2.2s linear infinite!important;
+}
+body.blue-theme .count-card.reviewed-stat:before{animation-delay:-1.1s!important}
+body.blue-theme .count-card>*{position:relative!important;z-index:2!important}
+#twitchTab{position:relative;isolation:isolate}
+#twitchTab .twitch-panel{position:relative;z-index:1}
+#twitchDetectedList .libraryrow{display:flex;align-items:center;gap:14px}
+.twitch-link-pill{font-size:10px;letter-spacing:.1em;font-weight:900;color:var(--accent);border:1px solid var(--line);padding:4px 7px;border-radius:3px}
+body.blue-theme #twitchConnectionPill{color:#fff!important}
+
+
+.twitch-log-entry{display:flex;flex-direction:column;gap:5px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s,border-color .15s}
+.twitch-log-entry:hover{background:rgba(22,73,255,.12);border-left:3px solid #1649ff;padding-left:11px}
+.twitch-log-user{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.twitch-log-link{display:block;border:0;background:transparent;color:#6f96ff;text-align:left;padding:0;font:inherit;font-size:13px;line-height:1.45;word-break:break-all;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.twitch-log-link:hover{color:#fff}
+.twitch-log-hint{font-size:10px;color:var(--muted);letter-spacing:.06em}
+
+
+.update-control{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:170px;max-width:230px}
+#checkUpdatesButton{font-size:10px;letter-spacing:.1em;font-weight:900;padding:9px 12px;white-space:nowrap}
+.update-status{font-size:10px;line-height:1.35;text-align:right;color:var(--muted);max-width:230px}
+#checkUpdatesButton:disabled{opacity:.65;cursor:wait}
+@media(max-width:1050px){.update-control{min-width:130px}.update-status{font-size:9px}}
+</style></head>
+<body><div id="themeTransition" aria-hidden="true"></div>
+<header><div class="brand"><img class="brandlogo" src="maunn-track-cue.webp" alt="MAUNN TRACK CUE wordmark"><div class="now-playing-header" aria-live="polite"><div class="now-playing-label">NOW PLAYING</div><div class="now-playing-artist" id="headerNowArtist">NO TRACK SELECTED</div><div class="now-playing-title" id="headerNowTitle">—</div></div></div><div class="count-stack" aria-label="Cue statistics"><div class="count-card"><div class="count-value" id="cueHeaderCount">0</div><div class="count-label">TRACKS IN CUE</div></div><div class="count-card reviewed-stat"><div class="count-value" id="reviewedHeaderCount">0</div><div class="count-label">REVIEWED TRACKS</div></div></div><div class="update-control"><button id="checkUpdatesButton" class="secondary" type="button">CHECK FOR UPDATES</button><div id="updateStatusText" class="update-status" aria-live="polite">Auto-check enabled · v1.0.1</div></div></header>
+<nav class="tabs" aria-label="App sections"><button class="tab active" data-tab="review">Review desk</button><button class="tab" data-tab="library">CUE LIST <span id="tabCount">0</span></button><button class="tab" data-tab="reviewed">REVIEWED TRACKS <span id="reviewedCount">0</span></button><button class="tab" data-tab="discord">Discord import</button><button class="tab" data-tab="twitch">Twitch chat</button><button class="tab theme-toggle" id="themeToggleButton" type="button" aria-pressed="false">THEME: ORIGINAL</button></nav>
+<section id="libraryTab" class="libraryTab tab-page" hidden>
+  <div class="panel waveformpanel">
+    <div class="panelhead"><div><h2 id="libraryNow">SoundCloud waveform</h2><div class="sub" id="libraryArtistInfo">ARTIST / DISCORD INFO</div></div><div class="pill" id="libraryType">NO TRACK SELECTED</div></div>
+    <div class="content"><div id="libraryPlayback" class="libraryPlayback"><div class="empty">Your cue is empty. Add tracks in the Review desk tab, then select one here.</div></div></div>
+  </div>
+  <div class="panel" style="margin-top:18px">
+    <div class="panelhead library-cue-head"><div><h2>All cued songs</h2><div class="sub">Drag tracks to change playback order.</div></div><div class="library-tools"><input class="input" id="cueSearch" placeholder="Search cue…" style="max-width:230px"><button class="secondary small" id="libraryMarkAll">Mark all reviewed</button><button class="danger small" id="libraryRemoveAll">Remove all</button></div></div>
+    <div class="content"><div class="cue-import-tools"><div class="formrow"><input class="input" id="libraryScUrl" placeholder="Paste SoundCloud track / playlist URL"><button id="libraryAddSc">Add SoundCloud</button></div><div class="formrow"><button class="secondary" id="libraryBrowse">Import MP3 / WAV</button><input type="file" id="libraryFiles" accept="audio/mpeg,audio/wav,audio/x-wav,.mp3,.wav" multiple hidden></div></div><div class="librarylist" id="libraryList"><div class="empty">Your cue is empty.</div></div></div>
+  </div>
+</section>
+<section id="reviewedTab" class="libraryTab tab-page" hidden>
+ <div class="panel"><div class="panelhead"><div><h2>Reviewed tracks</h2><div class="sub">Tracks marked as reviewed are archived here.</div></div><span class="pill" id="reviewedTotal">0 REVIEWED</span></div>
+ <div class="content"><div id="reviewedList" class="librarylist"><div class="empty">No reviewed tracks yet. Press MARK AS REVIEWED on a cue track.</div></div></div></div>
+</section>
+<section id="discordTab" class="libraryTab tab-page" hidden>
+<div class="panel">
+ <div class="panelhead"><div><h2>Discord Import</h2><div class="sub">Pull SoundCloud links and MP3/WAV attachments from a channel you can access.</div></div><div class="pill">BOT CONNECTION</div></div>
+ <div class="content">
+  <p class="sectionlabel">Discord bot token</p>
+  <input class="input" id="discordToken" type="password" autocomplete="off" placeholder="Paste your bot token (stored encrypted on this PC)">
+  <div class="hint">Token is saved encrypted using Windows secure storage. It is not sent anywhere except Discord's API. Never paste it into chat or share it.</div>
+  <div class="divider"></div>
+  <p class="sectionlabel">Channel ID</p>
+  <div class="formrow"><input class="input" id="discordChannel" placeholder="Discord channel ID"><button id="saveDiscord">Save connection</button></div>
+  <div class="hint">Enable Developer Mode in Discord, right-click the channel, and choose Copy Channel ID.</div>
+  <div class="divider"></div>
+  <div class="formrow"><button id="importDiscord">Import channel music now</button><span class="sub" id="discordStatus">Auto-import checks the latest 100 messages every 60 seconds while the app is open. Discord name is shown; Twitch is shown when a Twitch link appears in the post. Requires View Channel + Read Message History and Message Content Intent.</span></div>
+  <div class="hint">Scans up to 500 recent messages, imports SoundCloud URLs, and downloads MP3/WAV attachments into this app's local data folder. Files are not uploaded to Discord.</div>
+  <div class="divider"></div>
+  <p class="sectionlabel">Import results</p><div id="discordResults" class="librarylist"><div class="empty">No Discord import yet.</div></div>
+ </div>
+</div>
+</section>
+<section id="twitchTab" class="libraryTab tab-page" hidden>
+ <div class="panel twitch-panel">
+  <div class="panelhead"><div><h2>Twitch Chat SoundCloud Log</h2><div class="sub">Live chat links from twitch.tv/tigerenlp. Click a SoundCloud link below to add it to your cue.</div></div><div class="pill" id="twitchConnectionPill">DISCONNECTED</div></div>
+  <div class="content">
+   <p class="sectionlabel">Twitch bot credentials</p>
+   <div class="formrow"><input class="input" id="twitchBotName" autocomplete="off" placeholder="Twitch bot username"><input class="input" id="twitchBotToken" type="password" autocomplete="new-password" placeholder="OAuth chat token (oauth:...)" style="user-select:text;-webkit-user-select:text"></div>
+   <div class="formrow"><button class="secondary" id="twitchSaveCredentials">Save bot credentials</button><span class="sub" id="twitchCredentialsStatus">Credentials are stored securely on this PC.</span></div>
+   <div class="formrow"><button id="twitchConnect">Connect with saved bot</button><button class="secondary" id="twitchConnectAnon">Connect read-only (no token)</button><button class="secondary" id="twitchOpenPopout">Open Twitch chat popout</button><span class="sub" id="twitchStatus">Save credentials, then connect.</span></div>
+   <div class="hint">Use a Twitch chat OAuth token for the bot account. The token is encrypted using Windows secure storage and is not displayed after saving.</div>
+   <div class="divider"></div>
+   <div class="cuehead"><div><p class="sectionlabel" style="margin:0">SoundCloud links from chat</p><div class="sub">Click a link to add it to your cue list. Newest messages appear first.</div></div><button class="secondary small" id="twitchClearLog">Clear log</button></div>
+   <div class="librarylist" id="twitchDetectedList"><div class="empty">Waiting for SoundCloud links from chat…</div></div>
+  </div>
+ </div>
+</section>
+
+<main id="reviewTab" class="tab-page">
+<section class="panel"><div class="panelhead"><div><h2>Build your cue</h2><div class="sub">Collect tracks, then review them in order.</div></div><button class="secondary small" id="clearCue">Remove all</button></div>
+<div class="content">
+<p class="sectionlabel">SoundCloud link</p><div class="formrow"><input class="input" id="scUrl" placeholder="Paste a SoundCloud track or playlist URL"><button id="addSc">Add link</button></div><div class="hint">Adds an embedded SoundCloud player to your cue. Playback and seeking are controlled by SoundCloud.</div>
+<div class="divider"></div><p class="sectionlabel">MP3 files</p><div class="drop" id="drop"><strong>Drop MP3 or WAV files here</strong>or browse files to add them to the cue.<div style="margin-top:12px"><button class="secondary" id="browse">Choose MP3/WAV files</button><input type="file" id="files" accept="audio/mpeg,audio/wav,audio/x-wav,.mp3,.wav" multiple hidden></div></div>
+<div class="divider"></div><div class="cuehead"><div><p class="sectionlabel" style="margin:0">Cue list</p><div class="sub" id="count">0 tracks</div></div><button class="secondary small" id="export">Export cue list</button></div><div class="tracklist" id="tracklist"><div class="empty">Your cue is empty.<br>Add a SoundCloud link or MP3 to get started.</div></div>
+</div></section>
+<section class="panel"><div class="panelhead"><div><h2>Review desk</h2><div class="sub">Listen, rate, and leave notes.</div></div><span class="pill" id="currentType">No track selected</span></div><div class="content"><div class="player" id="player"><div class="now" id="now">Select a track from your cue</div><div id="playback"></div></div>
+<p class="sectionlabel">Review notes</p><div class="reviewgrid"><input class="input" id="reviewTitle" placeholder="Review title / track name"><div class="score"><input type="range" id="rating" min="1" max="10" value="7"><b id="ratingValue">7/10</b></div></div><input class="input" id="artistName" placeholder="Artist name" style="margin-bottom:10px"><textarea id="notes" placeholder="Production, arrangement, mix, vibe, standout moments…"></textarea><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px"><span class="saved" id="saved"></span><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="secondary" id="markReviewed">Mark as reviewed</button><button id="saveReview">Save review</button></div></div><div class="divider"></div><div class="cuehead"><p class="sectionlabel" style="margin:0">Saved reviews</p><button class="secondary small" id="exportReviews">Export reviews</button></div><div class="reviewlist" id="reviews"><div class="empty">No reviews saved yet.</div></div></div></section>
+</main><div class="foot">MP3s stay on this device and are not uploaded. SoundCloud embeds require an internet connection. Reviews are saved locally. Twitch chat import reads public chat anonymously.</div><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);function currentPlayerColor(){return document.body.classList.contains('blue-theme')?'%231649ff':'%23daccb2'}let cue=[],selected=null,objectUrls=new Map(),reviews=JSON.parse(localStorage.getItem('musicReviewReviews')||'[]'),reviewedTracks=JSON.parse(localStorage.getItem('maunnReviewedTracks')||'[]');
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function safeName(s){return s.replace(/[<>"']/g,'').slice(0,180)}
+function addSoundCloud(raw){let url;try{url=new URL(raw.trim())}catch{return toast('Paste a valid SoundCloud URL.')}if(!/soundcloud\.com$|\.soundcloud\.com$/.test(url.hostname))return toast('That link does not look like SoundCloud.');const parts=url.pathname.split('/').filter(Boolean);const artist=parts.length>1&&!['sets','discover','you'].includes(parts[0].toLowerCase())?decodeURIComponent(parts[0]).replace(/[-_]/g,' '):'';cue.push({id:crypto.randomUUID(),type:'sc',url:url.href,title:safeName((parts.at(-1)?.replace(/[-_]/g,' ')||'SoundCloud track').toUpperCase()),artist});renderCue();selectTrack(cue.at(-1).id);$('scUrl').value=''}
+function addFiles(files){[...files].filter(f=>f.type.startsWith('audio/')||(/\.(mp3|wav)$/i).test(f.name)).forEach(f=>{let id=crypto.randomUUID(),base=f.name.replace(/\.(mp3|wav)$/i,'');let match=base.match(/^(.+?)\s[-–—]\s(.+)$/);let artist=match?match[1].trim():'';let title=match?match[2].trim():base;objectUrls.set(id,URL.createObjectURL(f));cue.push({id,type:'mp3',format:/\.wav$/i.test(f.name)?'wav':'mp3',file:f,title:title.toUpperCase(),artist})});renderCue();if(cue.length)selectTrack(cue.at(-1).id)}
+function renderCue(){ $('count').textContent=`${cue.length} track${cue.length===1?'':'s'}`;$('tabCount').textContent=cue.length;$('cueHeaderCount').textContent=cue.length;renderLibrary();if(!$('libraryTab').hidden)renderLibraryPlayer();let list=$('tracklist');list.innerHTML='';if(!cue.length){list.innerHTML='<div class="empty">Your cue is empty.<br>Add a SoundCloud link or MP3 to get started.</div>';return}cue.forEach((t,i)=>{let row=document.createElement('div');row.className='track';if(i===0)row.classList.add('first-cue-track');row.innerHTML=`<div class="num">${String(i+1).padStart(2,'0')}</div><div style="min-width:0;cursor:pointer"><div class="trackname"></div><div class="trackartist"></div><div class="trackmeta"></div><div class="rolewrap"></div></div><div class="trackactions"><button class="secondary" title="Move up">↑</button><button class="secondary" title="Move down">↓</button><button class="review-track" title="Mark as reviewed">✓</button><button class="danger" title="Remove">×</button></div>`;row.querySelector('.trackname').textContent=t.title;row.querySelector('.trackartist').textContent=t.soundcloudArtistName||t.artist||'ARTIST UNKNOWN';const meta=row.querySelector('.trackmeta');meta.textContent=t.type==='mp3'?(t.format==='wav'?'LOCAL WAV':'LOCAL MP3'):'SOUNDCLOUD';if(t.source==='twitch')meta.textContent+=' · USER FROM TWITCH: '+(t.twitchUsername||'UNKNOWN');else if(t.discordName)meta.textContent+=' · DISCORD: '+t.discordName+(t.twitchName?' · TWITCH: '+t.twitchName:'');if(t.discordRole){const tag=document.createElement('span');tag.className='discord-role';tag.textContent=t.discordRole.name;const c=t.discordRole.color||'#daccb2';tag.style.color=c;tag.style.borderColor=c;row.querySelector('.rolewrap').append(tag)}row.children[1].onclick=()=>selectTrack(t.id);let b=row.querySelectorAll('button');b[0].onclick=()=>move(i,-1);b[1].onclick=()=>move(i,1);b[2].onclick=()=>markTrackReviewed(t.id);b[3].onclick=()=>removeTrack(i);list.append(row)})}
+function renderLibrary(){
+ const box=$('libraryList');if(!box)return;const q=($('cueSearch')?.value||'').toLowerCase();box.innerHTML='';
+ const shown=cue.map((t,i)=>({t,i})).filter(x=>(x.t.title+' '+(x.t.artist||'')+' '+(x.t.discordName||'')).toLowerCase().includes(q));
+ if(!shown.length){box.innerHTML='<div class="empty">'+(cue.length?'No tracks match your search.':'Your cue is empty. Add tracks in the Review desk tab.')+'</div>';return}
+ shown.forEach(({t,i})=>{
+  const row=document.createElement('div');row.className='libraryrow';row.draggable=true;row.dataset.trackId=t.id;row.style.borderColor=t.id===selected?'var(--accent)':'var(--line)';
+  const num=document.createElement('div');num.className='num'+(i===0?' first-cue-number':'');num.textContent=String(i+1).padStart(2,'0');
+  const info=document.createElement('div');info.style.minWidth='0';
+  const name=document.createElement('div');name.className='libname';name.textContent=t.title;
+  const artist=document.createElement('div');artist.className='trackartist';artist.textContent=t.soundcloudArtistName||t.artist||'ARTIST UNKNOWN';
+  const meta=document.createElement('div');meta.className='libmeta';meta.textContent=t.type==='mp3'?(t.format==='wav'?'LOCAL WAV':'LOCAL MP3'):'SOUNDCLOUD LINK';
+  if(t.source==='twitch')meta.textContent+=' · USER FROM TWITCH: '+(t.twitchUsername||'UNKNOWN');else if(t.discordName)meta.textContent+=' · DISCORD: '+t.discordName;
+  if(t.twitchName&&t.source!=='twitch')meta.textContent+=' · TWITCH: '+t.twitchName;
+  info.append(name,artist,meta);
+  if(t.discordRole){const tag=document.createElement('span');tag.className='discord-role';tag.textContent=t.discordRole.name;const c=t.discordRole.color||'#daccb2';tag.style.color=c;tag.style.borderColor=c;info.append(tag)}
+  const actions=document.createElement('div');actions.className='library-actions';
+  const reviewed=document.createElement('button');reviewed.className='secondary small';reviewed.textContent='Mark reviewed';reviewed.onclick=e=>{e.stopPropagation();markTrackReviewed(t.id)};
+  const remove=document.createElement('button');remove.className='danger small';remove.textContent='Remove';remove.onclick=e=>{e.stopPropagation();removeTrack(cue.findIndex(x=>x.id===t.id))};
+  actions.append(reviewed,remove);row.append(num,info,actions);row.onclick=()=>selectTrack(t.id);
+  row.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',t.id);e.dataTransfer.effectAllowed='move';row.classList.add('dragging')});
+  row.addEventListener('dragend',()=>{row.classList.remove('dragging');box.querySelectorAll('.drag-over').forEach(el=>el.classList.remove('drag-over'))});
+  row.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';row.classList.add('drag-over')});
+  row.addEventListener('dragleave',()=>row.classList.remove('drag-over'));
+  row.addEventListener('drop',e=>{e.preventDefault();row.classList.remove('drag-over');const fromId=e.dataTransfer.getData('text/plain');const from=cue.findIndex(x=>x.id===fromId),to=cue.findIndex(x=>x.id===t.id);if(from<0||to<0||from===to)return;const moved=cue.splice(from,1)[0];cue.splice(to,0,moved);renderCue();renderLibrary();if(!$('libraryTab').hidden)renderLibraryPlayer()});
+  box.append(row)
+ })
+}
+async function makeWaveform(file,canvas){
+ if(!file||!canvas)return;
+ const ctx=canvas.getContext('2d');const width=Math.max(700,canvas.clientWidth||700),height=canvas.clientHeight||220;
+ canvas.width=width*devicePixelRatio;canvas.height=height*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);
+ ctx.fillStyle='#2e0c12';ctx.fillRect(0,0,width,height);
+ try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw 0;const ac=new AC();const buffer=await ac.decodeAudioData(await file.arrayBuffer());const data=buffer.getChannelData(0);const bars=Math.min(Math.floor(width/3),1700),step=Math.max(1,Math.floor(data.length/bars)),mid=height/2;ctx.strokeStyle=document.body.classList.contains('blue-theme')?'#1649ff':'#daccb2';ctx.lineWidth=Math.max(1,width/bars*.6);ctx.lineCap='round';ctx.beginPath();for(let i=0;i<bars;i++){let peak=0;for(let j=i*step;j<Math.min((i+1)*step,data.length);j+=4)peak=Math.max(peak,Math.abs(data[j]));let amp=Math.max(2,peak*height*.44),x=(i+.5)*width/bars;ctx.moveTo(x,mid-amp);ctx.lineTo(x,mid+amp)}ctx.stroke();await ac.close()}
+ catch(e){ctx.fillStyle=document.body.classList.contains('blue-theme')?'#1649ff':'#daccb2';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('Waveform unavailable for this audio format',width/2,height/2)}
+}
+function localPlayer(t,host){
+ const wrap=document.createElement('div');wrap.className='wavewrap';
+ const canvas=document.createElement('canvas');canvas.className='localwave';canvas.setAttribute('aria-label','Audio waveform');
+ const hint=document.createElement('div');hint.className='wavehint';hint.textContent='LOCAL AUDIO WAVEFORM';
+ const audio=document.createElement('audio');audio.controls=true;audio.className='audio';audio.src=objectUrls.get(t.id)||t.mediaUrl||'';
+ wrap.append(canvas,hint,audio);host.append(wrap);makeWaveform(t.file,canvas)
+}
+
+async function resolveSoundCloudArtist(t){
+ if(t.type!=='sc'||!t.url||t.soundcloudTitle)return t.soundcloudArtistName||t.artist||'';
+ try{const endpoint='https://soundcloud.com/oembed?format=json&url='+encodeURIComponent(t.url);const r=await fetch(endpoint);if(!r.ok)return t.artist||'';const data=await r.json();t.soundcloudArtistName=data.author_name||'';t.soundcloudTitle=data.title||'';if(t.soundcloudArtistName)t.artist=t.soundcloudArtistName;if(t.soundcloudTitle)t.title=t.soundcloudTitle;return t.soundcloudArtistName||t.artist||''}catch{return t.artist||''}
+}
+function renderLibraryPlayer(){
+ const box=$('libraryPlayback');if(!box)return;box.innerHTML='';
+ const t=cue.find(x=>x.id===selected);
+ if(!t){box.innerHTML='<div class="empty">Your cue is empty. Select a track to display its player.</div>';$('libraryNow').textContent='SoundCloud waveform';$('libraryType').textContent='NO TRACK SELECTED';$('libraryArtistInfo').textContent='ARTIST / DISCORD INFO';return}
+ $('libraryNow').textContent=t.title;$('libraryType').textContent=t.type==='mp3'?(t.format==='wav'?'LOCAL WAV':'LOCAL MP3'):'SOUNDCLOUD';
+ $('libraryArtistInfo').textContent='SOUNDCLOUD ARTIST: '+(t.soundcloudArtistName||t.artist||'LOOKING UP…')+' · DISCORD: '+(t.discordName||'NOT DISCORD IMPORTED');
+ if(t.type==='mp3'){localPlayer(t,box)}else{const f=document.createElement('iframe');f.className='scframe';f.allow='autoplay';f.title='Large SoundCloud waveform player';f.style.width='100%';f.style.border='0';f.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(t.url)+'&color='+currentPlayerColor()+'&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&visual=true';box.append(f);const needsMetadata=!t.soundcloudTitle;resolveSoundCloudArtist(t).then(name=>{if(selected===t.id){$('libraryArtistInfo').textContent='SOUNDCLOUD ARTIST: '+(name||'UNKNOWN')+' · DISCORD: '+(t.discordName||'NOT DISCORD IMPORTED');$('libraryNow').textContent=t.title}if(needsMetadata){renderCue();renderLibrary()}})}
+}
+
+// Twitch chat link log is fed by the authenticated main-process tmi.js client.
+let twitchConnected=false;
+const twitchSeenLinks=new Set(JSON.parse(localStorage.getItem('maunnTwitchSeenLinks')||'[]'));
+function setTwitchStatus(message,connected=twitchConnected){
+ $('twitchStatus').textContent=message;
+ twitchConnected=!!connected;
+ $('twitchConnectionPill').textContent=twitchConnected?'CONNECTED':'DISCONNECTED';
+ $('twitchConnect').textContent=twitchConnected?'Disconnect from chat':'Connect with saved bot';$('twitchConnectAnon').textContent=twitchConnected?'Disconnect from chat':'Connect read-only (no token)';
+}
+function normalizeTwitchSoundCloud(raw){
+ try{
+  const u=new URL(raw);
+  if(!/(^|\.)soundcloud\.com$/i.test(u.hostname))return null;
+  u.protocol='https:';u.hostname=u.hostname.toLowerCase().replace(/^www\./,'');
+  u.hash='';u.pathname=u.pathname.replace(/\/+$/,'');
+  return u.href;
+ }catch{return null}
+}
+function showTwitchDetected(raw,username){
+ const key=normalizeTwitchSoundCloud(raw);if(!key)return;
+ const box=$('twitchDetectedList');
+ if(box.querySelector('.empty'))box.innerHTML='';
+ const row=document.createElement('div');row.className='twitch-log-entry';row.title='Click to add this SoundCloud link to the cue list';
+ const user=document.createElement('div');user.className='twitch-log-user';user.textContent='FROM TWITCH CHAT · '+String(username||'unknown').toUpperCase()+' · '+new Date().toLocaleTimeString();
+ const link=document.createElement('button');link.type='button';link.className='twitch-log-link';link.textContent=raw;link.title='Click to add to cue';
+ const hint=document.createElement('div');hint.className='twitch-log-hint';hint.textContent='CLICK TO ADD TO CUE';
+ const add=()=>addTwitchSoundCloudToCue(key,username);
+ row.addEventListener('click',add);link.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();add()});
+ row.append(user,link,hint);box.prepend(row);
+ while(box.children.length>60)box.lastElementChild.remove();
+}
+function addTwitchSoundCloudToCue(raw,username){
+ const key=normalizeTwitchSoundCloud(raw);if(!key)return;
+ const alreadyInCue=cue.some(t=>t.type==='sc'&&normalizeTwitchSoundCloud(t.url)===key);
+ if(alreadyInCue){toast('That SoundCloud link is already in the cue');return}
+ const before=cue.length;
+ addSoundCloud(key);
+ if(cue.length>before){
+  const track=cue.at(-1);
+  track.source='twitch';
+  track.twitchUsername=username||'UNKNOWN';
+  track.sourceKey='twitch:'+key;
+  twitchSeenLinks.add(key);localStorage.setItem('maunnTwitchSeenLinks',JSON.stringify([...twitchSeenLinks]));
+  renderCue();
+  toast('Added SoundCloud link from Twitch chat to cue');
+ }
+}
+$('twitchSaveCredentials').addEventListener('click',async()=>{
+ const username=$('twitchBotName').value.trim().replace(/^@/,'');
+ const token=$('twitchBotToken').value.trim();
+ try{
+  const result=await window.maunnTwitch.saveSettings({username,token});
+  $('twitchBotToken').value='';
+  $('twitchCredentialsStatus').textContent='Saved securely for @'+result.username+(result.hasToken?' · token stored':'');
+  setTwitchStatus('Bot credentials saved. Connect when ready.',false);
+ }catch(e){$('twitchCredentialsStatus').textContent=e.message||'Could not save credentials';}
+});
+async function connectTwitchChat(anonymous=false){
+ if(twitchConnected){try{await window.maunnTwitch.disconnect()}catch{};setTwitchStatus('Disconnected from Twitch chat',false);return}
+ setTwitchStatus(anonymous?'Connecting read-only to public chat…':'Connecting to twitch.tv/tigerenlp…',false);
+ try{await window.maunnTwitch.connect({anonymous});setTwitchStatus('Connection requested. Waiting for Twitch…',false)}
+ catch(e){setTwitchStatus(e.message||'Connection failed. Check bot credentials.',false)}
+}
+$('twitchConnect').addEventListener('click',()=>connectTwitchChat(false));
+$('twitchConnectAnon').addEventListener('click',()=>connectTwitchChat(true));
+$('twitchOpenPopout').addEventListener('click',async()=>{
+ try{await window.maunnTwitch.openChat()}catch(e){setTwitchStatus('Could not open Twitch chat popout: '+(e.message||''),twitchConnected)}
+});
+$('twitchClearLog').addEventListener('click',()=>{
+ $('twitchDetectedList').innerHTML='<div class="empty">Waiting for SoundCloud links from chat…</div>';
+});
+window.maunnTwitch.getSettings().then(cfg=>{
+ $('twitchBotName').value=cfg.username||'';
+ $('twitchCredentialsStatus').textContent=cfg.hasToken?'Saved bot token is stored securely on this PC.':'Optional: use read-only connect for public chat, or save a bot token.';
+}).catch(()=>{});
+window.maunnTwitch.onSoundCloud(data=>{
+ if(data&&data.url)showTwitchDetected(data.url,data.username);
+});
+window.maunnTwitch.onStatus(data=>{
+ if(data&&data.status)setTwitchStatus(data.status,!!data.connected);
+});
+
+// In-app updater controls: check manually, auto-check at launch, install when ready.
+const updateButton=$('checkUpdatesButton'),updateStatusText=$('updateStatusText');
+let updaterReadyToInstall=false;
+function renderUpdaterStatus(data){
+ if(!data)return;
+ if(updateStatusText)updateStatusText.textContent=data.message||'Updater status';
+ updaterReadyToInstall=data.state==='downloaded';
+ if(updateButton){
+  updateButton.disabled=['checking','downloading'].includes(data.state);
+  updateButton.textContent=updaterReadyToInstall?'INSTALL & RESTART':(data.state==='checking'?'CHECKING…':data.state==='downloading'?'DOWNLOADING…':'CHECK FOR UPDATES');
+ }
+}
+updateButton?.addEventListener('click',async()=>{
+ if(updaterReadyToInstall){
+  updateButton.disabled=true;
+  try{await window.maunnUpdater.install()}catch(e){renderUpdaterStatus({state:'error',message:e.message||'Could not install update'})}
+  return;
+ }
+ updateButton.disabled=true;
+ try{await window.maunnUpdater.check()}catch(e){renderUpdaterStatus({state:'error',message:e.message||'Update check failed'})}
+});
+window.maunnUpdater.getVersion().then(info=>{
+ if(updateStatusText)updateStatusText.textContent=info.packaged?`Auto-check enabled · v${info.version}`:`Development build · v${info.version}`;
+}).catch(()=>{});
+window.maunnUpdater.onStatus(renderUpdaterStatus);
+const tabPages={review:$('reviewTab'),library:$('libraryTab'),reviewed:$('reviewedTab'),discord:$('discordTab'),twitch:$('twitchTab')};let activeTab='review',tabSwitchToken=0;function switchTab(name){if(!tabPages[name]||name===activeTab)return;const token=++tabSwitchToken;document.querySelectorAll('.tab[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));const current=tabPages[activeTab],next=tabPages[name];current.classList.remove('tab-entering');current.classList.add('tab-leaving');window.setTimeout(()=>{if(token!==tabSwitchToken)return;current.hidden=true;current.classList.remove('tab-leaving');Object.values(tabPages).forEach(page=>{if(page!==next)page.hidden=true});next.hidden=false;next.classList.remove('tab-leaving');next.classList.add('tab-entering');activeTab=name;window.setTimeout(()=>{if(token===tabSwitchToken)next.classList.remove('tab-entering')},460);if(name==='discord')loadDiscordSettings();if(name==='twitch')connectTwitchChat();if(name==='library'){renderLibrary();renderLibraryPlayer()}if(name==='reviewed')renderReviewed()},225)}document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));$('cueSearch').addEventListener('input',renderLibrary);
+
+async function loadDiscordSettings(){
+ if(!window.maunnDiscord)return;
+ try{const cfg=await window.maunnDiscord.getSettings();$('discordChannel').value=cfg.channelId||'';if(cfg.hasToken)$('discordToken').placeholder='Bot token saved securely (paste to replace)';}
+ catch(e){$('discordStatus').textContent='Unable to load saved connection.'}
+}
+$('saveDiscord').onclick=async()=>{
+ const token=$('discordToken').value.trim(),channelId=$('discordChannel').value.trim();
+ try{const r=await window.maunnDiscord.saveSettings({token,channelId});$('discordToken').value='';$('discordToken').placeholder=r.hasToken?'Bot token saved securely (paste to replace)':'Paste your bot token';$('discordStatus').textContent='Connection saved. Auto-import will check the channel every 60 seconds while this app is open.';toast('Discord settings saved')}
+ catch(e){$('discordStatus').textContent=e.message||'Could not save settings.'}
+};
+async function handleDiscordImport(result,automatic=false){
+ const added=[];for(const item of result.items){if(item.type!=='soundcloud'&&item.type!=='audio')continue;
+  if(item.sourceKey&&cue.some(t=>t.sourceKey===item.sourceKey))continue;
+  if(item.type==='soundcloud'){const id=crypto.randomUUID();cue.push({id,type:'sc',url:item.url,title:(item.title||'SOUNDCLOUD TRACK').toUpperCase(),source:'discord',sourceKey:item.sourceKey,discordName:item.discordName,discordUsername:item.discordUsername,twitchName:item.twitchName,discordRole:item.discordRole,artist:item.artist||''});added.push(item)}
+  else{const id=crypto.randomUUID();try{const response=await fetch(item.mediaUrl);const blob=await response.blob();const file=new File([blob],item.filename,{type:item.mimeType||'audio/mpeg'});const objectUrl=URL.createObjectURL(file);objectUrls.set(id,objectUrl);cue.push({id,type:'mp3',file,title:(item.title||item.filename.replace(/\.(mp3|wav)$/i,'')).toUpperCase(),format:item.mimeType==='audio/wav'?'wav':'mp3',mediaUrl:item.mediaUrl,source:'discord',sourceKey:item.sourceKey,discordName:item.discordName,discordUsername:item.discordUsername,twitchName:item.twitchName,discordRole:item.discordRole,artist:item.artist||''});added.push(item)}catch(e){console.warn('Could not load imported audio into cue',e)}}
+ }
+ if(added.length){renderCue();if(cue.length)selectTrack(cue.at(-1).id);const list=$('discordResults');if(automatic&&list.querySelector('.empty'))list.innerHTML='';added.forEach((item,i)=>{const row=document.createElement('div');row.className='libraryrow';const n=document.createElement('div');n.className='num';n.textContent=String(i+1).padStart(2,'0');const info=document.createElement('div');const name=document.createElement('div');name.className='libname';name.textContent=(item.title||item.filename||'SOUNDCLOUD TRACK').toUpperCase();const meta=document.createElement('div');meta.className='libmeta';meta.textContent=(item.type==='audio'?'DISCORD ATTACHMENT · '+item.filename:'SOUNDCLOUD LINK')+' · BY '+(item.discordName||item.discordUsername||'Discord user')+(item.twitchName?' · TWITCH LINK @'+item.twitchName:'');info.append(name,meta);row.append(n,info);list.prepend(row)});$('discordStatus').textContent=`${automatic?'Auto-import':'Import'} added ${added.length} new item(s). Checks run every 60 seconds while app is open.`;if(!automatic)toast(`Imported ${added.length} new tracks from Discord`)}
+}
+$('importDiscord').onclick=async()=>{const btn=$('importDiscord');btn.disabled=true;$('discordStatus').textContent='Scanning Discord…';try{const result=await window.maunnDiscord.importChannel();await handleDiscordImport(result,false);if(!result.items.length)$('discordStatus').textContent=`Scanned ${result.scannedMessages} messages. No new music found; duplicates were ignored.`}catch(e){$('discordStatus').textContent=e.message||'Discord import failed.';toast(e.message||'Discord import failed')}finally{btn.disabled=false}};
+if(window.maunnDiscord?.onAutoImported)window.maunnDiscord.onAutoImported(result=>handleDiscordImport(result,true));
+if(window.maunnDiscord?.onAutoError)window.maunnDiscord.onAutoError(message=>{$('discordStatus').textContent='Auto-import paused by Discord/API error: '+message});
+
+function move(i,d){let j=i+d;if(j<0||j>=cue.length)return;[cue[i],cue[j]]=[cue[j],cue[i]];renderCue()}
+function removeTrack(i){let t=cue[i];if(objectUrls.has(t.id)){URL.revokeObjectURL(objectUrls.get(t.id));objectUrls.delete(t.id)}cue.splice(i,1);if(selected===t.id){selected=null;updateHeaderNowPlaying(null);$('now').textContent='Select a track from your cue';$('playback').innerHTML='';$('currentType').textContent='No track selected'}renderCue()}
+function updateHeaderNowPlaying(t){
+ const artist=$('headerNowArtist'),title=$('headerNowTitle');
+ if(!artist||!title)return;
+ artist.textContent=t?(t.soundcloudArtistName||t.artist||t.discordName||'ARTIST UNKNOWN'):'NO TRACK SELECTED';
+ title.textContent=t?(t.soundcloudTitle||t.title||'UNTITLED TRACK'):'—';
+}
+function selectTrack(id){selected=id;let t=cue.find(x=>x.id===id);if(!t)return;updateHeaderNowPlaying(t);$('now').textContent=t.title;$('reviewTitle').value=t.title;$('artistName').value=t.soundcloudArtistName||t.artist||'';$('currentType').textContent=t.type==='mp3'?(t.format==='wav'?'WAV':'MP3'):'SOUNDCLOUD';$('playback').innerHTML='';if(t.type==='mp3'){localPlayer(t,$('playback'))}else{let f=document.createElement('iframe');f.className='scframe';f.allow='autoplay';f.title='SoundCloud player';f.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(t.url)+'&color='+currentPlayerColor()+'&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=true';$('playback').append(f);const needsMetadata=!t.soundcloudTitle;resolveSoundCloudArtist(t).then(()=>{if(selected===t.id){updateHeaderNowPlaying(t);if(needsMetadata){$('now').textContent=t.title;$('reviewTitle').value=t.title}}if(needsMetadata){renderCue();renderLibrary()}})}if(!$('libraryTab').hidden){renderLibraryPlayer();renderLibrary()}}
+$('libraryAddSc').onclick=()=>addSoundCloud($('libraryScUrl').value);$('libraryScUrl').addEventListener('keydown',e=>{if(e.key==='Enter')addSoundCloud($('libraryScUrl').value)});$('libraryBrowse').onclick=()=>$('libraryFiles').click();$('libraryFiles').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('addSc').onclick=()=>addSoundCloud($('scUrl').value);$('scUrl').addEventListener('keydown',e=>{if(e.key==='Enter')addSoundCloud($('scUrl').value)});$('browse').onclick=()=>$('files').click();$('files').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+const drop=$('drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};drop.ondragleave=()=>drop.classList.remove('drag');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');addFiles(e.dataTransfer.files)};
+function removeAllCue(){if(!cue.length)return;if(!confirm('Remove every track from the cue?'))return;cue.forEach(t=>{if(objectUrls.has(t.id))URL.revokeObjectURL(objectUrls.get(t.id))});cue=[];objectUrls.clear();selected=null;updateHeaderNowPlaying(null);$('playback').innerHTML='';$('now').textContent='Select a track from your cue';$('currentType').textContent='No track selected';renderCue();renderLibraryPlayer()}$('clearCue').onclick=removeAllCue;$('libraryRemoveAll').onclick=removeAllCue;$('libraryMarkAll').onclick=()=>{if(!cue.length)return; if(!confirm('Mark all tracks in the cue as reviewed?'))return;const ids=cue.map(t=>t.id);ids.forEach(markTrackReviewed);toast('Cue moved to Reviewed tracks')};
+function persistReviewed(){localStorage.setItem('maunnReviewedTracks',JSON.stringify(reviewedTracks));$('reviewedCount').textContent=reviewedTracks.length;$('reviewedTotal').textContent=reviewedTracks.length+' REVIEWED';$('reviewedHeaderCount').textContent=reviewedTracks.length}
+function markTrackReviewed(id){const i=cue.findIndex(t=>t.id===id);if(i<0)return;const t=cue.splice(i,1)[0];if(selected===id)t.artist=$('artistName').value.trim();t.reviewedAt=new Date().toISOString();reviewedTracks.unshift(t);if(selected===id){selected=null;updateHeaderNowPlaying(null);$('playback').innerHTML='';$('now').textContent='Select a track from your cue';$('currentType').textContent='No track selected'}persistReviewed();renderCue();renderReviewed();toast('Track moved to Reviewed tracks')}
+function renderReviewed(){const box=$('reviewedList');if(!box)return;box.innerHTML='';persistReviewed();if(!reviewedTracks.length){box.innerHTML='<div class="empty">No reviewed tracks yet.</div>';return}reviewedTracks.forEach((t,i)=>{const row=document.createElement('div');row.className='reviewedrow';const n=document.createElement('div');n.className='num';n.textContent=String(i+1).padStart(2,'0');const info=document.createElement('div');const title=document.createElement('div');title.className='libname';title.textContent=t.title;const artist=document.createElement('div');artist.className='reviewedartist';artist.textContent=t.artist||'ARTIST UNKNOWN';const meta=document.createElement('div');meta.className='libmeta';meta.textContent='REVIEWED '+new Date(t.reviewedAt||Date.now()).toLocaleDateString()+(t.discordName?' · DISCORD: '+t.discordName:'');info.append(title,artist,meta);const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='7px';const restore=document.createElement('button');restore.className='secondary small';restore.textContent='Return to cue';restore.onclick=()=>{reviewedTracks.splice(i,1);delete t.reviewedAt;cue.push(t);persistReviewed();renderReviewed();renderCue()};const remove=document.createElement('button');remove.className='danger small';remove.textContent='Remove';remove.onclick=()=>{reviewedTracks.splice(i,1);if(objectUrls.has(t.id)){URL.revokeObjectURL(objectUrls.get(t.id));objectUrls.delete(t.id)}persistReviewed();renderReviewed()};actions.append(restore,remove);row.append(n,info,actions);box.append(row)})}
+$('markReviewed').onclick=()=>{if(!selected)return toast('Select a track first.');markTrackReviewed(selected)};
+$('artistName').addEventListener('change',()=>{const t=cue.find(x=>x.id===selected);if(t){t.artist=$('artistName').value.trim();renderCue()}});
+$('rating').oninput=e=>$('ratingValue').textContent=e.target.value+'/10';
+$('saveReview').onclick=()=>{let title=$('reviewTitle').value.trim();let note=$('notes').value.trim();if(!title&&!note)return toast('Add a title or some notes first.');const artist=$('artistName').value.trim();reviews.unshift({id:crypto.randomUUID(),title:title||'Untitled review',artist,rating:+$('rating').value,note,date:new Date().toLocaleDateString()});localStorage.setItem('musicReviewReviews',JSON.stringify(reviews));$('notes').value='';$('saved').textContent='Review saved';setTimeout(()=>$('saved').textContent='',1800);renderReviews()};
+function renderReviews(){let box=$('reviews');box.innerHTML='';if(!reviews.length){box.innerHTML='<div class="empty">No reviews saved yet.</div>';return}reviews.forEach(r=>{let el=document.createElement('div');el.className='review';let top=document.createElement('div');top.className='reviewtop';let name=document.createElement('span');name.textContent=r.title;let score=document.createElement('span');score.style.color='var(--accent)';score.textContent=r.rating+'/10';top.append(name,score);let date=document.createElement('div');date.className='trackmeta';date.textContent=r.date;let p=document.createElement('p');p.textContent=r.note;let del=document.createElement('button');del.className='danger small';del.textContent='Delete';del.style.marginTop='10px';del.onclick=()=>{reviews=reviews.filter(x=>x.id!==r.id);localStorage.setItem('musicReviewReviews',JSON.stringify(reviews));renderReviews()};el.append(top,date,p,del);box.append(el)})}
+function download(name,data,type){let blob=new Blob([data],{type}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('export').onclick=()=>download('music-review-cue.json',JSON.stringify(cue.map((t,i)=>({position:i+1,type:t.type,format:t.format||null,title:t.title.toUpperCase(),url:t.url||null,file:t.file?.name||null})),null,2),'application/json');$('exportReviews').onclick=()=>download('music-reviews.json',JSON.stringify(reviews,null,2),'application/json');
+async function toggleTheme(){
+ const button=$('themeToggleButton');
+ if(button?.disabled)return;
+ if(button)button.disabled=true;
+ const blue=!document.body.classList.contains('blue-theme');
+ const transition=$('themeTransition');
+ transition.style.display='block';
+ transition.style.background=blue?'#1649ff':'#daccb2';
+ transition.classList.remove('is-visible','is-fading');
+ transition.classList.add('theme-cover');
+ transition.style.opacity='0';
+ void transition.offsetWidth;
+ requestAnimationFrame(()=>transition.classList.add('is-visible'));
+ // Keep the current theme until the overlay fully covers and blurs the app.
+ await new Promise(resolve=>setTimeout(resolve,390));
+ document.body.classList.toggle('blue-theme',blue);
+ document.documentElement.classList.toggle('blue-theme-root',blue);
+ try{localStorage.setItem('maunnBlueTheme',blue?'1':'0')}catch{}
+ updateThemeButton();
+ // Change SoundCloud embed accent after the theme is applied under the cover.
+ if(selected){
+   const t=cue.find(x=>x.id===selected);
+   if(t&&t.type==='sc'){
+     if(!$('libraryTab').hidden)renderLibraryPlayer();
+     selectTrack(selected);
+   }
+ }
+ transition.classList.remove('is-visible');
+ transition.classList.add('is-fading');
+ await new Promise(resolve=>setTimeout(resolve,430));
+ transition.classList.remove('theme-cover','is-fading');
+ transition.style.display='none';
+ transition.style.opacity='0';
+ if(button)button.disabled=false;
+}
+try{if(localStorage.getItem('maunnBlueTheme')==='1'){document.body.classList.add('blue-theme');document.documentElement.classList.add('blue-theme-root')}}catch{}
+$('themeTransition').classList.remove('theme-cover','is-visible','is-fading');
+$('themeTransition').style.display='none';
+$('themeTransition').style.opacity='0';
+function updateThemeButton(){const button=$('themeToggleButton');if(!button)return;const blue=document.body.classList.contains('blue-theme');button.textContent=blue?'THEME: BLUE':'THEME: ORIGINAL';button.setAttribute('aria-pressed',blue?'true':'false');}
+$('themeToggleButton')?.addEventListener('click',toggleTheme);
+updateThemeButton();
+
+updateHeaderNowPlaying(null);renderCue();renderReviews();persistReviewed();renderReviewed();
+</script></body></html>

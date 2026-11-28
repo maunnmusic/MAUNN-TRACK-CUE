@@ -1,0 +1,14 @@
+MAUNN TRACK CUE — GitHub auto-updater setup
+
+This is a repo-ready project folder for https://github.com/maunnmusic/MAUNN-TRACK-CUE
+
+IMPORTANT: Upload the contents of this ZIP to the repository ROOT, preserving the .github/workflows folder. Do not upload the folder as a nested directory.
+
+1) Commit all files to the default branch.
+2) On GitHub, go to Releases > Draft a new release.
+3) Create/select tag v1.0.1 and publish it.
+4) The tag triggers GitHub Actions, which builds and attaches the Windows installer and updater metadata.
+5) Download MAUNN-TRACK-CUE-Setup-1.0.1.exe from the release and install it once. Existing 1.0.0 app builds do not contain the updater, so this is the one-time bootstrap.
+6) For future updates, increase package.json version (e.g. 1.0.2), commit your changes, and publish matching tag v1.0.2. The installed app will check, download, and show INSTALL & RESTART.
+
+GitHub Actions uses its temporary repository token to publish. No GitHub token is embedded in MAUNN TRACK CUE. Twitch credentials are not included.
