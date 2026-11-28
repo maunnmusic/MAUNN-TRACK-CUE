@@ -81,24 +81,44 @@ main{max-width:1500px;margin:0 auto;padding:17px clamp(16px,3vw,42px) 45px}
 .hidden{display:none!important}
 @media(max-width:850px){.grid{grid-template-columns:1fr}.top{flex-wrap:wrap}.logo{width:170px}.userbar{margin-left:auto}.topactions{margin-left:auto}.chat-shell{height:56vh}}
 @media(max-width:560px){.top{gap:10px}.brandmeta{flex-basis:calc(100% - 195px)}.userbar{align-items:flex-start;max-width:100%;width:100%}.topactions{width:100%;margin:0}.row-actions{justify-content:flex-start}.message{max-width:92%}.chat-compose-btn{min-width:66px}}
+.btn,.tab,.card h2,.chat-head strong,.avatar{font-family:"Granse",Segoe UI,Arial,sans-serif;font-weight:700}
+h1{font-family:"Brigends Expanded",Impact,sans-serif}
+.username,.row-title,.profile-public-name{text-transform:uppercase}
+.unread-dot{display:inline-block;width:8px;height:8px;margin-left:7px;border-radius:50%;background:#ff4058;box-shadow:0 0 10px #ff405877;vertical-align:middle}
+.unread-dot.hidden{display:none}
+.profile-public-card{max-width:1000px;margin:0 auto;min-height:400px}
+.profile-public-head{display:flex;align-items:center;gap:18px;border-bottom:1px solid #ffffff1a;padding-bottom:20px}
+.profile-public-avatar{width:100px;height:100px;flex:0 0 auto;display:grid;place-items:center;border-radius:22px;background:linear-gradient(140deg,#b49cff,#91e4ad);color:#171922;font:700 28px "Granse",sans-serif;overflow:hidden}
+.profile-public-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-public-name{font-size:24px;font-weight:700;letter-spacing:.04em}
+.profile-public-description{white-space:pre-wrap;color:#d4d7e0;font-size:14px;line-height:1.7;margin:22px 0;min-height:45px}
+.profile-public-links{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+.profile-link{display:inline-flex;text-decoration:none;border:1px solid #ffffff2b;background:#202531;color:#f2efff;padding:9px 13px;border-radius:7px;font-size:10px;font-weight:700}
+.profile-public-actions{margin-top:20px}
+.announcement-composer{border:1px solid #b49cff44;border-radius:10px;padding:15px;margin:16px 0;background:#b49cff0b}
+.announcement-composer textarea{width:100%;background:#10131c;border:1px solid #ffffff27;border-radius:7px;padding:10px 11px;color:#f2f3f7;resize:vertical;font:12px "Granse",sans-serif}
+.announcement-list{display:flex;flex-direction:column;gap:8px}
+.profile-name-button{background:none;border:0;color:inherit;font:700 10px "Granse",sans-serif;text-transform:uppercase;cursor:pointer;padding:0}
+.profile-name-button:hover{color:#d4c2ff;text-decoration:underline}
 </style>
 </head>
 <body>
 <header class="top">
-  <img class="logo" src="maunn-app-center-logo.webp" alt="MAUNN Social Center">
+  <img class="logo" src="maunn-logo.webp" alt="MAUNN">
   <div class="brandmeta"><div class="kicker">MAUNN COMMUNITY</div><h1>SOCIAL CENTER</h1></div>
-  <div class="userbar"><div class="username" id="currentUsername">Loading profile…</div><div class="userid" id="currentUserId"></div></div>
+  <div class="userbar"><div class="username" id="currentUsername">Loading profile…</div></div>
   <div class="topactions"><button class="btn" id="socialHome">APP CENTER</button><button class="btn btn-danger" id="socialLogout">LOG OUT</button></div>
 </header>
 <nav class="tabs">
-  <button class="tab active" data-tab="friends">FRIENDS</button>
+  <button class="tab active" data-tab="friends">FRIENDS<i class="unread-dot hidden"></i></button>
   <button class="tab" data-tab="all-chat">ALL CHAT</button>
-  <button class="tab" data-tab="direct">DIRECT MESSAGES</button>
+  <button class="tab" data-tab="direct">DIRECT MESSAGES<i class="unread-dot hidden"></i></button>
+  <button class="tab" data-tab="profile">PROFILE</button>
   <button class="tab hidden" id="adminTabButton" data-tab="admin">ADMIN</button>
 </nav>
 <main>
 <section class="panel active" id="panel-friends">
-  <div class="profile-card"><div class="avatar" id="userAvatar">M</div><div class="row-info"><div class="row-title" id="profileUsername">Your MAUNN profile</div><div class="row-meta">Your user ID is your unique account identifier. Share it with friends only when needed.</div><div class="profile-id" id="profileUuid"></div></div></div>
+  <div class="profile-card"><div class="avatar" id="userAvatar">M</div><div class="row-info"><div class="row-title" id="profileUsername">YOUR MAUNN PROFILE</div><div class="row-meta" id="profileSummary">Customize your logo, bio and music/social links in Account Settings.</div></div><button class="mini purple" id="viewOwnProfile">VIEW PROFILE</button></div>
   <div class="grid">
     <div class="card">
       <h2>FIND PEOPLE</h2><p class="lede">Search by exact username and send a friend request.</p>
@@ -114,6 +134,22 @@ main{max-width:1500px;margin:0 auto;padding:17px clamp(16px,3vw,42px) 45px}
       <div class="stack" id="friendList"><div class="empty">You have not added any friends yet.</div></div>
       <div class="status" id="friendsStatus"></div>
     </div>
+  </div>
+</section>
+<section class="panel" id="panel-profile">
+  <div class="card profile-public-card">
+    <div class="profile-public-head">
+      <div class="profile-public-avatar" id="profilePublicAvatar">M</div>
+      <div class="row-info"><div class="profile-public-name" id="profilePublicName">MAUNN MEMBER</div><div class="row-meta" id="profilePublicRole"></div></div>
+    </div>
+    <p class="profile-public-description" id="profilePublicDescription">This member has not added a description yet.</p>
+    <div class="profile-public-links" id="profilePublicLinks"></div>
+    <div class="row-actions profile-public-actions">
+      <button class="btn btn-purple" id="editOwnProfile">EDIT MY PROFILE</button>
+      <button class="btn btn-purple hidden" id="profileMessage">MESSAGE</button>
+      <button class="btn hidden" id="profileAddFriend">ADD FRIEND</button>
+    </div>
+    <div class="status" id="profileStatus"></div>
   </div>
 </section>
 <section class="panel" id="panel-all-chat">
@@ -143,7 +179,15 @@ main{max-width:1500px;margin:0 auto;padding:17px clamp(16px,3vw,42px) 45px}
 <section class="panel" id="panel-admin">
   <div class="card">
     <div class="admin-bar"><div><h2>ADMINISTRATION</h2><div class="admin-label">PRIVILEGED ACCESS · AUDIT ACTIONS CAREFULLY</div></div><button class="btn" id="refreshAdmin">REFRESH USERS</button></div>
-    <p class="lede">View registered accounts, promote or demote admins, and suspend or restore app access. These actions are verified by server-side admin functions.</p>
+    <p class="lede">View registered accounts, promote or demote admins, suspend access, and publish announcements to every MAUNN app.</p>
+    <div class="announcement-composer">
+      <h2>COMMUNITY ANNOUNCEMENT</h2>
+      <div class="field"><label for="announcementTitle">TITLE</label><input id="announcementTitle" maxlength="100" placeholder="MAUNN update"></div>
+      <div class="field"><label for="announcementBody">MESSAGE</label><textarea id="announcementBody" maxlength="2000" rows="4" placeholder="Write an announcement for the MAUNN community…"></textarea></div>
+      <button class="btn btn-purple" id="publishAnnouncement">PUBLISH ANNOUNCEMENT</button>
+      <div class="status" id="announcementStatus"></div>
+    </div>
+    <div class="announcement-list" id="announcementList"></div>
     <div class="users-list" id="adminUsers"><div class="empty">Loading user directory…</div></div>
     <div class="status" id="adminStatus"></div>
   </div>
@@ -152,5 +196,6 @@ main{max-width:1500px;margin:0 auto;padding:17px clamp(16px,3vw,42px) 45px}
 <footer class="footer">MAUNN SOCIAL CENTER · RESPECT THE COMMUNITY · SHARE RESPONSIBLY</footer>
 <script src="./node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
 <script src="supabase-config.js"></script>
+<script src="suite-common.js"></script>
 <script src="social-center.js"></script>
 </body></html>
