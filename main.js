@@ -399,6 +399,18 @@ app.whenReady().then(async()=>{
  // Automatically check the newest 100 messages once on launch, then every minute.
  const autoImport=async()=>{try{const result=await importDiscordChannel(100);if(result.items.length){for(const win of BrowserWindow.getAllWindows())win.webContents.send('discord:auto-imported',result)}}catch(err){for(const win of BrowserWindow.getAllWindows())win.webContents.send('discord:auto-error',err.message||'Automatic Discord import failed')}};
  setTimeout(autoImport,8000);autoImportTimer=setInterval(autoImport,60000);
+ // Re-check account and ban status while a MAUNN workspace is open.
+ setInterval(async()=>{
+  const workspaces=BrowserWindow.getAllWindows().filter(win=>!win.isDestroyed()&&win.getTitle()!=='MAUNN ACCOUNT');
+  if(!workspaces.length)return;
+  try{
+   const access=await verifyCurrentAccount();
+   if(access.code==='banned'||access.code==='signed-out'){
+    workspaces.forEach(win=>{if(!win.isDestroyed())win.close()});
+    if(!BrowserWindow.getAllWindows().some(win=>!win.isDestroyed()&&win.getTitle()==='MAUNN ACCOUNT'))createWindow();
+   }
+  }catch{}
+ },30000);
  app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow()});
 });
 app.on('before-quit',()=>{stopTwitchClient()});
