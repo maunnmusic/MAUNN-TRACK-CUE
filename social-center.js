@@ -389,7 +389,7 @@ async function init(){
   if(!window.supabase?.createClient||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(String(cfg.url||''))||!String(cfg.publishableKey||'').startsWith('sb_publishable_')){
     setStatus('friendsStatus','Configure the Supabase URL and publishable key, then apply the Social Center SQL migration.','error');return;
   }
-  supabaseClient=window.supabase.createClient(cfg.url,cfg.publishableKey,{
+  supabaseClient=window.maunnSuiteClient||window.supabase.createClient(cfg.url,cfg.publishableKey,{
     auth:{storage,storageKey:'maunn-app-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
   });
   try{
