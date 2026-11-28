@@ -1,7 +1,7 @@
 project_id = "maunn-track-cue"
 
 [functions.social-admin-users]
-verify_jwt = true
+verify_jwt = false
 
 [functions.social-admin-action]
 verify_jwt = true
