@@ -1,6 +1,6 @@
 {
   "name": "maunn-track-cue",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "MAUNN App Suite — Track Cue, Production Tools and Social Center",
   "main": "main.js",
   "scripts": {
@@ -10,6 +10,11 @@
   "devDependencies": {
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "tmi.js": "^1.8.5",
+    "electron-updater": "^6.6.2"
   },
   "build": {
     "appId": "com.maunn.trackcue",
@@ -36,7 +41,8 @@
       "social-center.html",
       "social-center.js",
       "supabase-config.js",
-      "maunn-app-center-logo.webp"
+      "maunn-app-center-logo.webp",
+      "node_modules/@supabase/supabase-js/dist/umd/supabase.js"
     ],
     "win": {
       "target": "nsis",
@@ -57,10 +63,6 @@
         "releaseType": "release"
       }
     ]
-  },
-  "dependencies": {
-    "tmi.js": "^1.8.5",
-    "electron-updater": "^6.6.2"
   },
   "repository": {
     "type": "git",
