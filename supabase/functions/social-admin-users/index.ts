@@ -22,8 +22,7 @@ Deno.serve(async (req) => {
     if (!anonKey || !serviceKey) throw new Error("Configure the Supabase publishable and secret keys for Edge Functions.");
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return json({ error: "Authentication required." }, 401);
-
-    const bearerToken = authHeader.replace(/^Bearer\\s+/i, "");
+    const bearerToken = authHeader.replace(/^Bearer\s+/i, "");
     if (!bearerToken) return json({ error: "Authentication required." }, 401);
     const caller = createClient(url, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const { data: { user }, error: authError } = await caller.auth.getUser(bearerToken);
