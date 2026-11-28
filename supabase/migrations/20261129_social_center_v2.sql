@@ -21,7 +21,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = public
-as $
+as $maunn$
 begin
   if tg_op = 'INSERT' then
     update public.profiles set is_admin = true where id = new.user_id;
@@ -32,7 +32,7 @@ begin
   end if;
   return null;
 end;
-$;
+$maunn$;
 
 update public.profiles p
 set is_admin = exists(select 1 from public.app_admins a where a.user_id = p.id);
