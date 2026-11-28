@@ -4,9 +4,10 @@ Repository: https://github.com/maunnmusic/MAUNN-TRACK-CUE
 
 The Windows NSIS app checks public GitHub Releases using `electron-updater`.
 
-## Version 1.0.3 — blue counter outline chase
+## Version 1.0.4 — counter theme polish
 
-The blue-theme **TRACKS IN CUE** and **REVIEWED TRACKS** counters now use an SVG rounded-rectangle outline. A bright blue dash and soft glow travel around the actual box perimeter, with a white highlight at the leading edge. The previous rotating conic-gradient/pseudo-element effects are disabled for these counters.
+- The SVG chase overlay is now hidden by default and only enabled in the blue theme. This prevents stray black SVG boxes from appearing beside the counters in the original theme.
+- The blue perimeter chase is slower and more subtle, with a fine blue trail, a softer halo, and a restrained leading highlight.
 
 ## Publish this update
 
@@ -14,17 +15,17 @@ The blue-theme **TRACKS IN CUE** and **REVIEWED TRACKS** counters now use an SVG
 2. Select **Build and publish MAUNN TRACK CUE (Windows)**.
 3. Click **Run workflow**, keep branch **main**, and start it.
 4. Wait for the Windows build to finish successfully.
-5. The workflow publishes the `v1.0.3` release with `MAUNN-TRACK-CUE-Setup-1.0.3.exe`, `latest.yml`, and the blockmap.
-6. Existing updater-enabled installations on 1.0.1 or 1.0.2 will detect 1.0.3, download it, and show **INSTALL & RESTART**.
+5. GitHub Actions publishes the `v1.0.4` release with `MAUNN-TRACK-CUE-Setup-1.0.4.exe`, `latest.yml`, and the blockmap.
+6. Existing updater-enabled installations will detect 1.0.4, download it, and show **INSTALL & RESTART**.
 
 Older 1.0.0 installs did not include the updater. They must first install the 1.0.1 bootstrap version manually.
 
 ## Future updates
 
-1. Make the app changes and increase `version` in `package.json` (for example, `1.0.3` → `1.0.4`).
+1. Make app changes and increase `version` in `package.json` (for example, `1.0.4` → `1.0.5`).
 2. Commit the changes to `main`.
-3. Publish a matching `v1.0.4` release tag to start the workflow automatically, or run the workflow manually to publish the version in `package.json`.
-4. Installed copies check for updates on launch, download the new release, and show **INSTALL & RESTART**.
+3. Publish a matching release tag (for example, `v1.0.5`) to start the workflow automatically, or run the workflow manually.
+4. Installed copies check for updates on launch, download the release, and show **INSTALL & RESTART**.
 
 No GitHub access token is embedded in the app. The workflow uses GitHub Actions' temporary repository token to publish release assets.
 
