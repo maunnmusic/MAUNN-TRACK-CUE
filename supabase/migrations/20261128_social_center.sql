@@ -90,6 +90,7 @@ as $$
   select exists (
     select 1 from public.friend_requests
     where status = 'accepted'
+      and (user_a = auth.uid() or user_b = auth.uid())
       and ((from_user = user_a and to_user = user_b) or (from_user = user_b and to_user = user_a))
   );
 $$;
