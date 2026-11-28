@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAUNN LOGIN</title>
+<style>
+@font-face{font-family:"Granse";src:url("Granse-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Granse";src:url("Granse-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Brigends Expanded";src:url("Brigends-Expanded.otf") format("opentype");font-weight:400;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#292b3b 0,#151720 42%,#0c0e13 100%);color:#eef0f4;font:14px/1.5 "Granse",Segoe UI,Arial,sans-serif;display:grid;place-items:center;padding:28px}
+.shell{width:min(470px,100%);background:linear-gradient(155deg,#272a35,#171922 78%);border:1px solid #ffffff25;border-radius:18px;padding:30px;box-shadow:0 28px 90px #0009}
+.brand{display:flex;justify-content:center;align-items:center;margin:0 0 18px;height:82px}
+.brand img{width:min(350px,95%);max-height:80px;object-fit:contain}
+h1{font:400 22px/1.2 "Brigends Expanded",Impact,sans-serif;letter-spacing:.08em;text-align:center;margin:0 0 7px}
+.sub{text-align:center;color:#aeb2bf;font-size:12px;margin:0 0 22px}
+.switch{display:flex;background:#10131b;border:1px solid #ffffff1a;padding:4px;border-radius:9px;margin-bottom:18px}
+.switch button{flex:1;border:0;background:transparent;color:#aeb2bf;padding:10px;border-radius:6px;font:400 10px "Brigends Expanded",sans-serif;letter-spacing:.1em;cursor:pointer}
+.switch button.active{background:#daccb2;color:#25161a}
+.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+label{color:#d6d8df;font-weight:700;font-size:10px;letter-spacing:.13em}
+input{width:100%;background:#0e1119;border:1px solid #ffffff25;border-radius:7px;padding:12px;color:#f1f2f6;font:14px "Granse",sans-serif;outline:none}
+input:focus{border-color:#daccb2;box-shadow:0 0 0 3px #daccb21c}
+.remember{display:flex;align-items:center;gap:9px;color:#aeb2bf;font-size:11px;margin:14px 0}
+.remember input{width:15px;height:15px;accent-color:#daccb2}
+.submit{width:100%;border:0;border-radius:8px;padding:14px;background:#daccb2;color:#2d171c;font:400 11px "Brigends Expanded",sans-serif;letter-spacing:.12em;cursor:pointer;margin-top:6px}
+.submit:disabled{opacity:.5;cursor:wait}
+.status{min-height:22px;margin:14px 0 0;color:#aeb2bf;font-size:11px;text-align:center}
+.status.error{color:#ff9c9c}.status.good{color:#91e4ad}
+.fine{border-top:1px solid #ffffff16;margin-top:20px;padding-top:14px;color:#858b99;font-size:9px;line-height:1.5;text-align:center}
+.hidden{display:none!important}
+</style></head>
+<body>
+<main class="shell">
+<div class="brand"><img src="maunn-app-center-logo.webp" alt="MAUNN"></div>
+<h1>MAUNN ACCOUNT</h1>
+<p class="sub">Sign in to enter the MAUNN App Center.</p>
+<div class="switch"><button id="showLogin" class="active" type="button">LOGIN</button><button id="showRegister" type="button">REGISTER</button></div>
+<form id="loginForm">
+<div class="field"><label for="loginEmail">EMAIL</label><input id="loginEmail" type="email" required autocomplete="email" placeholder="you@example.com"></div>
+<div id="registerFields" class="hidden">
+<div class="field"><label for="registerUsername">USERNAME</label><input id="registerUsername" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" placeholder="3–24 letters, numbers or _"></div>
+</div>
+<div class="field"><label for="loginPassword">PASSWORD</label><input id="loginPassword" type="password" minlength="8" required autocomplete="current-password" placeholder="At least 8 characters"></div>
+<label class="remember"><input id="rememberMe" type="checkbox" checked> Remember me on this device</label>
+<button class="submit" id="submitAuth" type="submit">SIGN IN</button>
+</form>
+<div class="status" id="authStatus" role="status">Loading account service…</div>
+<div class="fine">Your email and password are handled by the account service. Your password is never stored in this app's source or GitHub repository.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
+<script src="supabase-config.js"></script>
+<script src="login.js"></script>
+</body></html>
