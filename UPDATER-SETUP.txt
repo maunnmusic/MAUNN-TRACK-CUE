@@ -1,14 +1,24 @@
 MAUNN TRACK CUE — GitHub auto-updater setup
 
-This is a repo-ready project folder for https://github.com/maunnmusic/MAUNN-TRACK-CUE
+Repository: https://github.com/maunnmusic/MAUNN-TRACK-CUE
 
-IMPORTANT: Upload the contents of this ZIP to the repository ROOT, preserving the .github/workflows folder. Do not upload the folder as a nested directory.
+The source and assets are committed to main. The Windows release workflow is at .github/workflows/release-windows.yml and supports both v* tags and manual runs.
 
-1) Commit all files to the default branch.
-2) On GitHub, go to Releases > Draft a new release.
-3) Create/select tag v1.0.1 and publish it.
-4) The tag triggers GitHub Actions, which builds and attaches the Windows installer and updater metadata.
-5) Download MAUNN-TRACK-CUE-Setup-1.0.1.exe from the release and install it once. Existing 1.0.0 app builds do not contain the updater, so this is the one-time bootstrap.
-6) For future updates, increase package.json version (e.g. 1.0.2), commit your changes, and publish matching tag v1.0.2. The installed app will check, download, and show INSTALL & RESTART.
+FIRST BUILD (the v1.0.1 tag already exists):
+1) Open the repository's Actions tab.
+2) Select "Build and publish MAUNN TRACK CUE (Windows)".
+3) Click "Run workflow", choose branch main, and start it.
+4) Wait for the Windows job to complete successfully.
+5) Open Releases > v1.0.1 and download MAUNN-TRACK-CUE-Setup-1.0.1.exe.
+6) Install it once. Existing 1.0.0 app installs do not contain the updater and cannot self-update to this bootstrap version.
 
-GitHub Actions uses its temporary repository token to publish. No GitHub token is embedded in MAUNN TRACK CUE. Twitch credentials are not included.
+Do not create v1.0.1 again. The original tag predates the source upload; the manual workflow run builds the current main branch and uploads the installer and updater metadata to the existing release.
+
+FUTURE UPDATES:
+1) Increase package.json version (e.g. 1.0.1 to 1.0.2).
+2) Commit the app changes to main.
+3) Create and publish the matching tag (v1.0.2).
+4) The tag automatically runs the Windows build and publishes its installer and updater metadata.
+5) The installed app checks, downloads, and shows INSTALL & RESTART.
+
+GitHub Actions uses its temporary repository token. No GitHub token is embedded in the app. Twitch credentials are not included.
