@@ -5,37 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAUNN APP CENTER</title>
 <style>
+@font-face{font-family:"Granse";src:url("Granse-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Granse";src:url("Granse-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Brigends Expanded";src:url("Brigends-Expanded.otf") format("opentype");font-weight:400;font-display:swap}
 :root{color-scheme:dark;--green:#8be0a5;--purple:#b69bff;--grey:#9aa0ad;--bg:#101218}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#292b3b 0,#151720 42%,#0c0e13 100%);color:#f1f2f6;font:15px/1.5 Inter,Segoe UI,Arial,sans-serif;display:grid;place-items:center;padding:38px 22px}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#292b3b 0,#151720 42%,#0c0e13 100%);color:#f1f2f6;font:15px/1.5 'Granse',Segoe UI,Arial,sans-serif;display:grid;place-items:center;padding:38px 22px}
 .wrap{width:min(1040px,100%);margin:auto}
 .kicker{font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#a9aebb;text-align:center;font-weight:800}
-h1{font-size:clamp(27px,4vw,42px);line-height:1.1;text-align:center;margin:10px 0 8px;letter-spacing:.06em}
+.suite-logo{display:flex;justify-content:center;align-items:center;height:104px;margin:8px 0 12px}.suite-logo img{width:min(470px,76vw);max-height:94px;object-fit:contain;filter:drop-shadow(0 4px 18px #ffffff1b)}
 .sub{text-align:center;color:#aeb2bf;margin:0 0 34px}
-.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.app-card{min-height:360px;text-align:left;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(155deg,#272a35,#171922 72%);padding:26px;display:flex;flex-direction:column;align-items:stretch;box-shadow:0 24px 70px #0007;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.app-card{min-height:360px;text-align:left;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(155deg,#272a35,#171922 72%);padding:22px;display:flex;flex-direction:column;align-items:stretch;box-shadow:0 24px 70px #0007;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
 .app-card:hover{transform:translateY(-4px);border-color:#ffffff55;box-shadow:0 30px 85px #0009}
 .cue-card:hover{border-color:#daccb277}
 .tools-card:hover{border-color:#8be0a577}
 .logo-box{height:116px;display:flex;align-items:center;justify-content:center;margin-bottom:22px}
 .logo-box img{max-width:100%;max-height:110px;object-fit:contain}
 .tools-card .logo-box img{max-width:100%;filter:drop-shadow(0 5px 14px #0009)}
-.app-name{font-size:19px;font-weight:900;letter-spacing:.12em;margin:0 0 7px}
+.app-name{font-family:'Brigends Expanded',Impact,sans-serif;font-size:16px;font-weight:400;letter-spacing:.07em;margin:0 0 7px;min-height:38px}
 .app-desc{font-size:13px;color:#b3b6c1;margin:0 0 22px;min-height:54px}
 .features{font-size:11px;color:#9298a7;letter-spacing:.04em;display:flex;gap:7px;flex-wrap:wrap;margin-bottom:21px}
 .features span{border:1px solid #ffffff1d;border-radius:20px;padding:4px 9px}
-.launch{border:0;border-radius:9px;padding:13px 16px;font-weight:900;letter-spacing:.12em;cursor:pointer;margin-top:auto;transition:filter .2s ease,transform .2s ease}
+.launch{font-family:'Brigends Expanded',Impact,sans-serif;border:0;border-radius:9px;padding:13px 16px;font-weight:400;font-size:10px;letter-spacing:.08em;cursor:pointer;margin-top:auto;transition:filter .2s ease,transform .2s ease}
 .launch:hover{filter:brightness(1.12);transform:translateY(-1px)}
 .cue-card .launch{background:#daccb2;color:#321016}
-.tools-card .launch{background:#8be0a5;color:#122219}
+.tools-card .launch{background:#8be0a5;color:#122219}\n.social-card .launch{background:#b49cff;color:#19152a}
 .footer{text-align:center;margin-top:26px;color:#767d8d;font-size:10px;letter-spacing:.15em;text-transform:uppercase}
-@media(max-width:720px){.apps{grid-template-columns:1fr}.app-card{min-height:320px}.sub{margin-bottom:22px}}
+@media(max-width:980px){.apps{grid-template-columns:repeat(2,minmax(0,1fr)}}\n@media(max-width:680px){.apps{grid-template-columns:1fr}.app-card{min-height:310px}.sub{margin-bottom:22px}.suite-logo{height:84px}}
 </style>
 </head>
 <body>
 <main class="wrap">
 <div class="kicker">MAUNN SOFTWARE SUITE</div>
-<h1>SELECT YOUR WORKSPACE</h1>
+<div class="suite-logo"><img src="maunn-app-center-logo.webp" alt="MAUNN logo"></div>
 <p class="sub">Choose which MAUNN application to open.</p>
 <div class="apps">
 <section class="app-card cue-card">
@@ -52,12 +55,19 @@ h1{font-size:clamp(27px,4vw,42px);line-height:1.1;text-align:center;margin:10px 
 <div class="features"><span>MIDI GENERATOR</span><span>AUDIO TO MIDI</span><span>FL STUDIO</span></div>
 <button class="launch" id="launchTools" type="button">OPEN PRODUCTION TOOLS <span aria-hidden="true">→</span></button>
 </section>
+<section class="app-card social-card">
+<div class="logo-box"><img src="maunn-app-center-logo.webp" alt="MAUNN SOCIAL CENTER"></div>
+<h2 class="app-name">MAUNN SOCIAL CENTER</h2>
+<p class="app-desc">Find friends, share ZIP projects, and talk in direct messages or the community-wide All Chat.</p>
+<div class="features"><span>FRIENDS</span><span>ALL CHAT</span><span>ZIP SHARING</span><span>ADMIN</span></div>
+<button class="launch" id="launchSocial" type="button">OPEN SOCIAL CENTER <span aria-hidden="true">→</span></button>
+</section>
 </div>
-<div class="footer">Two workspaces · One MAUNN app</div>
+<div class="footer">Three workspaces · One MAUNN app</div>
 </main>
 <script>
 document.getElementById('launchCue').addEventListener('click',()=>window.maunnLauncher.openApp('track-cue'));
-document.getElementById('launchTools').addEventListener('click',()=>window.maunnLauncher.openApp('production-tools'));
+document.getElementById('launchTools').addEventListener('click',()=>window.maunnLauncher.openApp('production-tools'));\ndocument.getElementById('launchSocial').addEventListener('click',()=>window.maunnLauncher.openApp('social-center'));
 </script>
 </body>
 </html>
