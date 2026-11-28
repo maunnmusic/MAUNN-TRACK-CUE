@@ -2,29 +2,31 @@
 
 Repository: https://github.com/maunnmusic/MAUNN-TRACK-CUE
 
-The Windows NSIS app checks public GitHub Releases using `electron-updater`. The source, app assets, release workflow, and animated blue counter-border fix are committed on `main`.
+The Windows NSIS app checks public GitHub Releases using `electron-updater`.
 
-## Publish the blue counter-border fix (v1.0.2)
+## Version 1.0.3 — blue counter outline chase
 
-The blue theme counter boxes now use the same moving conic border as the burgundy theme, with a blue glow pulse. This change is included in version **1.0.2**.
+The blue-theme **TRACKS IN CUE** and **REVIEWED TRACKS** counters now use an SVG rounded-rectangle outline. A bright blue dash and soft glow travel around the actual box perimeter, with a white highlight at the leading edge. The previous rotating conic-gradient/pseudo-element effects are disabled for these counters.
+
+## Publish this update
 
 1. Open the repository's **Actions** tab.
 2. Select **Build and publish MAUNN TRACK CUE (Windows)**.
 3. Click **Run workflow**, keep branch **main**, and start it.
-4. The workflow builds the Windows installer and publishes the artifacts to a draft GitHub release for `v1.0.2`.
-5. Open **Releases**, edit the `v1.0.2` draft, and click **Publish release**.
-6. Existing updater-enabled `1.0.1` installs will detect `1.0.2`, download it, and show **INSTALL & RESTART**.
+4. Wait for the Windows build to finish successfully.
+5. The workflow publishes the `v1.0.3` release with `MAUNN-TRACK-CUE-Setup-1.0.3.exe`, `latest.yml`, and the blockmap.
+6. Existing updater-enabled installations on 1.0.1 or 1.0.2 will detect 1.0.3, download it, and show **INSTALL & RESTART**.
 
-The first updater-enabled installer, version `1.0.1`, is already available on the `v1.0.1` release. Older `1.0.0` installs did not contain the updater, so they must first install `1.0.1` manually.
+Older 1.0.0 installs did not include the updater. They must first install the 1.0.1 bootstrap version manually.
 
 ## Future updates
 
-1. Make the app changes and increase `version` in `package.json` (for example, `1.0.2` → `1.0.3`).
+1. Make the app changes and increase `version` in `package.json` (for example, `1.0.3` → `1.0.4`).
 2. Commit the changes to `main`.
-3. Create and publish a matching release tag (for example, `v1.0.3`), or run the workflow manually to have electron-builder create a draft release from the package version.
-4. Publish the release. Installed copies check on launch, download the update, and show **INSTALL & RESTART**.
+3. Publish a matching `v1.0.4` release tag to start the workflow automatically, or run the workflow manually to publish the version in `package.json`.
+4. Installed copies check for updates on launch, download the new release, and show **INSTALL & RESTART**.
 
-No GitHub access token is embedded in the app. Public releases are used for update downloads; the workflow uses GitHub Actions' temporary repository token to publish.
+No GitHub access token is embedded in the app. The workflow uses GitHub Actions' temporary repository token to publish release assets.
 
 ## Local development
 
