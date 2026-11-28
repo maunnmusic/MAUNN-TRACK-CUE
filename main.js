@@ -69,7 +69,7 @@ function createAppWindow(file,title,backgroundColor,width=1440,height=940,minWid
   webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  win.loadFile(path.join(__dirname,file));
  win.webContents.setWindowOpenHandler(({url})=>{
-  if(/^https?:\\/\\//i.test(url))shell.openExternal(url).catch(()=>{});
+  if(url.startsWith('https://')||url.startsWith('http://'))shell.openExternal(url).catch(()=>{});
   return {action:'deny'};
  });
  win.on('closed',()=>{if(mainWindow===win)mainWindow=null;});
