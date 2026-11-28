@@ -33,9 +33,10 @@ async function writeStoredAuthSession(value){
  }
 }
 async function verifyCurrentAccount(){
- const url=String(supabaseConfig.url||'').replace(/\\/$/,'');
+ const rawUrl=String(supabaseConfig.url||'').trim();
+ const url=rawUrl.endsWith('/')?rawUrl.slice(0,-1):rawUrl;
  const key=String(supabaseConfig.publishableKey||'');
- if(!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co$/i.test(url)||!key.startsWith('sb_publishable_')){
+ if(!url.startsWith('https://')||!url.slice(8).endsWith('.supabase.co')||!key.startsWith('sb_publishable_')){
   return {ok:false,code:'not-configured',message:'Online accounts are not configured. Complete SUPABASE-SETUP.md first.'};
  }
  let session=null;
