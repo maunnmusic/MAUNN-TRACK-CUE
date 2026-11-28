@@ -42,6 +42,19 @@ jobs:
             throw "Local Supabase browser SDK is missing: $sdk"
           }
 
+      - name: Validate MAUNN suite scripts and shared assets
+        shell: pwsh
+        run: |
+          node --check main.js
+          node --check login.js
+          node --check social-center.js
+          node --check suite-common.js
+          node --check production-tools.js
+          $required = @("suite-common.js", "supabase-config.js", "maunn-logo.webp", "node_modules/@supabase/supabase-js/dist/umd/supabase.js")
+          foreach ($file in $required) {
+            if (-not (Test-Path $file)) { throw "Required MAUNN release file is missing: $file" }
+          }
+
       - name: Build and publish Windows installer and updater metadata
         env:
           GH_TOKEN: ${{ github.token }}
