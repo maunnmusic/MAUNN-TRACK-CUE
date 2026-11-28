@@ -108,8 +108,8 @@ async function viewProfile(profileId){
       if(relation?.status==='accepted')$('profileMessage').classList.remove('hidden');
       else{
         $('profileAddFriend').classList.remove('hidden');
-        $('profileAddFriend').textContent=relation?.status==='pending'?'REQUEST PENDING':'ADD FRIEND';
-        $('profileAddFriend').disabled=relation?.status==='pending';
+        $('profileAddFriend').textContent=relation?.status==='pending'?'REQUEST PENDING':relation?.status==='rejected'?'REQUEST CLOSED':'ADD FRIEND';
+        $('profileAddFriend').disabled=!!relation;
       }
     }
   }catch(error){setStatus('profileStatus',error.message||'Could not load profile.','error')}
@@ -188,6 +188,7 @@ $('searchFriends').addEventListener('click',async()=>{
       if(request?.status==='accepted')action='<span class="badge">FRIENDS</span>';
       else if(request?.status==='pending'&&request.to_user===user.id)action='<button class="mini green" data-accept-search="'+request.id+'">ACCEPT</button>';
       else if(request?.status==='pending')action='<span class="badge">PENDING</span>';
+      else if(request?.status==='rejected')action='<span class="badge">REQUEST CLOSED</span>';
       else action='<button class="mini purple" data-add-friend="'+row.id+'">ADD FRIEND</button>';
       return '<div class="result-row"><div class="row-info"><div class="row-title">'+userNameButton(row.id,row.username)+(row.is_admin?'<span class="badge admin">ADMIN</span>':'')+'</div><div class="row-meta">MAUNN MEMBER</div></div><div class="row-actions"><button class="mini" data-view-profile="'+row.id+'">VIEW PROFILE</button>'+action+'</div></div>';
     }).join('');
