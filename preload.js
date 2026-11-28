@@ -26,7 +26,8 @@ contextBridge.exposeInMainWorld('maunnUpdater',{
 
 
 contextBridge.exposeInMainWorld('maunnLauncher',{
- openApp:choice=>ipcRenderer.invoke('launcher:open-app',choice)
+ openApp:choice=>ipcRenderer.invoke('launcher:open-app',choice),
+ openUrl:url=>ipcRenderer.invoke('launcher:open-url',url)
 });
 contextBridge.exposeInMainWorld('maunnProduction',{
  saveMidi:payload=>ipcRenderer.invoke('production:save-midi',payload)
