@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAUNN PRODUCTION TOOLS</title>
+<style>
+:root{color-scheme:dark;--green:#91e4ad;--green2:#61c98a;--purple:#b49cff;--purple2:#8069c7;--grey:#a4a7b2;--muted:#7d8392;--panel:#1a1c25;--bg:#101218;--line:#ffffff20}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 30% -10%,#26362f 0,#171922 42%,#0d0f15 100%);color:#eef0f4;font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit}
+.top{display:flex;align-items:center;gap:18px;padding:15px clamp(18px,4vw,52px);border-bottom:1px solid #ffffff1c;background:#0d1018c9;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
+.logo{width:min(300px,30vw);height:75px;object-fit:contain;object-position:left center}
+.topmeta{flex:1;min-width:0}
+.topmeta .label{font-size:9px;letter-spacing:.28em;color:var(--green);font-weight:900}
+.topmeta h1{font-size:clamp(18px,2vw,24px);letter-spacing:.1em;margin:1px 0 0;line-height:1.2}
+.topmeta p{font-size:11px;color:var(--grey);margin:4px 0 0}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn{border:1px solid #ffffff2c;background:#242733;color:#e6e8ef;border-radius:7px;padding:9px 13px;font-size:10px;font-weight:900;letter-spacing:.12em;cursor:pointer}
+.btn:hover{border-color:#ffffff66;filter:brightness(1.12)}
+.btn-green{background:#8be0a5;color:#102319;border-color:#8be0a5}
+.btn-purple{background:#9479dd;color:#fff;border-color:#9479dd}
+.tabs{display:flex;gap:7px;padding:17px clamp(18px,4vw,52px) 0;flex-wrap:wrap}
+.tab{border:1px solid #ffffff24;background:#1a1c25;color:#aeb3c0;padding:10px 15px;border-radius:8px 8px 0 0;font-size:10px;font-weight:900;letter-spacing:.14em;cursor:pointer}
+.tab.active{background:#232632;color:var(--green);border-color:#91e4ad77;box-shadow:0 -3px 17px #91e4ad15}
+main{max-width:1400px;margin:0 auto;padding:18px clamp(18px,4vw,52px) 48px}
+.panel{display:none}
+.panel.active{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:16px;align-items:start}
+.card{border:1px solid var(--line);border-radius:12px;background:linear-gradient(150deg,#20232d,#171922);padding:20px;box-shadow:0 18px 46px #0004}
+.card h2{font-size:14px;letter-spacing:.12em;margin:0 0 4px}
+.card .lede{color:var(--grey);font-size:11px;margin:0 0 18px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:10px;letter-spacing:.12em;font-weight:900;color:#c2c5cf;text-transform:uppercase}
+.field input,.field select{width:100%;min-width:0;background:#10131c;border:1px solid #ffffff27;border-radius:7px;padding:11px 12px;color:#f2f3f7;outline:none}
+.field input:focus,.field select:focus{border-color:#91e4ad;box-shadow:0 0 0 3px #91e4ad18}
+.field small{font-size:10px;line-height:1.4;color:#858b99}
+.span-2{grid-column:1/-1}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.status{font-size:11px;color:var(--grey);min-height:20px;margin-top:12px}
+.status.good{color:var(--green)}
+.status.error{color:#ff9292}
+.preview-stat{border:1px solid #ffffff18;border-radius:9px;padding:13px;background:#11141c;margin-top:9px}
+.preview-stat strong{display:block;font-size:24px;color:var(--green);line-height:1.2}
+.preview-stat span{font-size:9px;text-transform:uppercase;color:#969baa;letter-spacing:.14em}
+.info{border-left:2px solid var(--purple);padding:10px 13px;background:#b49cff0d;color:#b8b4c8;font-size:11px;border-radius:0 7px 7px 0;margin-top:14px}
+.file-drop{border:1px dashed #91e4ad77;background:#91e4ad0a;border-radius:10px;padding:23px;text-align:center}
+.file-drop input{max-width:100%;color:#cdd1dc;font-size:11px}
+.file-drop p{font-size:11px;color:#9da3b1;margin:8px 0 0}
+.shortcuts-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.shortcuts-tools input,.shortcuts-tools select{background:#11141c;border:1px solid #ffffff2d;color:#f4f5f9;border-radius:7px;padding:10px 12px;min-width:210px}
+.shortcut-count{font-size:10px;color:var(--muted);letter-spacing:.1em;margin-left:auto}
+.shortcut-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.shortcut-category{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--purple);margin:19px 0 8px;font-weight:900}
+.shortcut-row{display:grid;grid-template-columns:minmax(135px,.42fr) minmax(0,1fr);gap:12px;padding:10px 12px;border:1px solid #ffffff18;border-radius:7px;background:#141720;align-items:center}
+.shortcut-key{font:700 11px/1.4 Consolas,monospace;color:#a5edba}
+.shortcut-action{font-size:11px;color:#d3d6df}
+.source-note{font-size:10px;color:#858b99;margin:15px 0 0;line-height:1.5}
+.source-note a{color:var(--purple)}
+.backlink{color:#b49cff;text-decoration:none}
+.backlink:hover{text-decoration:underline}
+.pt-foot{border-top:1px solid #ffffff16;margin:26px clamp(18px,4vw,52px) 0;padding:14px 0 24px;font-size:9px;color:#737a89;letter-spacing:.16em;text-transform:uppercase}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.top{flex-wrap:wrap}.logo{width:220px}.top-actions{margin-left:auto}.shortcut-list{grid-template-columns:1fr}}
+@media(max-width:560px){.formgrid{grid-template-columns:1fr}.span-2{grid-column:auto}.topmeta{flex-basis:calc(100% - 230px)}.top-actions{width:100%}.shortcut-row{grid-template-columns:1fr;gap:4px}}
+</style>
+</head>
+<body>
+<header class="top">
+<img class="logo" src="maunn-production-tools.webp" alt="MAUNN PRODUCTION TOOLS">
+<div class="topmeta"><div class="label">MAUNN SOFTWARE SUITE</div><h1>PRODUCTION TOOLS</h1><p>Original MIDI ideas · Audio note extraction · FL Studio reference</p></div>
+<div class="top-actions"><button class="btn" id="backToLauncher">← APP SELECTOR</button></div>
+</header>
+<nav class="tabs" aria-label="Production tools">
+<button class="tab active" data-tab="generator">MIDI GENERATOR</button>
+<button class="tab" data-tab="audio">WAV / MP3 TO MIDI</button>
+<button class="tab" data-tab="shortcuts">FL STUDIO SHORTCUTS</button>
+</nav>
+<main>
+<section class="panel active" id="panel-generator">
+<div class="grid">
+<div class="card">
+<h2>ORIGINAL MIDI GENERATOR</h2>
+<p class="lede">Build a multi-track starting point from tempo, key, length and genre.</p>
+<div class="formgrid">
+<div class="field"><label for="midiBpm">BPM</label><input id="midiBpm" type="number" min="40" max="240" value="120"></div>
+<div class="field"><label for="midiKey">KEY</label><select id="midiKey">
+<option>C Major</option><option>C Minor</option><option>C# Major</option><option>C# Minor</option><option>D Major</option><option>D Minor</option><option>D# Major</option><option>D# Minor</option><option>E Major</option><option>E Minor</option><option>F Major</option><option>F Minor</option><option>F# Major</option><option>F# Minor</option><option>G Major</option><option>G Minor</option><option>G# Major</option><option>G# Minor</option><option>A Major</option><option>A Minor</option><option>A# Major</option><option>A# Minor</option><option>B Major</option><option>B Minor</option>
+</select></div>
+<div class="field"><label for="midiLength">LENGTH (BARS)</label><input id="midiLength" type="number" min="1" max="64" value="8"></div>
+<div class="field"><label for="midiGenre">GENRE</label><select id="midiGenre"><option>House</option><option>Techno</option><option>Trap</option><option>Hip-Hop</option><option>Drum &amp; Bass</option><option>Trance</option><option>Ambient</option><option>Synthwave</option><option>Pop</option><option>R&amp;B</option><option>Cinematic</option></select></div>
+<div class="field span-2"><label for="midiArtist">INSPIRED BY ARTIST (OPTIONAL)</label><input id="midiArtist" type="text" maxlength="80" placeholder="Enter an artist as a mood reference"></div>
+</div>
+<div class="info">The artist name is used only as a creative reference/variation seed. The generator creates original notes and arrangements; it does not copy an artist’s melodies or recordings.</div>
+<div class="actions"><button class="btn btn-green" id="generateMidi">GENERATE MIDI FILE</button><button class="btn" id="randomizeMidi">RANDOMIZE IDEA</button></div>
+<div class="status" id="midiStatus" role="status">Choose your settings and generate an original 4-track MIDI sketch.</div>
+</div>
+<aside class="card">
+<h2>YOUR SESSION</h2><p class="lede">A quick summary of the generated arrangement.</p>
+<div class="preview-stat"><strong id="previewTempo">120</strong><span>BPM</span></div>
+<div class="preview-stat"><strong id="previewKey">C Major</strong><span>KEY</span></div>
+<div class="preview-stat"><strong id="previewBars">8</strong><span>BARS</span></div>
+<div class="preview-stat"><strong id="previewTracks">4</strong><span>MIDI TRACKS</span></div>
+<div class="info">Import the .mid file into FL Studio, then assign your own instruments, sounds and mixer routing.</div>
+</aside>
+</div>
+</section>
+<section class="panel" id="panel-audio">
+<div class="grid">
+<div class="card">
+<h2>WAV / MP3 TO MIDI</h2>
+<p class="lede">Extract an estimated monophonic pitch line from an audio file and save it as MIDI.</p>
+<div class="file-drop">
+<input id="audioFile" type="file" accept=".wav,.mp3,audio/wav,audio/mpeg">
+<p>Choose a WAV or MP3 file. Short, clean, single-note melodies work best.</p>
+</div>
+<div class="actions"><button class="btn btn-purple" id="convertAudio" disabled>CONVERT AUDIO TO MIDI</button></div>
+<div class="status" id="audioStatus" role="status">No audio file selected.</div>
+</div>
+<aside class="card">
+<h2>CONVERSION NOTES</h2>
+<div class="preview-stat"><strong>MELODY LINE</strong><span>MONOPHONIC ESTIMATE</span></div>
+<p class="lede" style="margin-top:14px">This is an offline pitch-detection conversion, not full polyphonic transcription. Chords, dense mixes, drums and overlapping instruments can produce an inaccurate note line.</p>
+<div class="info">For best results, use a clean lead, bass or vocal phrase with little reverb. The first 45 seconds are analysed. MIDI note timing is estimated from the audio; review and quantize it in FL Studio.</div>
+<div class="status" id="audioResult"></div>
+</aside>
+</div>
+</section>
+<section class="panel" id="panel-shortcuts">
+<div class="card">
+<h2>FL STUDIO KEYBOARD SHORTCUTS</h2>
+<p class="lede">Search and filter the shortcuts listed in Image-Line’s official keyboard &amp; mouse shortcut reference.</p>
+<div class="shortcuts-tools">
+<input id="shortcutSearch" type="search" placeholder="Search a shortcut or action…">
+<select id="shortcutCategory"><option value="all">All categories</option></select>
+<span id="shortcutCount" class="shortcut-count"></span>
+</div>
+<div id="shortcutResults"></div>
+<p class="source-note">FL Studio shortcuts are context-dependent. Image-Line notes that its shortcut reference is not exhaustive and some shortcuts vary by window or plugin. <a href="https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/basics_shortcuts.htm" target="_blank" rel="noreferrer">Open the full official shortcut reference ↗</a></p>
+</div>
+</section>
+</main>
+<footer class="pt-foot">MAUNN PRODUCTION TOOLS · ORIGINAL IDEAS. YOUR SOUND.</footer>
+<script src="production-tools.js"></script>
+</body>
+</html>
