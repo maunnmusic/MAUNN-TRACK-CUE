@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, safeStorage, protocol, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, safeStorage, protocol, shell, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const fsp = fs.promises;
@@ -64,11 +64,16 @@ async function saveImportDb(db){await fsp.writeFile(importDbPath(),JSON.stringif
 function canonicalSoundCloud(raw){try{const u=new URL(raw);u.hostname=u.hostname.toLowerCase().replace(/^www\./,'');u.hash='';for(const k of [...u.searchParams.keys()])if(/^(utm_|si$|in$|feature$)/i.test(k))u.searchParams.delete(k);u.pathname=u.pathname.replace(/\/+$/,'');return u.href.replace(/\?$/,'')}catch{return raw}}
 function authorInfo(msg, textParts){const user=msg.author||{};const display=String(user.global_name||user.username||'Discord user');const username=String(user.username||display);let twitch='';const texts=[...(textParts||[]),...(msg.embeds||[]).flatMap(e=>[e.url||'',e.description||'',e.title||''])].join(' ');const match=texts.match(/(?:https?:\/\/)?(?:www\.)?twitch\.tv\/([A-Za-z0-9_]{3,25})/i);if(match)twitch=match[1];return {discordName:display,discordUsername:username,twitchName:twitch}}
 
-function createWindow(){
- const win=mainWindow=new BrowserWindow({width:1440,height:940,minWidth:900,minHeight:650,backgroundColor:'#7a2127',title:'MAUNN TRACK CUE',icon:path.join(__dirname,'app-icon.ico'),
+function createAppWindow(file,title,backgroundColor,width=1440,height=940,minWidth=900,minHeight=650){
+ const win=new BrowserWindow({width,height,minWidth,minHeight,backgroundColor,title,icon:path.join(__dirname,'app-icon.ico'),
   webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
- win.loadFile('index.html');
+ win.loadFile(path.join(__dirname,file));
  win.on('closed',()=>{if(mainWindow===win)mainWindow=null;});
+ return win;
+}
+function createWindow(){
+ mainWindow=createAppWindow('launcher.html','MAUNN APP CENTER','#101218',1120,760,900,620);
+ return mainWindow;
 }
 app.whenReady().then(async()=>{
  await fsp.mkdir(importsDir(),{recursive:true});
@@ -230,6 +235,33 @@ app.whenReady().then(async()=>{
   return {ok:true};
  });
 
+ ipcMain.handle('launcher:open-app',async(event,choice)=>{
+  const configs={
+   home:{file:'launcher.html',title:'MAUNN APP CENTER',backgroundColor:'#101218',width:1120,height:760,minWidth:900,minHeight:620},
+   'track-cue':{file:'index.html',title:'MAUNN TRACK CUE',backgroundColor:'#7a2127',width:1440,height:940,minWidth:900,minHeight:650},
+   'production-tools':{file:'production-tools.html',title:'MAUNN PRODUCTION TOOLS',backgroundColor:'#11131a',width:1500,height:980,minWidth:1050,minHeight:700}
+  };
+  const config=configs[String(choice||'')];
+  if(!config)throw new Error('Unknown MAUNN workspace.');
+  const current=BrowserWindow.fromWebContents(event.sender);
+  const next=createAppWindow(config.file,config.title,config.backgroundColor,config.width,config.height,config.minWidth,config.minHeight);
+  mainWindow=next;
+  if(current&&!current.isDestroyed())current.close();
+  return {ok:true};
+ });
+ ipcMain.handle('production:save-midi',async(event,payload={})=>{
+  const filename=String(payload.filename||'MAUNN-Original-Composition.mid').replace(/[<>:"/\\|?*\\x00-\\x1f]/g,'_').slice(0,100);
+  const encoded=String(payload.dataBase64||'');
+  if(!encoded||encoded.length>12000000||!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded))throw new Error('The MIDI data is invalid or too large.');
+  const bytes=Buffer.from(encoded,'base64');
+  if(!bytes.length||bytes.length>8*1024*1024)throw new Error('The MIDI file is empty or too large.');
+  if(bytes.toString('ascii',0,4)!=='MThd')throw new Error('The generated file is not a valid MIDI file.');
+  const parent=BrowserWindow.fromWebContents(event.sender);
+  const saved=await dialog.showSaveDialog(parent||mainWindow,{title:'Save MIDI file',defaultPath:filename,filters:[{name:'MIDI files',extensions:['mid','midi']}]});
+  if(saved.canceled||!saved.filePath)return {canceled:true};
+  await fsp.writeFile(saved.filePath,bytes);
+  return {ok:true,filePath:saved.filePath};
+ });
  createWindow();
  // Automatic GitHub update check (packaged Windows install only).
  if(app.isPackaged)setTimeout(()=>autoUpdater.checkForUpdates().catch(err=>sendUpdaterStatus('error',`Update check failed: ${String(err&&err.message||err).slice(0,220)}`)),12000);
