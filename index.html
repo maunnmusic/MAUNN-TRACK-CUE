@@ -534,9 +534,57 @@ body.blue-theme .count-card>.count-label{
   body.blue-theme .count-chase-head{animation:none!important}
 }
 
+
+/* Counter chase SVG is an overlay only for the blue theme.
+   Hide it by default so the original theme keeps its clean counter layout. */
+.count-card>.count-chase-svg{display:none!important;width:0!important;height:0!important}
+.count-chase-svg rect{fill:none!important}
+body.blue-theme .count-card>.count-chase-svg{
+  display:block!important;
+  width:calc(100% + 1px)!important;
+  height:calc(100% + 1px)!important;
+}
+
+/* Softer, slower perimeter chase: low-intensity halo, fine blue trail,
+   and a restrained leading highlight. Linear timing keeps movement smooth. */
+body.blue-theme .count-chase-base{
+  stroke:#3975ff!important;
+  stroke-width:1!important;
+  opacity:.22!important;
+}
+body.blue-theme .count-chase-glow{
+  stroke:#3975ff!important;
+  stroke-width:3.6!important;
+  opacity:.42!important;
+  filter:blur(2.3px)!important;
+  animation:maunnRectOutlineChase 5.8s linear infinite!important;
+}
+body.blue-theme .count-chase-trail{
+  stroke:#5688ff!important;
+  stroke-width:1.65!important;
+  opacity:.68!important;
+  animation:maunnRectOutlineChase 5.8s linear infinite!important;
+}
+body.blue-theme .count-chase-head{
+  stroke:#dce8ff!important;
+  stroke-width:1.05!important;
+  opacity:.78!important;
+  filter:drop-shadow(0 0 1.2px #dce8ff) drop-shadow(0 0 3px #3975ff)!important;
+  animation:maunnRectOutlineChase 5.8s linear infinite!important;
+}
+body.blue-theme .count-card{
+  border-color:#1649ff55!important;
+  box-shadow:0 0 5px #1649ff18!important;
+}
+body.blue-theme .count-card.reviewed-stat .count-chase-glow,
+body.blue-theme .count-card.reviewed-stat .count-chase-trail,
+body.blue-theme .count-card.reviewed-stat .count-chase-head{
+  animation-delay:-2.9s!important;
+}
+
 </style></head>
 <body><div id="themeTransition" aria-hidden="true"></div>
-<header><div class="brand"><img class="brandlogo" src="maunn-track-cue.webp" alt="MAUNN TRACK CUE wordmark"><div class="now-playing-header" aria-live="polite"><div class="now-playing-label">NOW PLAYING</div><div class="now-playing-artist" id="headerNowArtist">NO TRACK SELECTED</div><div class="now-playing-title" id="headerNowTitle">—</div></div></div><div class="count-stack" aria-label="Cue statistics"><div class="count-card"><svg class="count-chase-svg" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="count-chase-base" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100"/><rect class="count-chase-glow" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100" stroke-dasharray="13 87"/><rect class="count-chase-trail" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100" stroke-dasharray="13 87"/><rect class="count-chase-head" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100" stroke-dasharray="2.2 97.8"/></svg><div class="count-value" id="cueHeaderCount">0</div><div class="count-label">TRACKS IN CUE</div></div><div class="count-card reviewed-stat"><svg class="count-chase-svg" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="count-chase-base" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100"/><rect class="count-chase-glow" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100" stroke-dasharray="13 87"/><rect class="count-chase-trail" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100" stroke-dasharray="13 87"/><rect class="count-chase-head" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100" stroke-dasharray="2.2 97.8"/></svg><div class="count-value" id="reviewedHeaderCount">0</div><div class="count-label">REVIEWED TRACKS</div></div></div><div class="update-control"><button id="checkUpdatesButton" class="secondary" type="button">CHECK FOR UPDATES</button><div id="updateStatusText" class="update-status" aria-live="polite">Auto-check enabled · v1.0.3</div></div></header>
+<header><div class="brand"><img class="brandlogo" src="maunn-track-cue.webp" alt="MAUNN TRACK CUE wordmark"><div class="now-playing-header" aria-live="polite"><div class="now-playing-label">NOW PLAYING</div><div class="now-playing-artist" id="headerNowArtist">NO TRACK SELECTED</div><div class="now-playing-title" id="headerNowTitle">—</div></div></div><div class="count-stack" aria-label="Cue statistics"><div class="count-card"><svg class="count-chase-svg" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="count-chase-base" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100"/><rect class="count-chase-glow" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100" stroke-dasharray="13 87"/><rect class="count-chase-trail" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100" stroke-dasharray="13 87"/><rect class="count-chase-head" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100" stroke-dasharray="2.2 97.8"/></svg><div class="count-value" id="cueHeaderCount">0</div><div class="count-label">TRACKS IN CUE</div></div><div class="count-card reviewed-stat"><svg class="count-chase-svg" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="count-chase-base" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100"/><rect class="count-chase-glow" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100" stroke-dasharray="13 87"/><rect class="count-chase-trail" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100" stroke-dasharray="13 87"/><rect class="count-chase-head" x=".3" y=".3" width="99.4" height="21.4" rx="1.8" pathLength="100" stroke-dasharray="2.2 97.8"/></svg><div class="count-value" id="reviewedHeaderCount">0</div><div class="count-label">REVIEWED TRACKS</div></div></div><div class="update-control"><button id="checkUpdatesButton" class="secondary" type="button">CHECK FOR UPDATES</button><div id="updateStatusText" class="update-status" aria-live="polite">Auto-check enabled · v1.0.4</div></div></header>
 <nav class="tabs" aria-label="App sections"><button class="tab active" data-tab="review">Review desk</button><button class="tab" data-tab="library">CUE LIST <span id="tabCount">0</span></button><button class="tab" data-tab="reviewed">REVIEWED TRACKS <span id="reviewedCount">0</span></button><button class="tab" data-tab="discord">Discord import</button><button class="tab" data-tab="twitch">Twitch chat</button><button class="tab theme-toggle" id="themeToggleButton" type="button" aria-pressed="false">THEME: ORIGINAL</button></nav>
 <section id="libraryTab" class="libraryTab tab-page" hidden>
   <div class="panel waveformpanel">
