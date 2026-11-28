@@ -68,6 +68,10 @@ function createAppWindow(file,title,backgroundColor,width=1440,height=940,minWid
  const win=new BrowserWindow({width,height,minWidth,minHeight,backgroundColor,title,icon:path.join(__dirname,'app-icon.ico'),
   webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  win.loadFile(path.join(__dirname,file));
+ win.webContents.setWindowOpenHandler(({url})=>{
+  if(/^https?:\\/\\//i.test(url))shell.openExternal(url).catch(()=>{});
+  return {action:'deny'};
+ });
  win.on('closed',()=>{if(mainWindow===win)mainWindow=null;});
  return win;
 }
@@ -250,7 +254,7 @@ app.whenReady().then(async()=>{
   return {ok:true};
  });
  ipcMain.handle('production:save-midi',async(event,payload={})=>{
-  const filename=String(payload.filename||'MAUNN-Original-Composition.mid').replace(/[<>:"/\\|?*\\x00-\\x1f]/g,'_').slice(0,100);
+  const filename=String(payload.filename||'MAUNN-Original-Composition.mid').replace(/[^A-Za-z0-9._ -]/g,'_').slice(0,100);
   const encoded=String(payload.dataBase64||'');
   if(!encoded||encoded.length>12000000||!/^[A-Za-z0-9+/]*={0,2}$/.test(encoded))throw new Error('The MIDI data is invalid or too large.');
   const bytes=Buffer.from(encoded,'base64');
