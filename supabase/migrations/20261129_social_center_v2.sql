@@ -120,11 +120,6 @@ begin
 end;
 $$;
 
-revoke all on function public.notify_maunn_friend_request() from public, anon, authenticated;
-revoke all on function public.notify_maunn_direct_message() from public, anon, authenticated;
-revoke all on function public.notify_maunn_announcement() from public, anon, authenticated;
-revoke all on function public.sync_maunn_profile_admin_marker() from public, anon, authenticated;
-
 drop trigger if exists maunn_notify_friend_request on public.friend_requests;
 create trigger maunn_notify_friend_request
 after insert on public.friend_requests
@@ -172,6 +167,12 @@ drop trigger if exists maunn_notify_announcement on public.announcements;
 create trigger maunn_notify_announcement
 after insert on public.announcements
 for each row execute function public.notify_maunn_announcement();
+
+revoke all on function public.notify_maunn_friend_request() from public, anon, authenticated;
+revoke all on function public.notify_maunn_direct_message() from public, anon, authenticated;
+revoke all on function public.notify_maunn_announcement() from public, anon, authenticated;
+revoke all on function public.sync_maunn_profile_admin_marker() from public, anon, authenticated;
+
 
 -- Public profile logos; only the authenticated owner can upload, replace or remove their own file.
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
