@@ -2,7 +2,7 @@
 
 The desktop app now requires an authenticated account before opening the App Center. Online registration, friends, All Chat, ZIP sharing, and admin moderation use Supabase Auth, Postgres Row Level Security, Storage, Realtime, and Edge Functions.
 
-**The public GitHub repo does not contain a Supabase project URL/key yet.** The app will display a setup message until you connect your own Supabase project. This is intentional: online accounts and shared chat cannot be made real by client-only code.
+MAUNN is connected to the Supabase project configured in `supabase-config.js`. The public publishable key is safe to distribute with the desktop app; all user data is protected by database policies. Do not add a secret/service-role key to the app.
 
 ## 1. Create a Supabase project
 
@@ -22,7 +22,7 @@ Never put a Supabase **Secret** key or legacy **service_role** key in `supabase-
 5. In **Authentication → URL Configuration**, set **Site URL** to:
    `https://github.com/maunnmusic/MAUNN-TRACK-CUE/releases/latest`
    Add this same exact URL under **Redirect URLs**. MAUNN sends confirmation links back to this release page after Supabase verifies the email; return to the desktop app and sign in manually.
-6. Configure custom SMTP under **Authentication → SMTP Settings** before testing with normal user addresses. Supabase's built-in sender is restricted to project team email addresses and currently allows only 2 emails per hour.
+7. Configure custom SMTP under **Authentication → Emails → SMTP Settings** before allowing ordinary users to register. Verify your sender address with your SMTP provider. The confirmation redirect should be `https://github.com/maunnmusic/MAUNN-TRACK-CUE/releases/latest` and must appear under allowed Redirect URLs.
 
 The migration applies Row Level Security to profiles, friend requests, messages, file-share records and storage objects. All Chat is visible to signed-in, non-banned members. Direct messages and ZIP shares are restricted to accepted friends. ZIP uploads are limited to 25 MB.
 
@@ -57,7 +57,7 @@ After the first administrator is established, further role changes are made in t
 
 ## 5. Build the Windows app
 
-After committing `supabase-config.js` and deploying the database/functions, run the repository's **Build and publish MAUNN TRACK CUE (Windows)** workflow from the GitHub Actions tab. The resulting release contains both desktop workspaces and the Social Center.
+After committing `supabase-config.js` and deploying the database/functions, run the repository's **Build and publish MAUNN TRACK CUE (Windows)** workflow from the GitHub Actions tab. The current planned suite release is **1.2.0**. The resulting release contains all workspaces, shared account settings, profile editing, notifications and announcement pop-ups.
 
 ## What is stored
 
