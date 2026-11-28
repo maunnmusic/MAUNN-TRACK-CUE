@@ -32,9 +32,14 @@ Deno.serve(async (req) => {
     const { data: role } = await admin.from("app_admins").select("user_id").eq("user_id", user.id).maybeSingle();
     if (!role) return json({ error: "Admin privileges required." }, 403);
 
-    const { data: usersPage, error: listError } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    if (listError) throw listError;
-    const users = usersPage.users || [];
+    const users = [];
+    for (let page = 1; page <= 100; page++) {
+      const { data: usersPage, error: listError } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
+      if (listError) throw listError;
+      const batch = usersPage.users || [];
+      users.push(...batch);
+      if (batch.length < 1000) break;
+    }
     const ids = users.map((item) => item.id);
     if (!ids.length) return json({ users: [] });
 
