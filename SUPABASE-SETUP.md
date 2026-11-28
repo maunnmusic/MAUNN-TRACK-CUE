@@ -4,14 +4,11 @@ The desktop app now requires an authenticated account before opening the App Cen
 
 MAUNN is connected to the Supabase project configured in `supabase-config.js`. The public publishable key is safe to distribute with the desktop app; all user data is protected by database policies. Do not add a secret/service-role key to the app.
 
-## 1. Create a Supabase project
+## 1. Supabase project connection
 
-1. Create a project at https://supabase.com/dashboard.
-2. In **Project Settings → API Keys**, copy the **Project URL** and the **Publishable key** (the key beginning with `sb_publishable_`).
-3. Edit `supabase-config.js` in this repository and paste those two public values into `url` and `publishableKey`.
-4. Commit the config file. The publishable key is designed for client apps and remains protected by the Row Level Security rules in the migration.
+MAUNN already contains the project's public URL and publishable key in `supabase-config.js`. No additional client key is required for this update.
 
-Never put a Supabase **Secret** key or legacy **service_role** key in `supabase-config.js`, the renderer, or any public GitHub file.
+Never put a Supabase **Secret** key or legacy **service_role** key in `supabase-config.js`, the renderer, or any public GitHub file. The admin Edge Functions use their server-side environment for privileged operations.
 
 ## 2. Create the Social Center database and storage buckets
 
