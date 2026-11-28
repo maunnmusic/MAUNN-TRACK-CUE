@@ -254,7 +254,7 @@ async function loadDirectMessages(){
     markNotificationsRead('direct_message',currentFriendId);
   }catch(error){setStatus('directStatus',error.message||'Could not load conversation.','error')}
 }
-$('directFriend').addEventListener('change',()=>{currentFriendId=$('directFriend').value;loadDirectMessages()});
+$('directFriend').addEventListener('change',()=>{currentFriendId=$('directFriend').value;loadDirectMessages();if(currentFriendId)markNotificationsRead('direct_message',currentFriendId)});
 $('sendGlobal').addEventListener('click',async()=>{
   const body=$('globalMessageText').value.trim();if(!body)return;
   $('sendGlobal').disabled=true;
@@ -362,7 +362,7 @@ async function loadAdminUsers(){
       const badges=(item.is_admin?'<span class="badge admin">ADMIN</span>':'')+(item.banned?'<span class="badge banned">BANNED</span>':'');
       const roleAction=item.is_admin?'demote':'promote';
       const banAction=item.banned?'unban':'ban';
-      return '<div class="user-row '+(item.banned?'banned':'')+'"><div class="row-info"><div class="row-title">'+escapeHtml(String(item.username||'NO USERNAME').toUpperCase())+badges+'</div><div class="row-meta">'+escapeHtml(item.email)+'</div><div class="row-meta">Registered '+escapeHtml(new Date(item.created_at).toLocaleDateString())+(item.banned?' · '+escapeHtml(item.ban_reason):'')+'</div></div><div class="row-actions">'+(item.id===user.id?'<span class="badge">YOU</span>':'')+'<button class="mini purple" data-admin-action="'+roleAction+'" data-user-id="'+item.id+'" '+(item.id===user.id?'disabled':'')+'>'+(item.is_admin?'REMOVE ADMIN':'MAKE ADMIN')+'</button><button class="mini '+(item.banned?'green':'red')+'" data-admin-action="'+banAction+'" data-user-id="'+item.id+'" '+(item.id===user.id?'disabled':'')+'>'+(item.banned?'UNBAN':'BAN')+'</button></div></div>';
+      return '<div class="user-row '+(item.banned?'banned':'')+'"><div class="row-info"><div class="row-title">'+userNameButton(item.id,item.username||'NO USERNAME')+badges+'</div><div class="row-meta">'+escapeHtml(item.email)+'</div><div class="row-meta">Registered '+escapeHtml(new Date(item.created_at).toLocaleDateString())+(item.banned?' · '+escapeHtml(item.ban_reason):'')+'</div></div><div class="row-actions">'+(item.id===user.id?'<span class="badge">YOU</span>':'')+'<button class="mini purple" data-admin-action="'+roleAction+'" data-user-id="'+item.id+'" '+(item.id===user.id?'disabled':'')+'>'+(item.is_admin?'REMOVE ADMIN':'MAKE ADMIN')+'</button><button class="mini '+(item.banned?'green':'red')+'" data-admin-action="'+banAction+'" data-user-id="'+item.id+'" '+(item.id===user.id?'disabled':'')+'>'+(item.banned?'UNBAN':'BAN')+'</button></div></div>';
     }).join(''):'<div class="empty">No registered users were found.</div>';
     setStatus('adminStatus',users.length+' account(s) loaded.','good');
   }catch(error){$('adminUsers').innerHTML='<div class="empty">Admin list unavailable.</div>';setStatus('adminStatus',error.message||'Admin function is unavailable. Deploy the Supabase Edge Functions.','error')}
@@ -403,4 +403,14 @@ async function init(){
     if(isAdmin)loadAnnouncements();
   }catch(error){setStatus('friendsStatus',error.message||'Could not load Social Center.','error')}
 }
+document.addEventListener('maunn:profile-updated',event=>{
+  if(!event.detail||event.detail.id!==user?.id)return;
+  profile={...profile,...event.detail};
+  $('currentUsername').textContent=String(profile.username||'MAUNN MEMBER').toUpperCase();
+  $('profileUsername').textContent=String(profile.username||'MAUNN MEMBER').toUpperCase();
+  $('profileSummary').textContent=profile.description||'Customize your logo, bio and music/social links in Account Settings.';
+  if(profile.avatar_url)$('userAvatar').innerHTML='<img src="'+escapeHtml(profile.avatar_url)+'" alt="">';
+  else $('userAvatar').textContent=(profile.username[0]||'M').toUpperCase();
+  if(viewedProfileId===user.id)viewProfile(user.id);
+});
 init();
