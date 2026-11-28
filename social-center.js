@@ -7,7 +7,7 @@ const setStatus = (id,message,type='') => {
   el.textContent=message;el.className='status'+(type?' '+type:'');
 };
 const cfg=window.MAUNN_SUPABASE_CONFIG||{};
-let supabase=null,user=null,profile=null,currentFriendId='',isAdmin=false;
+let supabaseClient=null,user=null,profile=null,currentFriendId='',isAdmin=false;
 let globalChannel=null,directChannel=null;
 const storage={
   getItem:()=>window.maunnAuthStorage.getItem(),
@@ -27,24 +27,24 @@ function showTab(name){
 document.querySelectorAll('.tab[data-tab]').forEach(tab=>tab.addEventListener('click',()=>showTab(tab.dataset.tab)));
 $('socialHome').addEventListener('click',()=>window.maunnLauncher.openApp('home'));
 $('socialLogout').addEventListener('click',async()=>{
-  try{await supabase.auth.signOut()}catch{}
+  try{await supabaseClient.auth.signOut()}catch{}
   await window.maunnAuthStorage.removeItem();
   window.maunnLauncher.openApp('login');
 });
 
 async function guardSession(){
-  const {data:{session},error}=await supabase.auth.getSession();
+  const {data:{session},error}=await supabaseClient.auth.getSession();
   if(error)throw error;
   if(!session?.user){window.maunnLauncher.openApp('login');return false}
   user=session.user;
-  const {data:ban,error:banError}=await supabase.from('app_bans').select('reason').eq('user_id',user.id).maybeSingle();
+  const {data:ban,error:banError}=await supabaseClient.from('app_bans').select('reason').eq('user_id',user.id).maybeSingle();
   if(banError)throw new Error('Social database is not ready. Apply supabase/migrations/20261128_social_center.sql.');
   if(ban){
-    await supabase.auth.signOut();await window.maunnAuthStorage.removeItem();
+    await supabaseClient.auth.signOut();await window.maunnAuthStorage.removeItem();
     setStatus('friendsStatus','Your account is suspended: '+ban.reason,'error');
     window.maunnLauncher.openApp('login');return false;
   }
-  const {data:profileRow,error:profileError}=await supabase.from('profiles').select('id,username,created_at').eq('id',user.id).single();
+  const {data:profileRow,error:profileError}=await supabaseClient.from('profiles').select('id,username,created_at').eq('id',user.id).single();
   if(profileError)throw new Error('Your profile could not be loaded. Check that the Social Center SQL migration was applied.');
   profile=profileRow;
   $('currentUsername').textContent='@'+profile.username;
@@ -52,7 +52,7 @@ async function guardSession(){
   $('profileUsername').textContent='@'+profile.username;
   $('profileUuid').textContent=user.id;
   $('userAvatar').textContent=(profile.username[0]||'M').toUpperCase();
-  const {data:adminRow}=await supabase.from('app_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+  const {data:adminRow}=await supabaseClient.from('app_admins').select('user_id').eq('user_id',user.id).maybeSingle();
   isAdmin=!!adminRow;
   $('adminTabButton').classList.toggle('hidden',!isAdmin);
   return true;
@@ -61,14 +61,14 @@ async function guardSession(){
 async function queryProfiles(ids){
   const unique=[...new Set(ids.filter(Boolean))];
   if(!unique.length)return new Map();
-  const {data,error}=await supabase.from('profiles').select('id,username').in('id',unique);
+  const {data,error}=await supabaseClient.from('profiles').select('id,username').in('id',unique);
   if(error)throw error;
   return new Map((data||[]).map(row=>[row.id,row]));
 }
 
 async function refreshFriends(){
   try{
-    const {data:requests,error}=await supabase.from('friend_requests').select('id,from_user,to_user,status,created_at').or('from_user.eq.'+user.id+',to_user.eq.'+user.id).order('created_at',{ascending:false}).limit(100);
+    const {data:requests,error}=await supabaseClient.from('friend_requests').select('id,from_user,to_user,status,created_at').or('from_user.eq.'+user.id+',to_user.eq.'+user.id).order('created_at',{ascending:false}).limit(100);
     if(error)throw error;
     const rows=requests||[];
     const peerIds=rows.map(row=>row.from_user===user.id?row.to_user:row.from_user);
@@ -88,7 +88,7 @@ async function refreshFriends(){
       const accept=event.target.closest('[data-accept]'),reject=event.target.closest('[data-reject]');
       const target=accept||reject;if(!target)return;
       const status=accept?'accepted':'rejected';
-      const {error}=await supabase.from('friend_requests').update({status,updated_at:new Date().toISOString()}).eq('id',target.dataset[accept?'accept':'reject']).eq('to_user',user.id);
+      const {error}=await supabaseClient.from('friend_requests').update({status,updated_at:new Date().toISOString()}).eq('id',target.dataset[accept?'accept':'reject']).eq('to_user',user.id);
       if(error)setStatus('friendsStatus',error.message,'error');else{setStatus('friendsStatus',status==='accepted'?'Friend request accepted.':'Request declined.','good');await refreshFriends();}
     };
     $('friendList').onclick=event=>{
@@ -109,11 +109,11 @@ $('searchFriends').addEventListener('click',async()=>{
   const term=$('friendSearch').value.trim().toLowerCase();
   if(term.length<3){setStatus('friendSearchStatus','Enter at least 3 characters.','error');return}
   try{
-    const {data,error}=await supabase.from('profiles').select('id,username').ilike('username',term.replace(/[%_]/g,'')).neq('id',user.id).limit(15);
+    const {data,error}=await supabaseClient.from('profiles').select('id,username').ilike('username',term.replace(/[%_]/g,'')).neq('id',user.id).limit(15);
     if(error)throw error;
     if(!data?.length){$('searchResults').innerHTML='<div class="empty">No users found for that username.</div>';return}
     const ids=new Set(data.map(row=>row.id));
-    const {data:existing,error:requestError}=await supabase.from('friend_requests').select('id,from_user,to_user,status').or('from_user.eq.'+user.id+',to_user.eq.'+user.id).order('created_at',{ascending:false}).limit(500);
+    const {data:existing,error:requestError}=await supabaseClient.from('friend_requests').select('id,from_user,to_user,status').or('from_user.eq.'+user.id+',to_user.eq.'+user.id).order('created_at',{ascending:false}).limit(500);
     if(requestError)throw requestError;
     const map=new Map((existing||[]).filter(row=>ids.has(row.from_user===user.id?row.to_user:row.from_user)).map(row=>[row.from_user===user.id?row.to_user:row.from_user,row]));
     $('searchResults').innerHTML=data.map(row=>{
@@ -133,8 +133,8 @@ $('searchResults').addEventListener('click',async event=>{
   if(!add&&!accept)return;
   try{
     let result;
-    if(add)result=await supabase.from('friend_requests').insert({from_user:user.id,to_user:add.dataset.addFriend,status:'pending'});
-    else result=await supabase.from('friend_requests').update({status:'accepted',updated_at:new Date().toISOString()}).eq('id',accept.dataset.acceptSearch).eq('to_user',user.id);
+    if(add)result=await supabaseClient.from('friend_requests').insert({from_user:user.id,to_user:add.dataset.addFriend,status:'pending'});
+    else result=await supabaseClient.from('friend_requests').update({status:'accepted',updated_at:new Date().toISOString()}).eq('id',accept.dataset.acceptSearch).eq('to_user',user.id);
     if(result.error)throw result.error;
     setStatus('friendSearchStatus',add?'Friend request sent.':'Friend request accepted.','good');
     await refreshFriends();
@@ -156,7 +156,7 @@ async function enrichMessages(messages){
   const attachmentIds=messages.map(row=>row.attachment_id).filter(Boolean);
   let shares=new Map();
   if(attachmentIds.length){
-    const {data,error}=await supabase.from('file_shares').select('id,storage_path,file_name').in('id',attachmentIds);
+    const {data,error}=await supabaseClient.from('file_shares').select('id,storage_path,file_name').in('id',attachmentIds);
     if(error)throw error;
     shares=new Map((data||[]).map(row=>[row.id,row]));
   }
@@ -165,7 +165,7 @@ async function enrichMessages(messages){
 async function loadGlobalMessages(){
   if(!user)return;
   try{
-    const {data,error}=await supabase.from('chat_messages').select('id,sender_id,recipient_id,body,attachment_id,created_at').is('recipient_id',null).order('created_at',{ascending:true}).limit(120);
+    const {data,error}=await supabaseClient.from('chat_messages').select('id,sender_id,recipient_id,body,attachment_id,created_at').is('recipient_id',null).order('created_at',{ascending:true}).limit(120);
     if(error)throw error;
     const info=await enrichMessages(data||[]);
     renderMessages($('globalMessages'),data||[],info.profiles,info.shares);
@@ -176,10 +176,10 @@ async function loadDirectMessages(){
   currentFriendId=$('directFriend').value||currentFriendId;
   if(!user||!currentFriendId){$('directMessages').innerHTML='<div class="empty">Choose a friend to open a conversation.</div>';$('directChatTitle').textContent='YOUR CONVERSATION';return}
   try{
-    const {data:friend}=await supabase.from('profiles').select('username').eq('id',currentFriendId).single();
+    const {data:friend}=await supabaseClient.from('profiles').select('username').eq('id',currentFriendId).single();
     $('directChatTitle').textContent=friend?'CHAT WITH @'+friend.username:'YOUR CONVERSATION';
     const filter='and(sender_id.eq.'+user.id+',recipient_id.eq.'+currentFriendId+'),and(sender_id.eq.'+currentFriendId+',recipient_id.eq.'+user.id+')';
-    const {data,error}=await supabase.from('chat_messages').select('id,sender_id,recipient_id,body,attachment_id,created_at').or(filter).order('created_at',{ascending:true}).limit(120);
+    const {data,error}=await supabaseClient.from('chat_messages').select('id,sender_id,recipient_id,body,attachment_id,created_at').or(filter).order('created_at',{ascending:true}).limit(120);
     if(error)throw error;
     const info=await enrichMessages(data||[]);
     renderMessages($('directMessages'),data||[],info.profiles,info.shares);
@@ -191,7 +191,7 @@ $('sendGlobal').addEventListener('click',async()=>{
   const body=$('globalMessageText').value.trim();if(!body)return;
   $('sendGlobal').disabled=true;
   try{
-    const {error}=await supabase.from('chat_messages').insert({sender_id:user.id,recipient_id:null,body});
+    const {error}=await supabaseClient.from('chat_messages').insert({sender_id:user.id,recipient_id:null,body});
     if(error)throw error;
     $('globalMessageText').value='';await loadGlobalMessages();
   }catch(error){setStatus('globalStatus',error.message||'Message was not sent.','error')}
@@ -203,7 +203,7 @@ $('sendDirect').addEventListener('click',async()=>{
   if(!body)return;
   $('sendDirect').disabled=true;
   try{
-    const {error}=await supabase.from('chat_messages').insert({sender_id:user.id,recipient_id:recipientId,body});
+    const {error}=await supabaseClient.from('chat_messages').insert({sender_id:user.id,recipient_id:recipientId,body});
     if(error)throw error;
     $('directMessageText').value='';await loadDirectMessages();
   }catch(error){setStatus('directStatus',error.message||'Message was not sent.','error')}
@@ -219,13 +219,13 @@ $('sendZip').addEventListener('click',async()=>{
     const header=new Uint8Array(await file.slice(0,4).arrayBuffer());
     if(header[0]!==0x50||header[1]!==0x4b)throw new Error('That file does not have a ZIP archive signature.');
     const path=user.id+'/'+crypto.randomUUID()+'.zip';
-    const {error:uploadError}=await supabase.storage.from('friend-zip-shares').upload(path,file,{contentType:'application/zip',upsert:false});
+    const {error:uploadError}=await supabaseClient.storage.from('friend-zip-shares').upload(path,file,{contentType:'application/zip',upsert:false});
     if(uploadError)throw uploadError;
-    const {data:share,error:shareError}=await supabase.from('file_shares').insert({
+    const {data:share,error:shareError}=await supabaseClient.from('file_shares').insert({
       sender_id:user.id,recipient_id:recipientId,storage_path:path,file_name:file.name,file_size:file.size
     }).select('id').single();
-    if(shareError){await supabase.storage.from('friend-zip-shares').remove([path]);throw shareError}
-    const {error:messageError}=await supabase.from('chat_messages').insert({
+    if(shareError){await supabaseClient.storage.from('friend-zip-shares').remove([path]);throw shareError}
+    const {error:messageError}=await supabaseClient.from('chat_messages').insert({
       sender_id:user.id,recipient_id:recipientId,body:'Shared a ZIP file: '+file.name,attachment_id:share.id
     });
     if(messageError)throw messageError;
@@ -235,9 +235,9 @@ $('sendZip').addEventListener('click',async()=>{
 });
 async function downloadShare(id){
   try{
-    const {data:share,error}=await supabase.from('file_shares').select('storage_path,file_name').eq('id',id).single();
+    const {data:share,error}=await supabaseClient.from('file_shares').select('storage_path,file_name').eq('id',id).single();
     if(error)throw error;
-    const {data:link,error:linkError}=await supabase.storage.from('friend-zip-shares').createSignedUrl(share.storage_path,120);
+    const {data:link,error:linkError}=await supabaseClient.storage.from('friend-zip-shares').createSignedUrl(share.storage_path,120);
     if(linkError)throw linkError;
     await window.maunnLauncher.openUrl(link.signedUrl);
   }catch(error){setStatus('directStatus',error.message||'Could not create secure download link.','error')}
@@ -248,12 +248,12 @@ document.addEventListener('click',event=>{
 });
 
 function startRealtime(){
-  if(globalChannel)supabase.removeChannel(globalChannel);
-  if(directChannel)supabase.removeChannel(directChannel);
-  globalChannel=supabase.channel('maunn-global-chat')
+  if(globalChannel)supabaseClient.removeChannel(globalChannel);
+  if(directChannel)supabaseClient.removeChannel(directChannel);
+  globalChannel=supabaseClient.channel('maunn-global-chat')
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'recipient_id=is.null'},loadGlobalMessages)
     .subscribe();
-  directChannel=supabase.channel('maunn-direct-chat')
+  directChannel=supabaseClient.channel('maunn-direct-chat')
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},payload=>{
       const row=payload.new||{};
       if(row.sender_id===user.id||row.recipient_id===user.id)loadDirectMessages();
@@ -265,7 +265,7 @@ async function loadAdminUsers(){
   if(!isAdmin)return;
   $('adminUsers').innerHTML='<div class="empty">Loading registered accounts…</div>';
   try{
-    const {data,error}=await supabase.functions.invoke('social-admin-users',{body:{}});
+    const {data,error}=await supabaseClient.functions.invoke('social-admin-users',{body:{}});
     if(error)throw error;
     const users=data?.users||[];
     $('adminUsers').innerHTML=users.length?users.map(item=>{
@@ -288,7 +288,7 @@ $('adminUsers').addEventListener('click',async event=>{
   if(!window.confirm(promptText))return;
   button.disabled=true;
   try{
-    const {data,error}=await supabase.functions.invoke('social-admin-action',{body:{action,targetUserId,reason}});
+    const {data,error}=await supabaseClient.functions.invoke('social-admin-action',{body:{action,targetUserId,reason}});
     if(error)throw error;
     if(data?.error)throw new Error(data.error);
     setStatus('adminStatus','Admin action completed.','good');await loadAdminUsers();
@@ -299,7 +299,7 @@ async function init(){
   if(!window.supabase?.createClient||!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(String(cfg.url||''))||!String(cfg.publishableKey||'').startsWith('sb_publishable_')){
     setStatus('friendsStatus','Configure the Supabase URL and publishable key, then apply the Social Center SQL migration.','error');return;
   }
-  supabase=window.supabase.createClient(cfg.url,cfg.publishableKey,{
+  supabaseClient=window.supabase.createClient(cfg.url,cfg.publishableKey,{
     auth:{storage,storageKey:'maunn-app-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}
   });
   try{
