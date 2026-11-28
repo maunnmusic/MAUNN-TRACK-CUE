@@ -23,6 +23,10 @@ Set BPM, key, length in bars, genre and an optional artist mood reference. The M
 
 The WAV/MP3-to-MIDI tool remains a best-effort monophonic pitch-line detector, not full polyphonic stem separation. It analyses up to the first 45 seconds. The FL Studio shortcut reference contains 222 searchable entries and includes a link to Image-Line's reference.
 
+## Supabase project configured in version 1.0.7
+
+The public Supabase project URL and publishable key are now configured. The database migration, email provider settings, GitHub deployment secrets, and Edge Function deployment still need to be completed before registration and Social Center are live.
+
 ## Important: online accounts require your Supabase project
 
 The account, friendship, chat, file-sharing and moderation services use Supabase. The public repository contains the client and secure database/Edge Function setup, but **does not contain your Supabase project URL or publishable key**. Until you connect and configure your own project, registration and Social Center will show a setup message and will not enable App Center access.
