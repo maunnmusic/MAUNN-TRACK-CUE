@@ -2,21 +2,22 @@ MAUNN TRACK CUE — GitHub auto-updater setup
 
 Repository: https://github.com/maunnmusic/MAUNN-TRACK-CUE
 
-VERSION 1.0.3 — BLUE COUNTER OUTLINE CHASE
-The blue TRACKS IN CUE and REVIEWED TRACKS boxes now have a moving glow that traces the rounded rectangle perimeter. It uses an SVG stroke path; the old spinning pseudo-element effect is disabled.
+VERSION 1.0.4 — COUNTER THEME POLISH
+- Hide the counter chase SVG overlay by default so it does not appear as black boxes in the original theme. It is enabled only in blue theme.
+- Make the blue perimeter chase slower and more subtle: a fine trail, softer halo, and restrained leading highlight.
 
 PUBLISH THE UPDATE:
 1) Open the repository's Actions tab.
 2) Select "Build and publish MAUNN TRACK CUE (Windows)".
 3) Click "Run workflow", keep branch main, and start it.
 4) Wait for the Windows job to finish successfully.
-5) GitHub Actions publishes v1.0.3 with MAUNN-TRACK-CUE-Setup-1.0.3.exe, latest.yml, and the blockmap.
-6) Existing updater-enabled 1.0.1 and 1.0.2 installs will detect, download, and offer to install 1.0.3.
+5) GitHub Actions publishes v1.0.4 with MAUNN-TRACK-CUE-Setup-1.0.4.exe, latest.yml, and the blockmap.
+6) Existing updater-enabled installs will detect, download, and offer to install 1.0.4.
 
-Older 1.0.0 app installations do not have an updater and must first install the 1.0.1 bootstrap version manually.
+Older 1.0.0 installations do not contain the updater and must first install the 1.0.1 bootstrap version manually.
 
 FUTURE UPDATES:
-1) Increase package.json version (e.g. 1.0.3 to 1.0.4).
+1) Increase package.json version (e.g. 1.0.4 to 1.0.5).
 2) Commit app changes to main.
 3) Publish a matching version tag to start the workflow, or run the workflow manually.
 4) The app checks, downloads, and shows INSTALL & RESTART.
