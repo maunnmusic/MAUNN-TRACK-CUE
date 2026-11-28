@@ -34,6 +34,14 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Verify local Supabase browser SDK
+        shell: pwsh
+        run: |
+          $sdk = "node_modules/@supabase/supabase-js/dist/umd/supabase.js"
+          if (-not (Test-Path $sdk)) {
+            throw "Local Supabase browser SDK is missing: $sdk"
+          }
+
       - name: Build and publish Windows installer and updater metadata
         env:
           GH_TOKEN: ${{ github.token }}
