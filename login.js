@@ -90,7 +90,6 @@ async function init() {
     status('Sign in or register to open the MAUNN App Center.');
   } catch(error) {
     status(error.message||'Could not initialize your account session.','error');
-    $('submitAuth').disabled = true;
   }
 }
 $('rememberMe').addEventListener('change',async()=>{
