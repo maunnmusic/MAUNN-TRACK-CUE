@@ -18,7 +18,11 @@ Never put a Supabase **Secret** key or legacy **service_role** key in `supabase-
 1. In Supabase, open **SQL Editor → New query**.
 2. Copy the complete contents of `supabase/migrations/20261128_social_center.sql` from GitHub and run it.
 3. Confirm the migration created `profiles`, `friend_requests`, `chat_messages`, `file_shares`, `app_admins`, `app_bans`, and the private `friend-zip-shares` Storage bucket.
-4. In **Authentication → Providers → Email**, enable email signup and email confirmation. Configure a production SMTP sender before opening registration to the public. A new account must confirm the email before signing in.
+4. In **Authentication → Providers → Email**, enable **Allow new users to sign up** and decide whether **Confirm email** should be enabled. With confirmation enabled, a new account must click the email link, return to MAUNN, and then sign in.
+5. In **Authentication → URL Configuration**, set **Site URL** to:
+   `https://github.com/maunnmusic/MAUNN-TRACK-CUE/releases/latest`
+   Add this same exact URL under **Redirect URLs**. MAUNN sends confirmation links back to this release page after Supabase verifies the email; return to the desktop app and sign in manually.
+6. Configure custom SMTP under **Authentication → SMTP Settings** before testing with normal user addresses. Supabase's built-in sender is restricted to project team email addresses and currently allows only 2 emails per hour.
 
 The migration applies Row Level Security to profiles, friend requests, messages, file-share records and storage objects. All Chat is visible to signed-in, non-banned members. Direct messages and ZIP shares are restricted to accepted friends. ZIP uploads are limited to 25 MB.
 
