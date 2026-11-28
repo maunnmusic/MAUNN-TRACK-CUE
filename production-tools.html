@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MAUNN PRODUCTION TOOLS</title>
 <style>
+@font-face{font-family:"Granse";src:url("Granse-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Granse";src:url("Granse-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Brigends Expanded";src:url("Brigends-Expanded.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Phonk";src:url("Phonk-Regular.otf") format("opentype");font-weight:400;font-display:swap}
 :root{color-scheme:dark;--green:#91e4ad;--green2:#61c98a;--purple:#b49cff;--purple2:#8069c7;--grey:#a4a7b2;--muted:#7d8392;--panel:#1a1c25;--bg:#101218;--line:#ffffff20}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 30% -10%,#26362f 0,#171922 42%,#0d0f15 100%);color:#eef0f4;font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 30% -10%,#26362f 0,#171922 42%,#0d0f15 100%);color:#eef0f4;font:14px/1.5 "Granse",Segoe UI,Arial,sans-serif}
 button,input,select{font:inherit}
 .top{display:flex;align-items:center;gap:18px;padding:15px clamp(18px,4vw,52px);border-bottom:1px solid #ffffff1c;background:#0d1018c9;position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
 .logo{width:min(300px,30vw);height:75px;object-fit:contain;object-position:left center}
@@ -63,6 +67,10 @@ main{max-width:1400px;margin:0 auto;padding:18px clamp(18px,4vw,52px) 48px}
 .pt-foot{border-top:1px solid #ffffff16;margin:26px clamp(18px,4vw,52px) 0;padding:14px 0 24px;font-size:9px;color:#737a89;letter-spacing:.16em;text-transform:uppercase}
 @media(max-width:850px){.grid{grid-template-columns:1fr}.top{flex-wrap:wrap}.logo{width:220px}.top-actions{margin-left:auto}.shortcut-list{grid-template-columns:1fr}}
 @media(max-width:560px){.formgrid{grid-template-columns:1fr}.span-2{grid-column:auto}.topmeta{flex-basis:calc(100% - 230px)}.top-actions{width:100%}.shortcut-row{grid-template-columns:1fr;gap:4px}}
+body,button,input,select,textarea,.field label,.lede,.status,.info,.source-note{font-family:"Granse",Segoe UI,Arial,sans-serif}
+.topmeta h1{font-family:"Brigends Expanded",Impact,sans-serif;letter-spacing:.05em;font-weight:400}
+.card h2,.tab,.btn{font-family:"Brigends Expanded",Impact,sans-serif;font-weight:400}
+.preview-stat strong{font-family:"Phonk","Granse",sans-serif;font-weight:400}
 </style>
 </head>
 <body>
@@ -81,19 +89,19 @@ main{max-width:1400px;margin:0 auto;padding:18px clamp(18px,4vw,52px) 48px}
 <div class="grid">
 <div class="card">
 <h2>ORIGINAL MIDI GENERATOR</h2>
-<p class="lede">Build a multi-track starting point from tempo, key, length and genre.</p>
+<p class="lede">Choose the musical parts to generate, then build an original MIDI starting point.</p>
 <div class="formgrid">
 <div class="field"><label for="midiBpm">BPM</label><input id="midiBpm" type="number" min="40" max="240" value="120"></div>
 <div class="field"><label for="midiKey">KEY</label><select id="midiKey">
 <option>C Major</option><option>C Minor</option><option>C# Major</option><option>C# Minor</option><option>D Major</option><option>D Minor</option><option>D# Major</option><option>D# Minor</option><option>E Major</option><option>E Minor</option><option>F Major</option><option>F Minor</option><option>F# Major</option><option>F# Minor</option><option>G Major</option><option>G Minor</option><option>G# Major</option><option>G# Minor</option><option>A Major</option><option>A Minor</option><option>A# Major</option><option>A# Minor</option><option>B Major</option><option>B Minor</option>
 </select></div>
 <div class="field"><label for="midiLength">LENGTH (BARS)</label><input id="midiLength" type="number" min="1" max="64" value="8"></div>
-<div class="field"><label for="midiGenre">GENRE</label><select id="midiGenre"><option>House</option><option>Techno</option><option>Trap</option><option>Hip-Hop</option><option>Drum &amp; Bass</option><option>Trance</option><option>Ambient</option><option>Synthwave</option><option>Pop</option><option>R&amp;B</option><option>Cinematic</option></select></div>
+<div class="field"><label for="midiGenre">GENRE</label><select id="midiGenre"><option>House</option><option>Techno</option><option>Trap</option><option>Hip-Hop</option><option>Drum &amp; Bass</option><option>Trance</option><option>Ambient</option><option>Synthwave</option><option>Pop</option><option>R&amp;B</option><option>Cinematic</option></select></div><div class="field span-2"><label for="midiContent">MIDI CONTENT</label><select id="midiContent"><option value="chords">CHORDS</option><option value="bassline">BASSLINE</option><option value="melody">MELODY</option><option value="arp">ARPEGGIO</option><option value="chords+melody" selected>CHORDS + MELODY</option></select><small>Choose which musical parts to include in the exported MIDI.</small></div>
 <div class="field span-2"><label for="midiArtist">INSPIRED BY ARTIST (OPTIONAL)</label><input id="midiArtist" type="text" maxlength="80" placeholder="Enter an artist as a mood reference"></div>
 </div>
 <div class="info">The artist name is used only as a creative reference/variation seed. The generator creates original notes and arrangements; it does not copy an artist’s melodies or recordings.</div>
 <div class="actions"><button class="btn btn-green" id="generateMidi">GENERATE MIDI FILE</button><button class="btn" id="randomizeMidi">RANDOMIZE IDEA</button></div>
-<div class="status" id="midiStatus" role="status">Choose your settings and generate an original 4-track MIDI sketch.</div>
+<div class="status" id="midiStatus" role="status">Choose BPM, key, length, genre and MIDI content.</div>
 </div>
 <aside class="card">
 <h2>YOUR SESSION</h2><p class="lede">A quick summary of the generated arrangement.</p>
