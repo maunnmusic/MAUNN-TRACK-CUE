@@ -6,12 +6,47 @@ alter table public.profiles
   add column if not exists description text not null default '',
   add column if not exists soundcloud_url text not null default '',
   add column if not exists spotify_url text not null default '',
-  add column if not exists twitch_url text not null default '';
+  add column if not exists twitch_url text not null default '',
+  add column if not exists is_admin boolean not null default false;
 
 alter table public.profiles
   drop constraint if exists profiles_description_length;
 alter table public.profiles
   add constraint profiles_description_length check (char_length(description) <= 280);
+
+
+-- Public role marker used for chat badges; users cannot edit this field.
+create or replace function public.sync_maunn_profile_admin_marker()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $
+begin
+  if tg_op = 'INSERT' then
+    update public.profiles set is_admin = true where id = new.user_id;
+    return new;
+  elsif tg_op = 'DELETE' then
+    update public.profiles set is_admin = false where id = old.user_id;
+    return old;
+  end if;
+  return null;
+end;
+$;
+
+update public.profiles p
+set is_admin = exists(select 1 from public.app_admins a where a.user_id = p.id);
+
+drop trigger if exists maunn_sync_admin_profile_insert on public.app_admins;
+create trigger maunn_sync_admin_profile_insert
+after insert on public.app_admins
+for each row execute function public.sync_maunn_profile_admin_marker();
+
+drop trigger if exists maunn_sync_admin_profile_delete on public.app_admins;
+create trigger maunn_sync_admin_profile_delete
+after delete on public.app_admins
+for each row execute function public.sync_maunn_profile_admin_marker();
+
 
 create table if not exists public.announcements (
   id uuid primary key default gen_random_uuid(),
