@@ -1,9 +1,8 @@
-// Public Supabase settings only. This file is safe to package with the desktop app.
-// Fill these two values from Supabase Project Settings > API Keys.
-// NEVER paste a secret/service-role key here.
+// Public Supabase settings only. Safe to package with the desktop app.
+// Never put a Supabase Secret/service-role key here.
 const MAUNN_SUPABASE_CONFIG = Object.freeze({
-  url: "",
-  publishableKey: ""
+  url: "https://zynhalckbxhvopfwrkji.supabase.co",
+  publishableKey: "sb_publishable_H9I6NtcSwg9VAeyOa_zt-A_prygJYGH"
 });
 if (typeof window !== "undefined") window.MAUNN_SUPABASE_CONFIG = MAUNN_SUPABASE_CONFIG;
 if (typeof module !== "undefined" && module.exports) module.exports = MAUNN_SUPABASE_CONFIG;
