@@ -226,9 +226,15 @@ with check (
   )
 );
 
-grant select, update on public.profiles to authenticated;
+grant select on public.profiles to authenticated;
+revoke update on public.profiles from authenticated;
+grant update (username) on public.profiles to authenticated;
+
 grant select on public.app_admins, public.app_bans to authenticated;
-grant select, insert, update on public.friend_requests to authenticated;
+grant select, insert on public.friend_requests to authenticated;
+revoke update on public.friend_requests from authenticated;
+grant update (status, updated_at) on public.friend_requests to authenticated;
+
 grant select, insert on public.file_shares to authenticated;
 grant select, insert on public.chat_messages to authenticated;
 
