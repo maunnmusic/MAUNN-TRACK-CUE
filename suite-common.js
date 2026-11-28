@@ -252,6 +252,13 @@
   $('maunnSuiteAnnouncementRead').addEventListener('click',async()=>{
     if(announcementNotification){try{await markNotificationRead(announcementNotification.id)}catch(e){console.warn(e)}}
     announcementNotification=null;closeOverlay('maunnSuiteAnnouncementOverlay');
+    const next=notifications.find(n=>n.notification_type==='announcement'&&!n.read_at);
+    if(next){
+      announcementNotification=next;
+      $('maunnSuiteAnnouncementTitle').textContent=next.title;
+      $('maunnSuiteAnnouncementBody').textContent=next.body;
+      openOverlay('maunnSuiteAnnouncementOverlay');
+    }
   });
   $('maunnSuiteNoticeList').addEventListener('click',async e=>{
     const item=e.target.closest('[data-suite-notice]');if(!item)return;
