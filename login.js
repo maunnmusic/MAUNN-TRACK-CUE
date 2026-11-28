@@ -107,8 +107,8 @@ $('loginForm').addEventListener('submit',async event=>{
       if(data.session){
         await openAppCenter();
       }else{
-        status('Account created. Check your email for the confirmation link, then return here and sign in.','good');
         setMode('login');
+        status('Account created. Check your email for the confirmation link, then return here and sign in.','good');
       }
     }else{
       status('Signing in…');
