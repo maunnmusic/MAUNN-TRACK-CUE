@@ -9,6 +9,9 @@ const { autoUpdater } = require('electron-updater');
 
 let mainWindow = null;
 let twitchClient = null;
+let authSessionMemory = null;
+let authRememberSession = false;
+const authSessionPath = () => path.join(app.getPath('userData'),'maunn-auth-session.bin');
 let discordImportLock = null;
 function stopTwitchClient(){
  if(!twitchClient)return;
@@ -81,6 +84,54 @@ function createWindow(){
 }
 app.whenReady().then(async()=>{
  await fsp.mkdir(importsDir(),{recursive:true});
+ try{await fsp.access(authSessionPath());authRememberSession=true}catch{authRememberSession=false}
+ ipcMain.handle('auth-storage:get-remember',()=>authRememberSession);
+ ipcMain.handle('auth-storage:get',async()=>{
+  if(authRememberSession){
+   try{
+    if(!safeStorage.isEncryptionAvailable())return null;
+    const encrypted=await fsp.readFile(authSessionPath());
+    return safeStorage.decryptString(encrypted);
+   }catch{return null}
+  }
+  return authSessionMemory;
+ });
+ ipcMain.handle('auth-storage:set',async(_event,value)=>{
+  const serialized=String(value||'');
+  if(serialized.length>50000)throw new Error('Authentication session is too large.');
+  if(authRememberSession){
+   if(!safeStorage.isEncryptionAvailable())throw new Error('Secure session storage is unavailable on this device.');
+   await fsp.writeFile(authSessionPath(),safeStorage.encryptString(serialized));
+  }else{
+   authSessionMemory=serialized;
+  }
+  return {ok:true};
+ });
+ ipcMain.handle('auth-storage:remove',async()=>{
+  authSessionMemory=null;
+  try{await fsp.unlink(authSessionPath())}catch{}
+  return {ok:true};
+ });
+ ipcMain.handle('auth-storage:set-remember',async(_event,remember)=>{
+  const next=!!remember;
+  if(next===authRememberSession)return {ok:true,remember:next};
+  if(next){
+   if(!safeStorage.isEncryptionAvailable())throw new Error('Secure session storage is unavailable on this device.');
+   if(authSessionMemory)await fsp.writeFile(authSessionPath(),safeStorage.encryptString(authSessionMemory));
+   authRememberSession=true;
+  }else{
+   try{
+    if(safeStorage.isEncryptionAvailable()){
+     const encrypted=await fsp.readFile(authSessionPath());
+     authSessionMemory=safeStorage.decryptString(encrypted);
+    }
+   }catch{}
+   try{await fsp.unlink(authSessionPath())}catch{}
+   authRememberSession=false;
+  }
+  return {ok:true,remember:next};
+ });
+
  protocol.handle('maunn-media',async request=>{
   try{
    const id=new URL(request.url).pathname.replace(/^\/+/,'');
