@@ -71,6 +71,26 @@ body,button,input,select,textarea,.field label,.lede,.status,.info,.source-note{
 .topmeta h1{font-family:"Brigends Expanded",Impact,sans-serif;letter-spacing:.05em;font-weight:400}
 .card h2,.tab,.btn{font-family:"Granse",Segoe UI,Arial,sans-serif;font-weight:700}
 .preview-stat strong{font-family:"Granse",sans-serif;font-weight:700}
+
+/* MAUNN motion polish: green-accented tab sweep, themed scrollbar and anchored footer */
+html{scrollbar-color:#61c98a #11151b;scrollbar-width:thin}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:#10141b;border-left:1px solid #ffffff0b}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#91e4ad,#4e9f73);border:3px solid #10141b;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#c0ffd1,#61c98a)}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1 0 auto;padding-bottom:28px}
+.pt-foot{margin-top:auto;padding-bottom:22px}
+.tab{position:relative;isolation:isolate;overflow:hidden;transition:color .28s ease,border-color .28s ease,background .28s ease,transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease}
+.tab::after{content:"";position:absolute;inset:-2px;z-index:-1;pointer-events:none;background:linear-gradient(112deg,transparent 22%,#91e4ad00 35%,#c9ffdc88 48%,#91e4ad22 55%,transparent 72%);transform:translateX(-145%) skewX(-18deg);transition:transform .72s cubic-bezier(.2,.7,.2,1)}
+.tab:hover{color:#d6ffe2;border-color:#91e4ad99;background:#27332d;transform:translateY(-2px);box-shadow:0 0 20px #91e4ad1c}
+.tab:hover::after,.tab:focus-visible::after{transform:translateX(145%) skewX(-18deg)}
+.tab.active{color:var(--green);box-shadow:0 0 0 1px #91e4ad22,0 0 24px #91e4ad20}
+.panel.active{animation:maunnToolsPanelIn .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes maunnToolsPanelIn{from{opacity:0;transform:translateY(12px) scale(.995);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+body.app-exit{opacity:0;transform:translateY(8px) scale(.99);filter:blur(3px);transition:opacity .34s ease,transform .34s ease,filter .34s ease;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.tab,.tab::after,.panel.active,body.app-exit{animation:none!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
