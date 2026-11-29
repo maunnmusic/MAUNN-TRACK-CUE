@@ -338,11 +338,31 @@
       window.maunnLauncher.openApp('social-center');
     };
   }
+  async function loadOnlineCount(){
+    if(!document.querySelector('.social-card'))return;
+    try{
+      const c=getClient();if(!c)return;
+      const {data,error}=await c.rpc('maunn_online_users');if(error)throw error;
+      const card=document.querySelector('.social-card');if(!card)return;
+      let count=card.querySelector('.maunn-online-count');
+      if(!count){count=document.createElement('div');count.className='maunn-online-count';const desc=card.querySelector('.app-desc');if(desc)desc.insertAdjacentElement('afterend',count);}
+      count.innerHTML='<span class="maunn-online-indicator"></span>'+(data||[]).length+' MEMBER'+((data||[]).length===1?'':'S')+' ONLINE';
+    }catch(error){console.warn('[MAUNN] Online count unavailable:',error.message||error)}
+  }
   async function init(){
     if(!isConfigured()||!window.supabase?.createClient||!window.maunnAuthStorage)return;
     try{
       const u=await refreshIdentity();
-      if(u){await loadNotifications();const c=getClient();notificationChannel=c.channel('maunn-suite-notifications').on('postgres_changes',{event:'INSERT',schema:'public',table:'user_notifications',filter:'recipient_id=eq.'+u.id},async payload=>{await loadNotifications();const row=payload.new;if(row?.notification_type==='announcement')toast('New MAUNN announcement: '+row.title);});notificationChannel.subscribe();}
+      if(u){
+        const c=getClient();
+        const heartbeat=()=>c.rpc('maunn_presence_heartbeat').then(({error})=>{if(error)console.warn('[MAUNN] Presence heartbeat:',error.message)});
+        heartbeat();setInterval(heartbeat,45000);
+        await loadNotifications();
+        notificationChannel=c.channel('maunn-suite-notifications')
+          .on('postgres_changes',{event:'INSERT',schema:'public',table:'user_notifications',filter:'recipient_id=eq.'+u.id},async()=>{await loadNotifications()})
+          .subscribe();
+      }
+      if(document.querySelector('.social-card')){await loadOnlineCount();setInterval(loadOnlineCount,30000)}
     }catch(error){console.warn('[MAUNN] Suite services unavailable:',error.message||error)}
   }
   installSocialRoute();
