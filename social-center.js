@@ -418,6 +418,7 @@ document.addEventListener('click',event=>{
 function startRealtime(){
   if(globalChannel)supabaseClient.removeChannel(globalChannel);
   if(directChannel)supabaseClient.removeChannel(directChannel);
+  if(presenceChannel)supabaseClient.removeChannel(presenceChannel);
   globalChannel=supabaseClient.channel('maunn-global-chat')
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'recipient_id=is.null'},loadGlobalMessages)
     .subscribe();
@@ -425,6 +426,12 @@ function startRealtime(){
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},payload=>{
       const row=payload.new||{};
       if(row.sender_id===user.id||row.recipient_id===user.id)loadDirectMessages();
+    })
+    .subscribe();
+  presenceChannel=supabaseClient.channel('maunn-user-presence')
+    .on('postgres_changes',{event:'*',schema:'public',table:'user_presence'},async()=>{
+      await refreshOnlineIds();
+      if(document.querySelector('.tab[data-tab="online"]').classList.contains('active'))loadOnlineUsers();
     })
     .subscribe();
 }
@@ -537,6 +544,8 @@ async function init(){
     await refreshFriends();
     viewedProfileId=user.id;
     await viewProfile(user.id);
+    await loadOnlineUsers();
+    setInterval(()=>{loadOnlineUsers();refreshOnlineIds()},30000);
     startRealtime();
     loadGlobalMessages();
     if(isAdmin)loadAnnouncements();
