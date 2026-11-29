@@ -122,6 +122,8 @@ async function loadOnlineUsers(){
     if(error)throw error;
     onlineUserIds.clear();(data||[]).forEach(row=>onlineUserIds.add(row.user_id));
     setPresenceDot($('ownPresenceDot'),onlineUserIds.has(user.id));
+    document.querySelectorAll('[data-presence-user]').forEach(el=>setPresenceDot(el.querySelector('.presence-dot'),onlineUserIds.has(el.dataset.presenceUser)));
+    if(viewedProfileId){const online=onlineUserIds.has(viewedProfileId);setPresenceDot($('profilePresenceDot'),online);if($('profilePresenceText')){$('profilePresenceText').className='profile-presence '+(online?'online':'offline');$('profilePresenceText').innerHTML=online?'<b>THIS USER IS ONLINE</b>':'<b>THIS USER IS OFFLINE</b>';}}
     $('onlineUsers').innerHTML=(data||[]).length?(data||[]).map(row=>'<div class="online-row">'+avatarMarkup({id:row.user_id,username:row.username,avatar_url:row.avatar_url})+'<div class="row-info"><div class="row-title">'+userNameButton(row.user_id,row.username)+(row.is_admin?'<span class="badge admin">ADMIN</span>':'')+'</div><div class="row-meta"><span style="color:#58eb8b">ONLINE NOW</span></div></div><button class="mini" data-view-profile="'+row.user_id+'">PROFILE</button></div>').join(''):'<div class="empty">No members are online right now.</div>';
     setStatus('onlineStatus',(data||[]).length+' member(s) online.','good');
   }catch(error){setStatus('onlineStatus',error.message||'Could not load online members. Run the v3 SQL migration.','error')}
