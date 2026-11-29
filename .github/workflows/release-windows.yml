@@ -3,6 +3,10 @@ name: Build and publish MAUNN TRACK CUE (Windows)
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/release-windows.yml"
     tags:
       - "v*"
 
