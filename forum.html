@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAUNN FORUM · ADMIN PREVIEW</title>
+<style>
+@font-face{font-family:"Granse";src:url("Granse-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:"Granse";src:url("Granse-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"Brigends Expanded";src:url("Brigends-Expanded.otf") format("opentype");font-weight:400;font-display:swap}
+:root{color-scheme:dark;--bg:#0d0e12;--surface:#15171e;--surface2:#1c1f28;--surface3:#242832;--line:#ffffff20;--muted:#939aa9;--text:#f1f2f6;--purple:#b49cff;--gold:#daccb2;--green:#91e4ad;--red:#ff9ba9;--header:#171a22e8;--shadow:0 14px 40px #0008}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#292733 0,#171820 36%,#0b0c10 100%);color:var(--text);font:14px/1.55 "Granse",Segoe UI,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.site-head{position:sticky;top:0;z-index:30;background:var(--header);border-bottom:1px solid #000;box-shadow:0 1px 5px #0008;backdrop-filter:blur(10px)}
+.head-inner{max-width:1480px;margin:auto;min-height:76px;padding:10px clamp(16px,3vw,36px);display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand img{width:130px;height:42px;object-fit:contain;object-position:left center}
+.brand-copy{border-left:1px solid #ffffff24;padding-left:14px}
+.brand-title{font:400 17px "Brigends Expanded",Impact,sans-serif;letter-spacing:.08em}
+.brand-sub{font-size:9px;letter-spacing:.19em;color:#9da3b1}
+.head-spacer{flex:1}
+.preview-chip{font-size:9px;letter-spacing:.14em;color:var(--gold);border:1px solid #daccb255;padding:6px 9px;background:#daccb20c;white-space:nowrap}
+.head-user{font-size:10px;font-weight:700;color:#d7d9e0;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{border:1px solid #ffffff30;background:#252934;color:#eff0f4;padding:9px 13px;border-radius:2px;font:700 10px "Granse",sans-serif;letter-spacing:.07em;transition:filter .18s ease,border-color .18s ease,transform .18s ease}
+.btn:hover{filter:brightness(1.15);border-color:#ffffff70;transform:translateY(-1px)}
+.btn.primary{background:var(--purple);border-color:var(--purple);color:#171321}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#241f18}
+.btn.danger{background:#542a37;border-color:#8d4c5d;color:#ffe5e9}
+.btn.small{padding:6px 9px;font-size:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.main-nav{border-top:1px solid #ffffff12;background:#11131add}
+.nav-inner{max-width:1480px;margin:auto;padding:0 clamp(16px,3vw,36px);display:flex;gap:4px;align-items:center}
+.nav-tab{background:transparent;border:0;border-bottom:2px solid transparent;color:#aeb4c1;padding:12px 16px;font-size:10px;font-weight:700;letter-spacing:.12em}
+.nav-tab.active{color:#fff;border-bottom-color:var(--purple);background:#ffffff08}
+.nav-right{margin-left:auto;color:#7e8592;font-size:9px;letter-spacing:.12em}
+main{max-width:1480px;margin:0 auto;padding:22px clamp(16px,3vw,36px) 55px}
+.breadcrumb{display:flex;align-items:center;gap:8px;min-height:32px;padding:6px 10px;margin-bottom:16px;background:#33343a;border-top:1px solid #ffffff10;color:#c3c6ce;font-size:10px;letter-spacing:.04em}
+.breadcrumb span:last-child{color:#fff}
+.layout{display:grid;grid-template-columns:258px minmax(0,1fr);gap:18px;align-items:start}
+.sidebar{display:flex;flex-direction:column;gap:14px}
+.panel{background:rgba(15,15,17,.94);border:1px solid #ffffff19;box-shadow:0 1px 8px #0008,inset 0 0 0 1px #0005;min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:#20232b;border-bottom:1px solid #ffffff17}
+.panel-title{font:700 11px "Granse",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.panel-body{padding:13px}
+.side-link{width:100%;display:flex;align-items:center;gap:9px;text-align:left;border:0;border-bottom:1px solid #ffffff0e;background:transparent;color:#b9bfca;padding:10px 8px;font-size:11px}
+.side-link:last-child{border-bottom:0}
+.side-link:hover,.side-link.active{background:#ffffff09;color:#fff}
+.side-link.active{box-shadow:inset 2px 0 var(--purple)}
+.side-icon{width:23px;height:23px;display:grid;place-items:center;background:#ffffff0c;color:var(--purple);font-size:11px}
+.side-count{margin-left:auto;color:#7f8795;font-size:9px}
+.side-note{font-size:10px;color:#858d9c;line-height:1.6}
+.content{min-width:0}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:15px}
+.page-kicker{font-size:9px;letter-spacing:.22em;color:var(--purple);font-weight:700}
+h1{margin:3px 0 0;font:400 clamp(20px,2.4vw,28px) "Brigends Expanded",Impact,sans-serif;letter-spacing:.045em}
+.page-desc{margin:5px 0 0;color:var(--muted);font-size:11px}
+.head-actions{display:flex;gap:7px;flex-wrap:wrap}
+.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.category-card{display:flex;align-items:flex-start;gap:13px;padding:15px;text-align:left;color:inherit;background:linear-gradient(145deg,#20232b,#15171e);border:1px solid #ffffff20;box-shadow:0 4px 15px #0004;min-width:0;transition:border-color .2s ease,background .2s ease}
+.category-card:hover{border-color:#b49cff80;background:#232531}
+.category-icon{width:40px;height:40px;flex:0 0 auto;display:grid;place-items:center;background:#b49cff16;border:1px solid #b49cff40;color:var(--purple);font:700 15px "Granse",sans-serif}
+.category-name{display:block;font-weight:700;font-size:12px;letter-spacing:.04em}
+.category-desc{display:block;color:#9199a8;font-size:10px;margin-top:4px;line-height:1.5}
+.category-meta{display:block;color:#6f7786;font-size:9px;margin-top:7px;letter-spacing:.07em}
+.list-panel{background:rgba(15,15,17,.94);border:1px solid #ffffff19;box-shadow:0 1px 8px #0008,inset 0 0 0 1px #0005}
+.list-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;background:#20232b;border-bottom:1px solid #ffffff17}
+.list-toolbar h2{margin:0;font:700 11px "Granse",sans-serif;letter-spacing:.12em}
+.search{width:min(260px,45%);background:#0d1016;border:1px solid #ffffff27;padding:8px 10px;color:#f3f4f7;outline:none;font-size:10px}
+.search:focus,.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--purple);box-shadow:0 0 0 2px #b49cff18}
+.topic-row{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:12px;align-items:center;padding:13px 15px;border-bottom:1px solid #ffffff12;transition:background .16s ease}
+.topic-row:last-child{border-bottom:0}
+.topic-row:hover{background:#ffffff08}
+.topic-open{padding:0;border:0;background:transparent;color:inherit;text-align:left;min-width:0}
+.topic-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:700;color:#f0f1f5}
+.topic-title:hover{color:var(--purple)}
+.topic-excerpt{display:block;margin-top:4px;color:#8991a0;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topic-meta{display:block;margin-top:5px;color:#727a88;font-size:9px}
+.topic-flags{display:inline-flex;gap:4px}
+.flag{font-size:8px;padding:2px 5px;border:1px solid #ffffff24;color:#b9bec8;letter-spacing:.08em}
+.flag.pinned{border-color:#daccb26b;color:var(--gold)}
+.flag.locked{border-color:#ff9ba966;color:#ffb5c0}
+.topic-last{font-size:9px;color:#8b93a1;text-align:right}
+.empty{padding:30px 18px;text-align:center;color:#87909e;font-size:11px}
+.empty strong{display:block;color:#d6d9e0;font-size:12px;margin-bottom:5px}
+.status{min-height:18px;margin-top:10px;color:#9ba2b0;font-size:10px}
+.status.error{color:#ff9ba9}.status.good{color:var(--green)}
+.topic-page{background:rgba(15,15,17,.94);border:1px solid #ffffff19;box-shadow:0 1px 8px #0008}
+.topic-top{padding:16px;border-bottom:1px solid #ffffff18}
+.topic-topline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#929aa8;font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+.topic-top h2{font-size:22px;line-height:1.3;margin:9px 0 4px;overflow-wrap:anywhere}
+.topic-opened{font-size:10px;color:#8991a0}
+.post{display:grid;grid-template-columns:155px minmax(0,1fr);border-bottom:1px solid #ffffff17}
+.post-author{padding:16px;background:#111319;border-right:1px solid #ffffff12}
+.author-avatar{width:38px;height:38px;display:grid;place-items:center;background:linear-gradient(135deg,#b49cff,#5e526f);color:#171321;font-weight:700;margin-bottom:8px}
+.author-name{font-size:11px;font-weight:700;overflow-wrap:anywhere}
+.author-role{font-size:8px;color:var(--gold);letter-spacing:.12em;margin-top:4px}
+.post-content{min-width:0}
+.post-head{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;background:#20232b;color:#8991a0;font-size:9px}
+.post-body{padding:17px 15px;min-height:90px;white-space:pre-wrap;overflow-wrap:anywhere;color:#e0e2e8;font-size:12px;line-height:1.75}
+.post-opening .post-head{background:#292933;color:#c4b3ff}
+.topic-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.reply-box{padding:16px;background:#12151c}
+.reply-box h3{margin:0 0 9px;font-size:11px;letter-spacing:.1em}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:9px;letter-spacing:.12em;font-weight:700;color:#b7bdc8}
+.field input,.field textarea,.field select{width:100%;background:#0d1016;border:1px solid #ffffff26;color:#f1f2f6;padding:10px 11px;outline:none;font-size:11px;border-radius:0}
+.field textarea{min-height:110px;resize:vertical;line-height:1.6}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal{position:fixed;inset:0;z-index:100;background:#05060bdd;backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal.hidden{display:none}
+.modal-card{width:min(560px,100%);max-height:90vh;overflow:auto;background:#191c24;border:1px solid #ffffff30;box-shadow:0 20px 70px #000c;padding:20px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid #ffffff18}
+.modal-head h2{margin:0;font:700 13px "Granse",sans-serif;letter-spacing:.12em}
+.modal-close{border:0;background:transparent;color:#c9cdd6;font-size:19px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
+.forbidden{max-width:600px;margin:8vh auto;padding:35px;text-align:center;background:#191c24;border:1px solid #ffffff24;box-shadow:var(--shadow)}
+.forbidden h1{margin:0 0 12px}
+[hidden]{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:210px minmax(0,1fr)}.post{grid-template-columns:120px minmax(0,1fr)}.head-inner{gap:10px}.brand img{width:100px}}
+@media(max-width:680px){.head-inner{flex-wrap:wrap}.brand{flex:1 1 100%}.brand img{width:90px}.head-user{margin-left:auto}.preview-chip{display:none}.nav-inner{overflow:auto}.nav-tab{white-space:nowrap;padding:11px 12px}.layout{grid-template-columns:1fr}.sidebar{display:grid;grid-template-columns:1fr 1fr}.category-grid{grid-template-columns:1fr}.page-head{align-items:flex-start;flex-direction:column}.topic-row{grid-template-columns:minmax(0,1fr)}.topic-last{text-align:left}.post{grid-template-columns:1fr}.post-author{display:flex;align-items:center;gap:9px;padding:10px 13px;border-right:0;border-bottom:1px solid #ffffff12}.author-avatar{margin:0;width:30px;height:30px}.author-role{margin-left:auto}.form-row{grid-template-columns:1fr}.search{width:50%}}
+@media(max-width:430px){.sidebar{grid-template-columns:1fr}.head-inner{padding:10px 13px}.head-user{max-width:120px}.nav-right{display:none}.list-toolbar{align-items:flex-start;flex-direction:column}.search{width:100%}}
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="head-inner">
+    <div class="brand">
+      <img src="maunn-logo.webp" alt="MAUNN">
+      <div class="brand-copy"><div class="brand-title">MAUNN FORUM</div><div class="brand-sub">PRIVATE COMMUNITY WORKSPACE</div></div>
+    </div>
+    <span class="preview-chip">ADMIN ONLY · DEVELOPMENT PREVIEW</span>
+    <div class="head-spacer"></div>
+    <span class="head-user" id="forumUsername">VERIFYING ADMIN…</span>
+    <button class="btn" id="forumHome" type="button">APP CENTER</button>
+  </div>
+  <nav class="main-nav">
+    <div class="nav-inner">
+      <button class="nav-tab active" id="navForums" type="button">FORUMS</button>
+      <button class="nav-tab" id="navAllTopics" type="button">ALL DISCUSSIONS</button>
+      <span class="nav-right">MAUNN · ADMIN PREVIEW BUILD</span>
+    </div>
+  </nav>
+</header>
+<main>
+  <div class="breadcrumb" id="forumBreadcrumb"><span>MAUNN</span><span>›</span><span>FORUMS</span></div>
+  <div id="forumDenied" class="forbidden" hidden>
+    <div class="page-kicker">RESTRICTED AREA</div><h1>ADMIN ACCESS REQUIRED</h1>
+    <p class="page-desc">This Forum workspace is private while it is under development. Only MAUNN Admin accounts can open it.</p>
+    <button class="btn primary" id="deniedHome" type="button">RETURN TO APP CENTER</button>
+  </div>
+  <div class="layout" id="forumWorkspace" hidden>
+    <aside class="sidebar">
+      <section class="panel">
+        <div class="panel-head"><span class="panel-title">FORUM CATEGORIES</span><button class="btn small" id="addCategoryBtn" type="button">+ ADD</button></div>
+        <div class="panel-body" id="categoryNav"><div class="empty">Loading categories…</div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><span class="panel-title">ADMIN PREVIEW</span></div>
+        <div class="panel-body">
+          <div class="side-note">This private build is for shaping the MAUNN community forum before it is opened to members. Categories, topics, posts and moderation controls are currently Admin-only.</div>
+          <div class="side-note" style="margin-top:12px;color:#daccb2">THEME REFERENCE · IPSFOCUS VILLAIN 4.7.8</div>
+        </div>
+      </section>
+    </aside>
+    <section class="content">
+      <div id="forumIndex">
+        <div class="page-head">
+          <div><div class="page-kicker">MAUNN COMMUNITY</div><h1 id="pageTitle">FORUM OVERVIEW</h1><p class="page-desc" id="pageDescription">Private discussions for the MAUNN Admin team.</p></div>
+          <div class="head-actions"><button class="btn primary" id="newTopicBtn" type="button">START A DISCUSSION</button></div>
+        </div>
+        <div class="category-grid" id="categoryGrid"></div>
+        <section class="list-panel">
+          <div class="list-toolbar"><h2 id="topicListHeading">LATEST DISCUSSIONS</h2><input class="search" id="topicSearch" type="search" placeholder="Search discussions…"></div>
+          <div id="topicList"><div class="empty"><strong>Loading the forum…</strong>Connecting to the MAUNN forum database.</div></div>
+        </section>
+        <div class="status" id="forumStatus" role="status"></div>
+      </div>
+      <div id="forumTopic" class="topic-page" hidden>
+        <div class="topic-top">
+          <div class="topic-topline"><span id="topicCategoryName"></span><span>·</span><span id="topicPostCount">0 REPLIES</span></div>
+          <h2 id="topicTitle"></h2>
+          <div class="topic-opened" id="topicOpened"></div>
+          <div class="topic-tools" id="topicAdminTools"></div>
+        </div>
+        <div id="topicPosts"></div>
+        <div class="reply-box" id="replyBox">
+          <h3>REPLY TO THIS DISCUSSION</h3>
+          <form id="replyForm">
+            <div class="field"><label for="replyBody">YOUR REPLY</label><textarea id="replyBody" maxlength="12000" required placeholder="Write a thoughtful reply…"></textarea></div>
+            <button class="btn primary" id="replySubmit" type="submit">POST REPLY</button>
+          </form>
+        </div>
+        <div class="status" id="topicStatus" role="status"></div>
+      </div>
+    </section>
+  </div>
+  <div id="globalStatus" class="status" role="status"></div>
+</main>
+<div class="modal hidden" id="categoryModal">
+  <section class="modal-card">
+    <div class="modal-head"><h2>CREATE FORUM CATEGORY</h2><button class="modal-close" type="button" data-close="categoryModal">×</button></div>
+    <form id="categoryForm">
+      <div class="field"><label for="categoryName">CATEGORY NAME</label><input id="categoryName" maxlength="60" required placeholder="e.g. MAUNN Updates"></div>
+      <div class="field"><label for="categoryDescription">DESCRIPTION</label><textarea id="categoryDescription" maxlength="240" placeholder="What belongs in this category?"></textarea></div>
+      <div class="modal-actions"><button class="btn" type="button" data-close="categoryModal">CANCEL</button><button class="btn primary" type="submit">CREATE CATEGORY</button></div>
+    </form>
+  </section>
+</div>
+<div class="modal hidden" id="topicModal">
+  <section class="modal-card">
+    <div class="modal-head"><h2>START A DISCUSSION</h2><button class="modal-close" type="button" data-close="topicModal">×</button></div>
+    <form id="topicForm">
+      <div class="field"><label for="newTopicCategory">CATEGORY</label><select id="newTopicCategory" required></select></div>
+      <div class="field"><label for="newTopicTitle">DISCUSSION TITLE</label><input id="newTopicTitle" maxlength="140" required placeholder="What would you like to discuss?"></div>
+      <div class="field"><label for="newTopicBody">OPENING POST</label><textarea id="newTopicBody" maxlength="12000" required placeholder="Start the conversation…"></textarea></div>
+      <div class="modal-actions"><button class="btn" type="button" data-close="topicModal">CANCEL</button><button class="btn primary" type="submit">PUBLISH DISCUSSION</button></div>
+    </form>
+  </section>
+</div>
+<script src="./node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script src="suite-common.js"></script>
+<script src="forum.js"></script>
+</body>
+</html>
