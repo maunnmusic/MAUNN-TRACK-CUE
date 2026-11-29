@@ -166,10 +166,14 @@
     $('maunnSuiteAccount').hidden=!currentUser;
     $('maunnSuiteNotifications').hidden=!currentUser;
     if(currentUser){
-      const {data,error:profileError}=await c.from('profiles').select('id,username,avatar_url,description,soundcloud_url,spotify_url,twitch_url,notification_sound_enabled').eq('id',currentUser.id).maybeSingle();
+      const {data,error:profileError}=await c.from('profiles').select('id,username,avatar_url,description,soundcloud_url,spotify_url,twitch_url,notification_sound_enabled,is_admin').eq('id',currentUser.id).maybeSingle();
       if(profileError)throw profileError;
       currentProfile=data||null;
+    }else{
+      currentProfile=null;
     }
+    const forumCard=$('forumCard');
+    if(forumCard)forumCard.hidden=currentProfile?.is_admin!==true;
     return currentUser;
   }
   async function openAccountSettings(){
