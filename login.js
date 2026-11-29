@@ -58,6 +58,23 @@ async function openAppCenter() {
     await window.maunnAuthStorage.removeItem();
     throw new Error('This account has been suspended from MAUNN. Contact an administrator.');
   }
+  // Check on every successful login, including automatic remembered-session login.
+  // If a release exists, the main process downloads it and force-installs after download.
+  if(window.maunnUpdater?.check){
+    status('Checking for required MAUNN updates…');
+    try{
+      const result=await withTimeout(
+        window.maunnUpdater.check(),
+        'The update check is taking longer than expected. MAUNN will continue checking in the background.',
+        20000
+      );
+      if(result?.state==='current')status('MAUNN is up to date. Opening the App Center…','good');
+      else if(result?.state==='downloading')status('A required MAUNN update is downloading. The app will restart to install it.','good');
+    }catch(updateError){
+      console.warn('[MAUNN] Login update check failed:',updateError.message||updateError);
+      status('Could not verify updates right now. Opening MAUNN…','error');
+    }
+  }
   await window.maunnLauncher.openApp('home');
 }
 async function init() {
