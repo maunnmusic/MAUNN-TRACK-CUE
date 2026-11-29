@@ -103,16 +103,16 @@ h1{font-family:"Brigends Expanded",Impact,sans-serif}
 .profile-name-button:hover{color:#d4c2ff;text-decoration:underline}
 
 .top{gap:18px}
-.userbar{align-items:flex-start;order:0;flex:0 0 auto;max-width:min(32vw,430px);min-width:180px;margin:0 auto 0 0}
+.userbar{align-items:flex-end;order:2;flex:0 1 auto;max-width:min(32vw,430px);min-width:180px;margin:0 0 0 auto;text-align:right}
 .username-button{border:0;background:transparent;color:#fff;padding:4px 0;font:700 clamp(20px,2.3vw,30px) "Granse",sans-serif;letter-spacing:.015em;text-transform:uppercase;text-align:left;cursor:pointer;line-height:1.1}
 .username-button:hover{color:var(--purple);text-shadow:0 0 16px #b49cff99}
-.brandmeta{order:3}
-.topactions{order:4}
-.logo{order:1}
+.brandmeta{order:1}
+.topactions{order:3}
+.logo{order:0}
 .tabs{display:flex;width:100%;gap:7px;padding:15px clamp(10px,2vw,28px) 0;flex-wrap:nowrap}
 .tab{flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;padding:12px 8px;font:700 clamp(9px,.8vw,12px) "Granse",sans-serif}
-.profile-public-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap}\n.profile-public-head>.row-info{flex:1 1 260px;min-width:180px}\n.profile-social-links{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin:0 0 0 auto;flex:0 1 auto;max-width:360px}
-.profile-link{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;border:0;font-size:11px;padding:10px 16px}
+.profile-public-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap}\n.profile-public-head>.row-info{flex:1 1 260px;min-width:180px}\n.profile-social-links{display:flex;gap:17px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin:0 0 0 auto;flex:0 1 auto;max-width:360px}
+.profile-link{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;border:1px solid #fff;font-size:11px;padding:10px 16px}
 .profile-link:hover{transform:translateY(-3px) scale(1.04);filter:brightness(1.12)}
 .profile-link.spotify{background:#1ed760;color:#061b0d;box-shadow:0 0 0 #1ed76000}
 .profile-link.spotify:hover{box-shadow:0 0 18px #1ed76088}
@@ -146,7 +146,7 @@ h1{font-family:"Brigends Expanded",Impact,sans-serif}
 .social-center-notice{position:fixed;right:22px;top:85px;z-index:9000;width:min(400px,calc(100vw - 44px));padding:14px 16px;background:linear-gradient(145deg,#292d3b,#181c27);border:1px solid #ffffff30;border-radius:12px;box-shadow:0 16px 44px #000b;animation:notice-in .3s ease}
 @keyframes notice-in{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
 @media(max-width:850px){.tabs{flex-wrap:wrap}.tab{flex-basis:calc(50% - 7px)}.userbar{min-width:0;max-width:100%;width:auto}.brandmeta{flex:1}.profile-public-head>.row-info{flex-basis:200px}.profile-social-links{margin-left:auto;max-width:100%}}
-@media(max-width:560px){.tabs{gap:5px;padding-left:8px;padding-right:8px}.tab{flex-basis:100%}.username-button{font-size:19px}.topactions{width:auto}.top{align-items:center}.userbar{order:0}.logo{order:1;max-width:120px}.brandmeta{order:2;flex:1 1 100%}.topactions{order:3}.profile-public-head{align-items:flex-start}.profile-public-head>.row-info{flex-basis:calc(100% - 120px)}.profile-social-links{width:100%;justify-content:flex-start;margin-left:118px}}
+@media(max-width:560px){.tabs{gap:5px;padding-left:8px;padding-right:8px}.tab{flex-basis:100%}.username-button{font-size:19px}.top{align-items:center}.logo{order:0;max-width:120px}.brandmeta{order:1;flex:1 1 100%}.userbar{order:2;align-items:flex-end;width:100%;max-width:100%;margin:0}.topactions{order:3;width:100%;margin:0}.profile-public-head{align-items:flex-start}.profile-public-head>.row-info{flex-basis:calc(100% - 120px)}.profile-social-links{width:100%;justify-content:flex-start;margin-left:118px}}
 </style>
 </head>
 <body>
