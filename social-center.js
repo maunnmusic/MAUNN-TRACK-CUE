@@ -311,27 +311,38 @@ $('searchResults').addEventListener('click',async event=>{
   }catch(error){setStatus('friendSearchStatus',error.message||'Could not update friend request.','error')}
 });
 
-function renderMessages(target,messages,profiles,shares){
+function renderMessages(target,messages,profiles,shares,tagsByUser){
   target.innerHTML=messages.length?messages.map(row=>{
     const sender=profiles.get(row.sender_id)||{username:'MAUNN MEMBER'};
     const name=userNameButton(row.sender_id,sender.username);
     const role=sender.is_admin?'<span class="badge admin">ADMIN</span>':'';
+    const customTags=(tagsByUser.get(row.sender_id)||[]).map(tag=>{
+      const color=/^#[0-9a-f]{6}$/i.test(tag.color)?tag.color:'#b49cff';
+      return '<span class="message-tag" style="background:'+color+'">'+escapeHtml(tag.tag_text)+'</span>';
+    }).join('');
     const time=new Date(row.created_at).toLocaleString();
     const attachment=shares.get(row.attachment_id);
-    return '<article class="message '+(row.sender_id===user.id?'mine':'')+'"><div class="message-meta"><strong>'+name+role+'</strong><span>'+escapeHtml(time)+'</span></div><div class="message-body">'+escapeHtml(row.body)+'</div>'+(attachment?'<a class="attachment" href="#" data-download-share="'+attachment.id+'">DOWNLOAD ZIP · '+escapeHtml(attachment.file_name)+'</a>':'')+'</article>';
+    const deleteButton=isAdmin?'<button type="button" class="message-delete" data-delete-message="'+row.id+'" aria-label="Delete this message">DELETE</button>':'';
+    return '<article class="message '+(row.sender_id===user.id?'mine':'')+'"><div class="message-meta"><strong>'+name+role+'</strong><span class="message-tags">'+customTags+'</span><span>'+escapeHtml(time)+'</span>'+deleteButton+'</div><div class="message-body">'+escapeHtml(row.body)+'</div>'+(attachment?'<a class="attachment" href="#" data-download-share="'+attachment.id+'">DOWNLOAD ZIP · '+escapeHtml(attachment.file_name)+'</a>':'')+'</article>';
   }).join(''):'<div class="empty">No messages yet. Say hello.</div>';
   target.scrollTop=target.scrollHeight;
 }
 async function enrichMessages(messages){
   const profiles=await queryProfiles(messages.map(row=>row.sender_id));
   const attachmentIds=messages.map(row=>row.attachment_id).filter(Boolean);
-  let shares=new Map();
+  const senderIds=[...new Set(messages.map(row=>row.sender_id).filter(Boolean))];
+  let shares=new Map(),tagsByUser=new Map();
   if(attachmentIds.length){
     const {data,error}=await supabaseClient.from('file_shares').select('id,storage_path,file_name').in('id',attachmentIds);
     if(error)throw error;
     shares=new Map((data||[]).map(row=>[row.id,row]));
   }
-  return {profiles,shares};
+  if(senderIds.length){
+    const {data,error}=await supabaseClient.from('profile_tags').select('user_id,tag_text,color').in('user_id',senderIds).order('created_at',{ascending:true});
+    if(error)throw error;
+    (data||[]).forEach(tag=>{const list=tagsByUser.get(tag.user_id)||[];list.push(tag);tagsByUser.set(tag.user_id,list)});
+  }
+  return {profiles,shares,tagsByUser};
 }
 async function loadGlobalMessages(){
   if(!user)return;
@@ -339,7 +350,7 @@ async function loadGlobalMessages(){
     const {data,error}=await supabaseClient.from('chat_messages').select('id,sender_id,recipient_id,body,attachment_id,created_at').is('recipient_id',null).order('created_at',{ascending:true}).limit(120);
     if(error)throw error;
     const info=await enrichMessages(data||[]);
-    renderMessages($('globalMessages'),data||[],info.profiles,info.shares);
+    renderMessages($('globalMessages'),data||[],info.profiles,info.shares,info.tagsByUser);
     setStatus('globalStatus','Live community chat.','good');
   }catch(error){setStatus('globalStatus',error.message||'Could not load All Chat.','error')}
 }
@@ -353,13 +364,13 @@ async function loadDirectMessages(){
     const {data,error}=await supabaseClient.from('chat_messages').select('id,sender_id,recipient_id,body,attachment_id,created_at').or(filter).order('created_at',{ascending:true}).limit(120);
     if(error)throw error;
     const info=await enrichMessages(data||[]);
-    renderMessages($('directMessages'),data||[],info.profiles,info.shares);
+    renderMessages($('directMessages'),data||[],info.profiles,info.shares,info.tagsByUser);
     setStatus('directStatus','Private conversation with '+String(friend?.username||'friend').toUpperCase()+'.','good');
     markNotificationsRead('direct_message',currentFriendId);
   }catch(error){setStatus('directStatus',error.message||'Could not load conversation.','error')}
 }
 $('directFriend').addEventListener('change',()=>{currentFriendId=$('directFriend').value;loadDirectMessages();if(currentFriendId)markNotificationsRead('direct_message',currentFriendId)});
-$('sendGlobal').addEventListener('click',async()=>{
+async function sendGlobalMessage(){
   const body=$('globalMessageText').value.trim();if(!body)return;
   $('sendGlobal').disabled=true;
   try{
@@ -368,8 +379,8 @@ $('sendGlobal').addEventListener('click',async()=>{
     $('globalMessageText').value='';await loadGlobalMessages();
   }catch(error){setStatus('globalStatus',error.message||'Message was not sent.','error')}
   finally{$('sendGlobal').disabled=false}
-});
-$('sendDirect').addEventListener('click',async()=>{
+}
+async function sendDirectMessage(){
   const recipientId=$('directFriend').value,body=$('directMessageText').value.trim();
   if(!recipientId){setStatus('directStatus','Choose a friend first.','error');return}
   if(!body)return;
@@ -380,7 +391,17 @@ $('sendDirect').addEventListener('click',async()=>{
     $('directMessageText').value='';await loadDirectMessages();
   }catch(error){setStatus('directStatus',error.message||'Message was not sent.','error')}
   finally{$('sendDirect').disabled=false}
-});
+}
+$('sendGlobal').addEventListener('click',sendGlobalMessage);
+$('sendDirect').addEventListener('click',sendDirectMessage);
+function bindEnterToSend(textareaId,send){
+  $(textareaId).addEventListener('keydown',event=>{
+    if(event.key!=='Enter'||event.shiftKey||event.isComposing)return;
+    event.preventDefault();send();
+  });
+}
+bindEnterToSend('globalMessageText',sendGlobalMessage);
+bindEnterToSend('directMessageText',sendDirectMessage);
 $('sendZip').addEventListener('click',async()=>{
   const recipientId=$('directFriend').value,file=$('zipFile').files?.[0];
   if(!recipientId){setStatus('directStatus','Choose a friend before sharing a ZIP.','error');return}
@@ -417,6 +438,27 @@ async function downloadShare(id){
 document.addEventListener('click',event=>{
   const link=event.target.closest('[data-download-share]');
   if(link){event.preventDefault();downloadShare(link.dataset.downloadShare)}
+});
+
+async function deleteChatMessage(messageId,source){
+  if(!isAdmin||!messageId)return;
+  if(!window.confirm('Delete this chat message? This cannot be undone.'))return;
+  const button=document.querySelector('[data-delete-message="'+messageId+'"]');
+  if(button)button.disabled=true;
+  try{
+    const {error}=await supabaseClient.from('chat_messages').delete().eq('id',messageId);
+    if(error)throw error;
+    await Promise.all([loadGlobalMessages(),currentFriendId?loadDirectMessages():Promise.resolve()]);
+  }catch(error){
+    setStatus(source==='global'?'globalStatus':'directStatus',error.message||'Message could not be deleted. Apply the chat moderation migration if needed.','error');
+    if(button)button.disabled=false;
+  }
+}
+['globalMessages','directMessages'].forEach(id=>{
+  $(id).addEventListener('click',event=>{
+    const button=event.target.closest('[data-delete-message]');
+    if(button)deleteChatMessage(button.dataset.deleteMessage,id==='globalMessages'?'global':'direct');
+  });
 });
 
 function startRealtime(){
