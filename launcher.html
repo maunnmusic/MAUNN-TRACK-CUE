@@ -36,6 +36,9 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2
 .cue-card .launch{background:#daccb2;color:#321016}
 .tools-card .launch{background:#8be0a5;color:#122219}
 .social-card .launch{background:#b49cff;color:#19152a}
+.forum-card:hover{border-color:#b49cffaa}
+.forum-card .launch{background:#b49cff;color:#19152a}
+.app-card[hidden]{display:none!important}
 .footer{text-align:center;margin-top:26px;color:#767d8d;font-size:10px;letter-spacing:.15em;text-transform:uppercase}
 @media(max-width:980px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.apps{grid-template-columns:1fr}.app-card{min-height:310px}.sub{margin-bottom:22px}.suite-logo{height:84px}}
@@ -65,13 +68,20 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2
 <p class="app-desc">Find friends, share ZIP projects, and talk in direct messages or the community-wide All Chat.</p>
 <button class="launch" id="launchSocial" type="button">OPEN SOCIAL CENTER <span aria-hidden="true">→</span></button>
 </section>
+<section class="app-card forum-card" id="forumCard" hidden>
+<div class="logo-box"><img src="maunn-logo.webp" alt="MAUNN FORUM"></div>
+<h2 class="app-name">MAUNN FORUM · ADMIN PREVIEW</h2>
+<p class="app-desc">Private development workspace for Admin discussions, categories, topics and replies. Not visible to regular members.</p>
+<button class="launch" id="launchForum" type="button">OPEN PRIVATE FORUM <span aria-hidden="true">→</span></button>
+</section>
 </div>
-<div class="footer">Three workspaces · One MAUNN app</div>
+<div class="footer">MAUNN SOFTWARE SUITE · PRIVATE ADMIN FORUM PREVIEW</div>
 </main>
 <script>
 document.getElementById('launchCue').addEventListener('click',()=>window.maunnLauncher.openApp('track-cue'));
 document.getElementById('launchTools').addEventListener('click',()=>window.maunnLauncher.openApp('production-tools'));
 document.getElementById('launchSocial').addEventListener('click',()=>window.maunnLauncher.openApp('social-center'));
+document.getElementById('launchForum').addEventListener('click',()=>window.maunnLauncher.openApp('forum').catch(error=>alert(error.message||'Admin access required.')));
 </script>
 <script src="./node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
 <script src="supabase-config.js"></script>
