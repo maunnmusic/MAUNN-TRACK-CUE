@@ -23,7 +23,22 @@
   .maunn-suite-dot{position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ff4b5f;border:2px solid #11141c}
   .maunn-suite-count{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:20px;background:#ed4058;color:white;font-size:9px;margin-left:5px}
   .maunn-suite-overlay{position:fixed;inset:0;z-index:8500;background:#05060bcc;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px);font:13px/1.5 "Granse",sans-serif}
+
   .maunn-suite-overlay.open{display:flex}
+  #maunnSuiteNotificationsOverlay,#maunnSuiteAnnouncementOverlay{background:transparent;backdrop-filter:none;pointer-events:none;align-items:flex-start;justify-content:flex-end;padding:78px 20px 20px}
+  #maunnSuiteNotificationsOverlay .maunn-suite-modal,#maunnSuiteAnnouncementOverlay .maunn-suite-modal{pointer-events:auto;width:min(410px,calc(100vw - 36px));max-height:calc(100vh - 105px);border-color:#ffffff44;box-shadow:0 18px 58px #000c;animation:maunn-card-in .25s ease}
+  @keyframes maunn-card-in{from{opacity:0;transform:translateY(-9px) translateX(8px)}to{opacity:1;transform:none}}
+  .maunn-suite-popcard{position:fixed;right:20px;top:78px;z-index:8750;width:min(390px,calc(100vw - 40px));padding:14px 16px;background:linear-gradient(145deg,#292d3b,#181c27);border:1px solid #ffffff35;border-radius:12px;box-shadow:0 16px 46px #000b;color:#f4f5f8;font:12px/1.45 "Granse",sans-serif;display:none;cursor:pointer}
+  .maunn-suite-popcard.open{display:block;animation:maunn-card-in .25s ease}
+  .maunn-suite-popcard strong{display:block;font-size:12px;margin-bottom:4px}
+  .maunn-suite-popcard span{display:block;color:#b9c0ce;font-size:10px}
+  .maunn-suite-updatecard{position:fixed;right:20px;top:78px;z-index:8720;width:min(390px,calc(100vw - 40px));padding:14px 16px;background:linear-gradient(145deg,#283c32,#17251e);border:1px solid #62d98a88;border-radius:12px;box-shadow:0 16px 46px #000b;color:#f4fff6;font:12px/1.45 "Granse",sans-serif;display:none;cursor:pointer}
+  .maunn-suite-updatecard.open{display:block;animation:maunn-card-in .25s ease}
+  .maunn-suite-updatecard strong{display:block;font-size:12px;margin-bottom:4px}
+  .maunn-suite-updatecard span{display:block;color:#c1e9cb;font-size:10px}
+  .maunn-online-count{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;color:#66e992;font:700 10px "Granse",sans-serif;letter-spacing:.08em;text-shadow:0 0 12px #66e99266}
+  .maunn-online-indicator{width:7px;height:7px;border-radius:50%;background:#47e37c;box-shadow:0 0 9px #47e37caa}
+
   .maunn-suite-modal{width:min(680px,100%);max-height:min(86vh,820px);overflow:auto;background:linear-gradient(150deg,#252833,#151821);border:1px solid #ffffff30;border-radius:16px;padding:23px;box-shadow:0 24px 90px #000b;color:#f0f1f5}
   .maunn-suite-modal h2{font:700 19px "Granse",sans-serif;margin:0 0 5px}
   .maunn-suite-muted{color:#9da4b3;font-size:11px}
@@ -67,6 +82,7 @@
           <div class="maunn-suite-field"><label>SOUNDCLOUD PROFILE</label><input id="maunnSuiteSoundCloud" placeholder="https://soundcloud.com/username"></div>
           <div class="maunn-suite-field"><label>SPOTIFY PROFILE</label><input id="maunnSuiteSpotify" placeholder="https://open.spotify.com/user/..."></div>
           <div class="maunn-suite-field"><label>TWITCH PROFILE</label><input id="maunnSuiteTwitch" placeholder="https://twitch.tv/username"></div>
+          <div class="maunn-suite-field full"><label><input id="maunnSuiteSoundEnabled" type="checkbox" checked style="width:auto;margin-right:7px">PLAY A SOUND FOR NEW NOTIFICATIONS</label><div class="maunn-suite-muted">Controls notification sounds in every MAUNN app on this account.</div></div>
         </div>
         <div class="maunn-suite-actions"><button class="maunn-suite-btn primary" id="maunnSuiteSaveProfile">SAVE PROFILE</button><button class="maunn-suite-btn" id="maunnSuiteOpenSocial">OPEN SOCIAL CENTER</button><button class="maunn-suite-btn" id="maunnSuiteLogout">LOG OUT</button></div>
         <div class="maunn-suite-muted" id="maunnSuiteAccountStatus" role="status"></div>
@@ -88,13 +104,17 @@
       </section>
     </div>
     <div class="maunn-suite-toast" id="maunnSuiteToast"></div>
+    <div class="maunn-suite-popcard" id="maunnSuiteNewNotice" role="status"><strong id="maunnSuiteNewNoticeTitle">NEW NOTIFICATION</strong><span id="maunnSuiteNewNoticeBody"></span></div>
+    <div class="maunn-suite-updatecard" id="maunnSuiteUpdateCard" role="status"><strong id="maunnSuiteUpdateTitle">MAUNN UPDATE READY</strong><span id="maunnSuiteUpdateBody">A new version is ready to install. Click to install it.</span></div>
   `);
   function openOverlay(id){$(id)?.classList.add('open')}
   function closeOverlay(id){$(id)?.classList.remove('open')}
   document.querySelectorAll('[data-close-suite]').forEach(b=>b.addEventListener('click',()=>closeOverlay(b.dataset.closeSuite==='account'?'maunnSuiteAccountOverlay':'maunnSuiteNotificationsOverlay')));
   ['maunnSuiteAccountOverlay','maunnSuiteNotificationsOverlay','maunnSuiteAnnouncementOverlay'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)closeOverlay(id)}));
   function toast(message){const el=$('maunnSuiteToast');el.textContent=message;el.classList.add('open');clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove('open'),5000);}
-  let client=null, currentUser=null, currentProfile=null, notifications=[], notificationChannel=null, announcementNotification=null, updateReady=false;
+  let client=null, currentUser=null, currentProfile=null, notifications=[], notificationChannel=null, announcementNotification=null, updateReady=false, initialNotificationsLoaded=false;
+  const knownNotificationIds=new Set();
+  let noticeTimer=null;
   function getClient(){
     if(client)return client;
     if(!window.supabase?.createClient||!isConfigured())return null;
@@ -110,7 +130,7 @@
     $('maunnSuiteAccount').hidden=!currentUser;
     $('maunnSuiteNotifications').hidden=!currentUser;
     if(currentUser){
-      const {data,error:profileError}=await c.from('profiles').select('id,username,avatar_url,description,soundcloud_url,spotify_url,twitch_url').eq('id',currentUser.id).maybeSingle();
+      const {data,error:profileError}=await c.from('profiles').select('id,username,avatar_url,description,soundcloud_url,spotify_url,twitch_url,notification_sound_enabled').eq('id',currentUser.id).maybeSingle();
       if(profileError)throw profileError;
       currentProfile=data||null;
     }
@@ -127,6 +147,7 @@
       $('maunnSuiteSoundCloud').value=currentProfile?.soundcloud_url||'';
       $('maunnSuiteSpotify').value=currentProfile?.spotify_url||'';
       $('maunnSuiteTwitch').value=currentProfile?.twitch_url||'';
+      $('maunnSuiteSoundEnabled').checked=currentProfile?.notification_sound_enabled!==false;
       $('maunnSuiteAvatar').value='';
       $('maunnSuiteAccountStatus').textContent='';
       openOverlay('maunnSuiteAccountOverlay');
@@ -151,9 +172,10 @@
         description:$('maunnSuiteDescription').value.trim().slice(0,280),
         soundcloud_url:validUrl($('maunnSuiteSoundCloud').value,'soundcloud.com'),
         spotify_url:validUrl($('maunnSuiteSpotify').value,'spotify.com'),
-        twitch_url:validUrl($('maunnSuiteTwitch').value,'twitch.tv')
+        twitch_url:validUrl($('maunnSuiteTwitch').value,'twitch.tv'),
+        notification_sound_enabled:$('maunnSuiteSoundEnabled').checked
       };
-      const {data,error}=await c.from('profiles').update(payload).eq('id',currentUser.id).select('id,username,avatar_url,description,soundcloud_url,spotify_url,twitch_url').single();
+      const {data,error}=await c.from('profiles').update(payload).eq('id',currentUser.id).select('id,username,avatar_url,description,soundcloud_url,spotify_url,twitch_url,notification_sound_enabled').single();
       if(error)throw error;
       currentProfile=data;
       $('maunnSuiteAccountStatus').textContent='Profile saved successfully.';
