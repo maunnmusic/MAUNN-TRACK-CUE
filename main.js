@@ -93,33 +93,75 @@ let autoImportTimer = null;
 // GitHub Releases updater for the public MAUNN-TRACK-CUE repository.
 let updateDownloaded=false;
 let updateCheckRunning=false;
+let updateDownloadRunning=false;
+let updaterStatus={state:'idle',message:'',version:app.getVersion()};
 autoUpdater.autoDownload=false;
 autoUpdater.autoInstallOnAppQuit=true;
 autoUpdater.allowPrerelease=false;
 autoUpdater.allowDowngrade=false;
 function sendUpdaterStatus(state,message,extra={}){
  const payload={state,message,version:app.getVersion(),...extra};
+ updaterStatus=payload;
  for(const win of BrowserWindow.getAllWindows()){
   if(!win.isDestroyed())win.webContents.send('updater:status',payload);
  }
 }
-autoUpdater.on('checking-for-update',()=>sendUpdaterStatus('checking','Checking GitHub for updates…'));
-autoUpdater.on('update-available',info=>{
- sendUpdaterStatus('downloading',`Update ${info.version} found · starting download`,{availableVersion:info.version,percent:0});
- autoUpdater.downloadUpdate().catch(err=>sendUpdaterStatus('error',`Update download failed: ${err.message||err}`));
+autoUpdater.on('checking-for-update',()=>{
+ updateCheckRunning=true;
+ sendUpdaterStatus('checking','Checking GitHub for updates…');
 });
-autoUpdater.on('update-not-available',info=>sendUpdaterStatus('current',`You're up to date · v${info.version||app.getVersion()}`));
+autoUpdater.on('update-available',info=>{
+ updateCheckRunning=false;
+ if(updateDownloaded||updateDownloadRunning)return;
+ updateDownloadRunning=true;
+ sendUpdaterStatus('downloading',`Update ${info.version} found · starting download`,{availableVersion:info.version,percent:0});
+ autoUpdater.downloadUpdate().catch(err=>{
+  updateDownloadRunning=false;
+  sendUpdaterStatus('error',`Update download failed: ${err.message||err}`);
+ });
+});
+autoUpdater.on('update-not-available',info=>{
+ updateCheckRunning=false;
+ updateDownloadRunning=false;
+ sendUpdaterStatus('current',`You're up to date · v${info.version||app.getVersion()}`);
+});
 autoUpdater.on('download-progress',progress=>{
+ updateDownloadRunning=true;
  sendUpdaterStatus('downloading',`Downloading update · ${Math.round(progress.percent||0)}%`,{percent:Math.round(progress.percent||0),bytesPerSecond:progress.bytesPerSecond||0});
 });
 autoUpdater.on('update-downloaded',info=>{
+ updateCheckRunning=false;
+ updateDownloadRunning=false;
  updateDownloaded=true;
  sendUpdaterStatus('downloaded',`Update ${info.version} is ready to install`,{availableVersion:info.version});
 });
 autoUpdater.on('error',err=>{
  updateCheckRunning=false;
+ updateDownloadRunning=false;
  sendUpdaterStatus('error',`Updater: ${String(err&&err.message||err).slice(0,220)}`);
 });
+async function checkForMaunnUpdate(){
+ if(!app.isPackaged){
+  sendUpdaterStatus('dev','Update checks are available in the installed Windows app.');
+  return {state:'dev'};
+ }
+ if(updateDownloaded)return {state:'downloaded',availableVersion:updaterStatus.availableVersion};
+ if(updateDownloadRunning)return {state:'downloading',availableVersion:updaterStatus.availableVersion};
+ if(updateCheckRunning)return {state:'checking'};
+ updateCheckRunning=true;
+ sendUpdaterStatus('checking','Checking GitHub for updates…');
+ try{
+  const result=await autoUpdater.checkForUpdates();
+  updateCheckRunning=false;
+  const state=updateDownloadRunning?'downloading':updaterStatus.state==='current'?'current':'checked';
+  return {state,availableVersion:result&&result.updateInfo&&result.updateInfo.version};
+ }catch(err){
+  updateCheckRunning=false;
+  updateDownloadRunning=false;
+  sendUpdaterStatus('error',`Update check failed: ${String(err&&err.message||err).slice(0,220)}`);
+  throw err;
+ }
+}
 
 protocol.registerSchemesAsPrivileged([{scheme:'maunn-media',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true}}]);
 const mediaFiles = new Map();
@@ -340,23 +382,14 @@ app.whenReady().then(async()=>{
 
 
  ipcMain.handle('updater:get-version',()=>({version:app.getVersion(),packaged:app.isPackaged}));
- ipcMain.handle('updater:check',async()=>{
-  if(!app.isPackaged){sendUpdaterStatus('dev','Updater checks are available in the installed Windows app.');return {state:'dev'};}
-  if(updateCheckRunning){return {state:'checking'};}
-  updateCheckRunning=true;
-  sendUpdaterStatus('checking','Checking GitHub for updates…');
-  try{
-   const result=await autoUpdater.checkForUpdates();
-   updateCheckRunning=false;
-   return {state:result&&result.updateInfo&&result.updateInfo.version!==app.getVersion()?'checking':'checked'};
-  }catch(err){
-   updateCheckRunning=false;
-   sendUpdaterStatus('error',`Update check failed: ${String(err&&err.message||err).slice(0,220)}`);
-   throw err;
-  }
+ ipcMain.handle('updater:get-status',()=>{
+  const state=updateDownloaded?'downloaded':updateDownloadRunning?'downloading':updateCheckRunning?'checking':updaterStatus.state;
+  return {...updaterStatus,state};
  });
+ ipcMain.handle('updater:check',()=>checkForMaunnUpdate());
  ipcMain.handle('updater:install',()=>{
   if(!updateDownloaded)throw new Error('No downloaded update is ready.');
+  sendUpdaterStatus('installing','Installing the MAUNN update and restarting…',{availableVersion:updaterStatus.availableVersion});
   autoUpdater.quitAndInstall(false,true);
   return {ok:true};
  });
@@ -402,7 +435,7 @@ app.whenReady().then(async()=>{
  });
  createWindow();
  // Automatic GitHub update check (packaged Windows install only).
- if(app.isPackaged)setTimeout(()=>autoUpdater.checkForUpdates().catch(err=>sendUpdaterStatus('error',`Update check failed: ${String(err&&err.message||err).slice(0,220)}`)),12000);
+ if(app.isPackaged)setTimeout(()=>checkForMaunnUpdate().catch(()=>{}),12000);
  // Automatically check the newest 100 messages once on launch, then every minute.
  const autoImport=async()=>{try{const result=await importDiscordChannel(100);if(result.items.length){for(const win of BrowserWindow.getAllWindows())win.webContents.send('discord:auto-imported',result)}}catch(err){for(const win of BrowserWindow.getAllWindows())win.webContents.send('discord:auto-error',err.message||'Automatic Discord import failed')}};
  setTimeout(autoImport,8000);autoImportTimer=setInterval(autoImport,60000);
