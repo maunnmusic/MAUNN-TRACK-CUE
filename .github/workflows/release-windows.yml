@@ -50,7 +50,7 @@ jobs:
           node --check social-center.js
           node --check suite-common.js
           node --check production-tools.js
-          $required = @("suite-common.js", "supabase-config.js", "maunn-logo.webp", "node_modules/@supabase/supabase-js/dist/umd/supabase.js")
+          $required = @("suite-common.js", "supabase-config.js", "maunn-logo.webp", "node_modules/@supabase/supabase-js/dist/umd/supabase.js", "supabase/migrations/20261130_social_center_v3.sql", "RELEASE-NOTES-1.3.0.md")
           foreach ($file in $required) {
             if (-not (Test-Path $file)) { throw "Required MAUNN release file is missing: $file" }
           }
