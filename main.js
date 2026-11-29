@@ -77,6 +77,27 @@ async function verifyCurrentAccount(){
  }
  return {ok:true,user:account};
 }
+async function verifyCurrentAdmin(){
+ const access=await verifyCurrentAccount();
+ if(!access.ok)return access;
+ const rawUrl=String(supabaseConfig.url||'').trim();
+ const url=rawUrl.endsWith('/')?rawUrl.slice(0,-1):rawUrl;
+ const key=String(supabaseConfig.publishableKey||'');
+ let session=null;
+ try{session=JSON.parse(await readStoredAuthSession()||'null')}catch{}
+ if(!session||!session.access_token)return {ok:false,code:'signed-out',message:'Please sign in to continue.'};
+ const adminUrl=new URL(url+'/rest/v1/app_admins');
+ adminUrl.searchParams.set('select','user_id');
+ adminUrl.searchParams.set('user_id','eq.'+access.user.id);
+ adminUrl.searchParams.set('limit','1');
+ let response;
+ try{response=await fetch(adminUrl,{headers:{apikey:key,Authorization:'Bearer '+session.access_token}})}
+ catch{return {ok:false,code:'admin-check',message:'Could not verify Admin access. Check your internet connection.'}}
+ if(!response.ok)return {ok:false,code:'admin-check',message:'Could not verify Admin access. Apply the MAUNN database migrations and try again.'};
+ const rows=await response.json();
+ if(!Array.isArray(rows)||!rows.length)return {ok:false,code:'not-admin',message:'MAUNN Forum is restricted to Admin accounts.'};
+ return {...access,isAdmin:true};
+}
 let discordImportLock = null;
 function stopTwitchClient(){
  if(!twitchClient)return;
@@ -133,7 +154,12 @@ autoUpdater.on('update-downloaded',info=>{
  updateCheckRunning=false;
  updateDownloadRunning=false;
  updateDownloaded=true;
- sendUpdaterStatus('downloaded',`Update ${info.version} is ready to install`,{availableVersion:info.version});
+ sendUpdaterStatus('downloaded',`Required update ${info.version} is ready. MAUNN will restart to install it.`,{availableVersion:info.version});
+ // Updates are mandatory once downloaded; do not leave the user on an older build.
+ setTimeout(()=>{
+  sendUpdaterStatus('installing',`Installing MAUNN ${info.version} and restarting…`,{availableVersion:info.version});
+  autoUpdater.quitAndInstall(false,true);
+ },1200);
 });
 autoUpdater.on('error',err=>{
  updateCheckRunning=false;
@@ -400,11 +426,15 @@ app.whenReady().then(async()=>{
    home:{file:'launcher.html',title:'MAUNN APP CENTER',backgroundColor:'#101218',width:1320,height:900,minWidth:900,minHeight:620},
    'track-cue':{file:'index.html',title:'MAUNN TRACK CUE',backgroundColor:'#7a2127',width:1440,height:940,minWidth:900,minHeight:650},
    'production-tools':{file:'production-tools.html',title:'MAUNN PRODUCTION TOOLS',backgroundColor:'#11131a',width:1500,height:980,minWidth:1050,minHeight:700},
-   'social-center':{file:'social-center.html',title:'MAUNN SOCIAL CENTER',backgroundColor:'#11131a',width:1480,height:960,minWidth:1000,minHeight:700}
+   'social-center':{file:'social-center.html',title:'MAUNN SOCIAL CENTER',backgroundColor:'#11131a',width:1480,height:960,minWidth:1000,minHeight:700},
+   forum:{file:'forum.html',title:'MAUNN FORUM · ADMIN PREVIEW',backgroundColor:'#101116',width:1480,height:960,minWidth:1000,minHeight:700}
   };
   const config=configs[String(choice||'')];
   if(!config)throw new Error('Unknown MAUNN workspace.');
-  if(choice!=='login'){
+  if(choice==='forum'){
+   const access=await verifyCurrentAdmin();
+   if(!access.ok)throw new Error(access.message);
+  }else if(choice!=='login'){
    const access=await verifyCurrentAccount();
    if(!access.ok)throw new Error(access.message);
   }
@@ -434,8 +464,7 @@ app.whenReady().then(async()=>{
   return {ok:true,filePath:saved.filePath};
  });
  createWindow();
- // Automatic GitHub update check (packaged Windows install only).
- if(app.isPackaged)setTimeout(()=>checkForMaunnUpdate().catch(()=>{}),12000);
+ // Updates are checked after authentication on every login (including remembered sessions).
  // Automatically check the newest 100 messages once on launch, then every minute.
  const autoImport=async()=>{try{const result=await importDiscordChannel(100);if(result.items.length){for(const win of BrowserWindow.getAllWindows())win.webContents.send('discord:auto-imported',result)}}catch(err){for(const win of BrowserWindow.getAllWindows())win.webContents.send('discord:auto-error',err.message||'Automatic Discord import failed')}};
  setTimeout(autoImport,8000);autoImportTimer=setInterval(autoImport,60000);
