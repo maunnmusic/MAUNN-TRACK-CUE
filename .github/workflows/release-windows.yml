@@ -7,6 +7,10 @@ on:
       - main
     paths:
       - ".github/workflows/release-windows.yml"
+      - "main.js"
+      - "preload.js"
+      - "package.json"
+      - "RELEASE-NOTES-*.md"
     tags:
       - "v*"
 
