@@ -61,8 +61,8 @@ async function guardSession(){
   $('profileUsername').textContent=String(profile.username||'MAUNN MEMBER').toUpperCase();
   $('profileSummary').textContent=profile.description||'Customize your logo, bio and music/social links in Account Settings.';
   const ownLogo=profileLogoUrl(profile.avatar_url);
-  if(ownLogo)$('userAvatar').innerHTML='<img src="'+escapeHtml(ownLogo)+'" alt="">';
-  else $('userAvatar').textContent=(profile.username[0]||'M').toUpperCase();
+  if(ownLogo)$('userAvatar').innerHTML='<img src="'+escapeHtml(ownLogo)+'" alt=""><span class="presence-dot offline" id="ownPresenceDot"></span>';
+  else $('userAvatar').innerHTML=escapeHtml((profile.username[0]||'M').toUpperCase())+'<span class="presence-dot offline" id="ownPresenceDot"></span>';
   $('adminTabButton').classList.toggle('hidden',!isAdmin);
   $('onlineTab').classList.remove('hidden');
   return true;
@@ -558,8 +558,8 @@ document.addEventListener('maunn:profile-updated',event=>{
   $('profileUsername').textContent=String(profile.username||'MAUNN MEMBER').toUpperCase();
   $('profileSummary').textContent=profile.description||'Customize your logo, bio and music/social links in Account Settings.';
   const updatedLogo=profileLogoUrl(profile.avatar_url);
-  if(updatedLogo)$('userAvatar').innerHTML='<img src="'+escapeHtml(updatedLogo)+'" alt="">';
-  else $('userAvatar').textContent=(profile.username[0]||'M').toUpperCase();
+  if(updatedLogo)$('userAvatar').innerHTML='<img src="'+escapeHtml(updatedLogo)+'" alt=""><span class="presence-dot '+(onlineUserIds.has(user.id)?'online':'offline')+'" id="ownPresenceDot"></span>';
+  else $('userAvatar').innerHTML=escapeHtml((profile.username[0]||'M').toUpperCase())+'<span class="presence-dot '+(onlineUserIds.has(user.id)?'online':'offline')+'" id="ownPresenceDot"></span>';
   if(viewedProfileId===user.id)viewProfile(user.id);
 });
 init();
