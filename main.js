@@ -201,7 +201,7 @@ function canonicalSoundCloud(raw){try{const u=new URL(raw);u.hostname=u.hostname
 function authorInfo(msg, textParts){const user=msg.author||{};const display=String(user.global_name||user.username||'Discord user');const username=String(user.username||display);let twitch='';const texts=[...(textParts||[]),...(msg.embeds||[]).flatMap(e=>[e.url||'',e.description||'',e.title||''])].join(' ');const match=texts.match(/(?:https?:\/\/)?(?:www\.)?twitch\.tv\/([A-Za-z0-9_]{3,25})/i);if(match)twitch=match[1];return {discordName:display,discordUsername:username,twitchName:twitch}}
 
 function createAppWindow(file,title,backgroundColor,width=1440,height=940,minWidth=900,minHeight=650,showOnReady=true){
- const win=new BrowserWindow({width,height,minWidth,minHeight,fullscreen:true,show:showOnReady,autoHideMenuBar:true,backgroundColor,title,icon:path.join(__dirname,'app-icon.ico'),
+ const win=new BrowserWindow({width,height,minWidth,minHeight,fullscreen:false,frame:false,show:showOnReady,autoHideMenuBar:true,backgroundColor,title,icon:path.join(__dirname,'app-icon.ico'),
   webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  win.loadFile(path.join(__dirname,file));
  if(!showOnReady){
@@ -209,6 +209,10 @@ function createAppWindow(file,title,backgroundColor,width=1440,height=940,minWid
    win.webContents.executeJavaScript(`(()=>{const s=document.createElement('style');s.textContent='html{opacity:0;transform:translateY(8px) scale(.995);transition:opacity .46s cubic-bezier(.2,.8,.2,1),transform .46s cubic-bezier(.2,.8,.2,1)}html.maunn-entered{opacity:1;transform:translateY(0) scale(1)}@media(prefers-reduced-motion:reduce){html{transition:none!important}}';document.head.appendChild(s);requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('maunn-entered')));})();`).then(()=>win.show()).catch(()=>win.show());
   });
  }
+ const sendWindowState=()=>{if(!win.isDestroyed())win.webContents.send('window-controls:state',{maximized:win.isMaximized()});};
+ win.on('maximize',sendWindowState);
+ win.on('unmaximize',sendWindowState);
+ win.on('restore',sendWindowState);
  win.webContents.setWindowOpenHandler(({url})=>{
   if(url.startsWith('https://')||url.startsWith('http://'))shell.openExternal(url).catch(()=>{});
   return {action:'deny'};
@@ -228,6 +232,10 @@ app.whenReady().then(async()=>{
  }catch{authRememberSession=true;try{await fsp.writeFile(authPreferencePath(),JSON.stringify({remember:true}),'utf8')}catch{}}
  if(authRememberSession){try{await fsp.access(authSessionPath())}catch{authRememberSession=true}}
  else{try{await fsp.unlink(authSessionPath())}catch{}}
+ ipcMain.handle('window-controls:minimize',event=>{const win=BrowserWindow.fromWebContents(event.sender);if(win&&!win.isDestroyed())win.minimize();return true;});
+ ipcMain.handle('window-controls:toggle-maximize',event=>{const win=BrowserWindow.fromWebContents(event.sender);if(!win||win.isDestroyed())return {maximized:false};if(win.isMaximized())win.unmaximize();else win.maximize();return {maximized:win.isMaximized()};});
+ ipcMain.handle('window-controls:close',event=>{const win=BrowserWindow.fromWebContents(event.sender);if(win&&!win.isDestroyed())win.close();return true;});
+ ipcMain.handle('window-controls:is-maximized',event=>{const win=BrowserWindow.fromWebContents(event.sender);return !!(win&&!win.isDestroyed()&&win.isMaximized());});
  ipcMain.handle('auth-storage:get-remember',()=>authRememberSession);
  ipcMain.handle('auth-storage:get',async()=>{
   if(authRememberSession){
