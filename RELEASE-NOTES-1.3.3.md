@@ -13,7 +13,7 @@
 - Keep the Forum private while its structure and features are being developed.
 
 ## Design reference
-- Use the uploaded IPSFocus Villain 4.7.8 theme export as a visual reference: a translucent sticky header, dark content panels, squared section surfaces, compact breadcrumb navigation and clear forum/topic rows.
+- Port the uploaded IPSFocus Villain 4.7.8 header, translucent user bar, square section/box treatment, dark breadcrumbs, flat forum rows, navigation states and topic post-header typography into the native Forum workspace.
 
 ## Release
 - Version: 1.3.3
