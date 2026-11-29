@@ -277,7 +277,7 @@ async function initForum(){
   }catch(error){
     const message=String(error.message||error);
     if(/forum_categories|forum_topics|forum_posts|schema cache|does not exist/i.test(message)){
-      showDenied('The Forum database is not installed yet. Run supabase/migrations/20261130_maunn_admin_forum.sql in the Supabase SQL Editor after the existing MAUNN migrations.');
+      showDenied('The Forum database is not installed yet. Run supabase/migrations/20261130_social_center_v4_admin_forum.sql in the Supabase SQL Editor after the existing MAUNN migrations.');
     }else{
       showDenied(message);
     }
