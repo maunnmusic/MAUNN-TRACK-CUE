@@ -17,7 +17,7 @@ The Forum uses the existing MAUNN Admin table and authentication. It does not in
 After the original three MAUNN migrations have run, apply:
 
 ```
-supabase/migrations/20261130_maunn_admin_forum.sql
+supabase/migrations/20261130_social_center_v4_admin_forum.sql
 ```
 
 This creates:
