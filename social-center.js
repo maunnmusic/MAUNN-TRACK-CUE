@@ -219,6 +219,7 @@ async function refreshFriends(){
     const rows=requests||[];
     const peerIds=rows.map(row=>row.from_user===user.id?row.to_user:row.from_user);
     const profiles=await queryProfiles(peerIds);
+    await refreshOnlineIds();
     const incoming=rows.filter(row=>row.to_user===user.id&&row.status==='pending');
     const accepted=rows.filter(row=>row.status==='accepted');
     $('incomingRequests').innerHTML=incoming.length?incoming.map(row=>{
@@ -228,7 +229,7 @@ async function refreshFriends(){
     $('friendList').innerHTML=accepted.length?accepted.map(row=>{
       const friendId=row.from_user===user.id?row.to_user:row.from_user;
       const peer=profiles.get(friendId);
-      return '<div class="friend-row"><div class="avatar">'+(profileLogoUrl(peer?.avatar_url)?'<img src="'+escapeHtml(profileLogoUrl(peer?.avatar_url))+'" alt="">':escapeHtml((peer?.username||'M').slice(0,1).toUpperCase()))+'</div><div class="row-info"><div class="row-title">'+userNameButton(friendId,peer?.username||'Unknown user')+(peer?.is_admin?'<span class="badge admin">ADMIN</span>':'')+'</div><div class="row-meta">MAUNN FRIEND</div></div><div class="row-actions"><button class="mini" data-view-profile="'+friendId+'">PROFILE</button><button class="mini purple" data-open-dm="'+friendId+'">MESSAGE</button></div></div>';
+      return '<div class="friend-row">'+avatarMarkup({...peer,id:friendId})+'<div class="row-info"><div class="row-title">'+userNameButton(friendId,peer?.username||'Unknown user')+(peer?.is_admin?'<span class="badge admin">ADMIN</span>':'')+'</div><div class="row-meta">MAUNN FRIEND</div></div><div class="row-actions"><button class="mini" data-view-profile="'+friendId+'">PROFILE</button><button class="mini purple" data-open-dm="'+friendId+'">MESSAGE</button></div></div>';
     }).join(''):'<div class="empty">You have not added any friends yet.</div>';
     $('incomingRequests').onclick=async event=>{
       const accept=event.target.closest('[data-accept]'),reject=event.target.closest('[data-reject]');
@@ -239,7 +240,7 @@ async function refreshFriends(){
     };
     $('friendList').onclick=event=>{
       const btn=event.target.closest('[data-open-dm]');if(btn){openFriendConversation(btn.dataset.openDm);return}
-      const view=event.target.closest('[data-view-profile]');if(view){viewedProfileId=view.dataset.viewProfile;showTab('profile');}
+      const view=event.target.closest('[data-view-profile]');if(view){viewedProfileId=view.dataset.viewProfile;showTab(viewedProfileId===user.id?'profile':'other-profile');}
     };
     const select=$('directFriend'),selected=select.value;
     select.innerHTML='<option value="">Select a friend…</option>'+accepted.map(row=>{
@@ -252,7 +253,7 @@ async function refreshFriends(){
     if(document.querySelector('.tab[data-tab="friends"]').classList.contains('active'))markNotificationsRead('friend_request');
   }catch(error){setStatus('friendsStatus',error.message||'Could not load friends.','error')}
 }
-$('viewOwnProfile').addEventListener('click',()=>{viewedProfileId=user?.id;showTab('profile')});
+$('viewOwnProfile').addEventListener('click',()=>showTab('profile'));
 $('editOwnProfile').addEventListener('click',()=>window.maunnSuite?.openAccountSettings?.());
 $('profileMessage').addEventListener('click',()=>{if(viewedProfileId)openFriendConversation(viewedProfileId)});
 $('profileAddFriend').addEventListener('click',async()=>{
@@ -266,7 +267,7 @@ $('profileAddFriend').addEventListener('click',async()=>{
 });
 document.addEventListener('click',event=>{
   const button=event.target.closest('[data-view-profile]');
-  if(button){viewedProfileId=button.dataset.viewProfile;showTab('profile')}
+  if(button){viewedProfileId=button.dataset.viewProfile;showTab(viewedProfileId===user?.id?'profile':'other-profile')}
 });
 $('searchFriends').addEventListener('click',async()=>{
   const term=$('friendSearch').value.trim().toLowerCase();
@@ -279,6 +280,7 @@ $('searchFriends').addEventListener('click',async()=>{
     const {data:existing,error:requestError}=await supabaseClient.from('friend_requests').select('id,from_user,to_user,status').or('from_user.eq.'+user.id+',to_user.eq.'+user.id).order('created_at',{ascending:false}).limit(500);
     if(requestError)throw requestError;
     const map=new Map((existing||[]).filter(row=>ids.has(row.from_user===user.id?row.to_user:row.from_user)).map(row=>[row.from_user===user.id?row.to_user:row.from_user,row]));
+    await refreshOnlineIds();
     $('searchResults').innerHTML=data.map(row=>{
       const request=map.get(row.id);
       let action='';
@@ -287,7 +289,7 @@ $('searchFriends').addEventListener('click',async()=>{
       else if(request?.status==='pending')action='<span class="badge">PENDING</span>';
       else if(request?.status==='rejected')action='<span class="badge">REQUEST CLOSED</span>';
       else action='<button class="mini purple" data-add-friend="'+row.id+'">ADD FRIEND</button>';
-      return '<div class="result-row"><div class="row-info"><div class="row-title">'+userNameButton(row.id,row.username)+(row.is_admin?'<span class="badge admin">ADMIN</span>':'')+'</div><div class="row-meta">MAUNN MEMBER</div></div><div class="row-actions"><button class="mini" data-view-profile="'+row.id+'">VIEW PROFILE</button>'+action+'</div></div>';
+      return '<div class="result-row">'+avatarMarkup(row)+'<div class="row-info"><div class="row-title">'+userNameButton(row.id,row.username)+(row.is_admin?'<span class="badge admin">ADMIN</span>':'')+'</div><div class="row-meta">MAUNN MEMBER</div></div><div class="row-actions"><button class="mini" data-view-profile="'+row.id+'">VIEW PROFILE</button>'+action+'</div></div>';
     }).join('');
     setStatus('friendSearchStatus',data.length+' matching user(s).','good');
   }catch(error){setStatus('friendSearchStatus',error.message||'User search failed.','error')}
@@ -493,6 +495,7 @@ async function init(){
   try{
     const valid=await guardSession();
     if(!valid)return;
+    await refreshOnlineIds();
     await refreshFriends();
     viewedProfileId=user.id;
     await viewProfile(user.id);
