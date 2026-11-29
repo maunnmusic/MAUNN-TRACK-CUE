@@ -210,6 +210,14 @@ body:has(#panel-all-chat.active) .footer{flex:0 0 auto;margin-top:0;padding-top:
   #panel-all-chat .message{max-width:100%;min-width:0}
 }
 
+
+/* All Chat card owns the viewport; only its message list scrolls */
+#panel-all-chat.active>.card{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#panel-all-chat>.card>h2,#panel-all-chat>.card>.lede{flex:0 0 auto}
+#panel-all-chat .chat-shell{flex:1 1 0;height:auto;min-height:0;max-height:none}
+#panel-all-chat .messages{flex:1 1 0;min-height:0}
+#panel-all-chat .status{flex:0 0 auto}
+
 </style>
 </head>
 <body>
