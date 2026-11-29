@@ -73,3 +73,8 @@ After committing `supabase-config.js` and deploying the database/functions, run 
 ## Important deployment note
 
 The new login screen intentionally blocks App Center access while the Supabase URL/key or Social Center schema is missing. This avoids offering a fake local account system that would not work across devices or protect shared data. The public GitHub repository contains the application and backend setup code, not your provisioned Supabase project or its private credentials.
+
+
+## Social Center v5 — Chat moderation
+
+Apply `supabase/migrations/20261130_social_center_v5_chat_moderation.sql` in the Supabase SQL Editor after the existing Social Center v4 migration. This adds the database-side admin-only delete permission for chat messages. The UI hides delete controls from non-admins; the database policy is the security enforcement.
