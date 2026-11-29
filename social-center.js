@@ -146,19 +146,54 @@ async function viewProfile(profileId){
     const row=profileId===user.id?profile:(await queryProfiles([profileId])).get(profileId);
     if(!row)throw new Error('This profile could not be found.');
     viewedProfileId=profileId;
+    if(profileId===user.id){
+      $('otherProfileTab').classList.add('hidden');
+    }else{
+      $('otherProfileTab').textContent=String(row.username||'MEMBER').toUpperCase()+"'S PROFILE";
+      $('otherProfileTab').classList.remove('hidden');
+      $('otherProfileTab').classList.add('active');
+      $('yourProfileTab').classList.remove('active');
+    }
     $('profilePublicName').textContent=String(row.username||'MAUNN MEMBER').toUpperCase();
     $('profilePublicRole').textContent=row.is_admin?'MAUNN ADMIN':'MAUNN MEMBER';
     $('profilePublicDescription').textContent=row.description||'This member has not added a description yet.';
     const logoUrl=profileLogoUrl(row.avatar_url);
-    $('profilePublicAvatar').innerHTML=logoUrl?'<img src="'+escapeHtml(logoUrl)+'" alt="">':escapeHtml((row.username||'M').slice(0,1).toUpperCase());
+    $('profilePublicAvatar').innerHTML=(logoUrl?'<img src="'+escapeHtml(logoUrl)+'" alt="">':escapeHtml((row.username||'M').slice(0,1).toUpperCase()))+'<span class="presence-dot offline" id="profilePresenceDot"></span>';
     const links=[];
     const soundcloudUrl=externalProfileUrl(row.soundcloud_url,'soundcloud.com');
     const spotifyUrl=externalProfileUrl(row.spotify_url,'spotify.com');
     const twitchUrl=externalProfileUrl(row.twitch_url,'twitch.tv');
-    if(soundcloudUrl)links.push('<a class="profile-link" href="'+escapeHtml(soundcloudUrl)+'" target="_blank" rel="noreferrer">SOUNDCLOUD</a>');
-    if(spotifyUrl)links.push('<a class="profile-link" href="'+escapeHtml(spotifyUrl)+'" target="_blank" rel="noreferrer">SPOTIFY</a>');
-    if(twitchUrl)links.push('<a class="profile-link" href="'+escapeHtml(twitchUrl)+'" target="_blank" rel="noreferrer">TWITCH</a>');
+    if(soundcloudUrl)links.push('<a class="profile-link soundcloud" href="'+escapeHtml(soundcloudUrl)+'" target="_blank" rel="noreferrer">SOUNDCLOUD</a>');
+    if(spotifyUrl)links.push('<a class="profile-link spotify" href="'+escapeHtml(spotifyUrl)+'" target="_blank" rel="noreferrer">SPOTIFY</a>');
+    if(twitchUrl)links.push('<a class="profile-link twitch" href="'+escapeHtml(twitchUrl)+'" target="_blank" rel="noreferrer">TWITCH</a>');
     $('profilePublicLinks').innerHTML=links.length?links.join(''):'<span class="row-meta">No connected profiles added yet.</span>';
+    try{
+      const [{data:tags,error:tagError},{data:statsData,error:statsError}]=await Promise.all([
+        supabaseClient.from('profile_tags').select('id,tag_text,color').eq('user_id',profileId).order('created_at',{ascending:true}),
+        supabaseClient.rpc('maunn_profile_stats',{target_user_id:profileId})
+      ]);
+      if(tagError)throw tagError;
+      if(statsError)throw statsError;
+      $('profilePublicTags').innerHTML=(tags||[]).map(tag=>{
+        const color=/^#[0-9a-f]{6}$/i.test(tag.color)?tag.color:'#b49cff';
+        return '<span class="profile-tag" style="background:'+color+'">'+escapeHtml(tag.tag_text)+'</span>';
+      }).join('');
+      const stats=Array.isArray(statsData)?statsData[0]:statsData;
+      const isOnline=!!stats?.is_online;
+      $('profilePresenceText').className='profile-presence '+(isOnline?'online':'offline');
+      $('profilePresenceText').innerHTML=isOnline?'<b>THIS USER IS ONLINE</b>':'<b>THIS USER IS OFFLINE</b>';
+      setPresenceDot($('profilePresenceDot'),isOnline);
+      const created=stats?.account_created?new Date(stats.account_created).toLocaleDateString():'Unknown';
+      const friends=Number(stats?.friend_count||0);
+      const onlineTime=formatOnlineTime(stats?.total_online_seconds||0);
+      $('profileStats').innerHTML='<div class="profile-stat"><strong>'+escapeHtml(created)+'</strong><span>ACCOUNT CREATED</span></div><div class="profile-stat"><strong>'+escapeHtml(onlineTime)+'</strong><span>TOTAL ONLINE TIME</span></div><div class="profile-stat"><strong>'+friends+'</strong><span>FRIENDS</span></div>';
+    }catch(statsError){
+      $('profilePublicTags').innerHTML='';
+      $('profilePresenceText').className='profile-presence offline';
+      $('profilePresenceText').innerHTML='<b>THIS USER IS OFFLINE</b>';
+      setPresenceDot($('profilePresenceDot'),false);
+      $('profileStats').innerHTML='<div class="row-meta">Run the Social Center v3 SQL migration to enable profile tags, live status and statistics.</div>';
+    }
     $('editOwnProfile').classList.toggle('hidden',profileId!==user.id);
     $('profileMessage').classList.add('hidden');
     $('profileAddFriend').classList.add('hidden');
