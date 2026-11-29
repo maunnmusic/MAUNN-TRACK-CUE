@@ -216,7 +216,10 @@
       notifications=data||[];
       const newItems=initialNotificationsLoaded?notifications.filter(n=>!knownNotificationIds.has(n.id)&&!n.read_at):[];
       notifications.forEach(n=>knownNotificationIds.add(n.id));
-      if(initialNotificationsLoaded&&newItems.length){showNoticeCard(newItems[0]);playNotificationSound();}
+      if(initialNotificationsLoaded&&newItems.length){
+        if(newItems[0].notification_type!=='announcement')showNoticeCard(newItems[0]);
+        playNotificationSound();
+      }
       initialNotificationsLoaded=true;
       renderNotificationState();
       renderNotificationList();
