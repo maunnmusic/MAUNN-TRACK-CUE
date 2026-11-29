@@ -148,6 +148,37 @@ h1{font-family:"Brigends Expanded",Impact,sans-serif}
 @keyframes notice-in{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
 @media(max-width:850px){.tabs{flex-wrap:wrap}.tab{flex-basis:calc(50% - 7px)}.userbar{min-width:0;max-width:100%;width:auto}.brandmeta{flex:1}.profile-public-head>.row-info{flex-basis:200px}.profile-social-links{margin-left:auto;max-width:100%}}
 @media(max-width:560px){.tabs{gap:5px;padding-left:8px;padding-right:8px}.tab{flex-basis:100%}.username-button{font-size:19px}.top{align-items:center}.logo{order:0;max-width:120px}.brandmeta{order:1;flex:1 1 100%}.userbar{order:2;align-items:flex-end;width:100%;max-width:100%;margin:0}.topactions{order:3;width:100%;margin:0}.profile-public-head{align-items:flex-start}.profile-public-head>.row-info{flex-basis:calc(100% - 120px)}.profile-social-links{width:100%;justify-content:flex-start;margin-left:118px}}
+
+/* MAUNN social theme: purple glow sweep, animated views, custom scrollbar and pinned footer */
+html{scrollbar-color:#9479dd #10131c;scrollbar-width:thin}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:#10131c;border-left:1px solid #ffffff0a}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#c5b4ff,#7658bc);border:3px solid #10131c;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#e3dbff,#9479dd)}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1 0 auto;padding-bottom:28px}
+.footer{margin-top:auto;padding-bottom:22px}
+.tab{position:relative;isolation:isolate;overflow:hidden;transition:color .28s ease,border-color .28s ease,background .28s ease,transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease}
+.tab::after{content:"";position:absolute;inset:-2px;z-index:-1;pointer-events:none;background:linear-gradient(112deg,transparent 20%,#b49cff00 35%,#e4dcff99 48%,#b49cff25 56%,transparent 74%);transform:translateX(-145%) skewX(-18deg);transition:transform .72s cubic-bezier(.2,.7,.2,1)}
+.tab:hover{color:#e4dcff;border-color:#b49cffaa;background:#2a2638;transform:translateY(-2px);box-shadow:0 0 22px #b49cff26}
+.tab:hover::after,.tab:focus-visible::after{transform:translateX(145%) skewX(-18deg)}
+.tab.active{color:var(--purple);box-shadow:0 0 0 1px #b49cff22,0 0 24px #b49cff20}
+.panel.active{animation:maunnSocialPanelIn .44s cubic-bezier(.2,.8,.2,1) both}
+@keyframes maunnSocialPanelIn{from{opacity:0;transform:translateY(14px) scale(.994);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+body.app-exit{opacity:0;transform:translateY(8px) scale(.99);filter:blur(3px);transition:opacity .34s ease,transform .34s ease,filter .34s ease;pointer-events:none}
+.chat-shell{height:min(74vh,780px);min-height:500px}
+.message{max-width:min(94%,920px);min-width:min(300px,100%);padding:17px 20px;border-radius:13px;box-shadow:0 10px 30px #0003;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.message:hover{transform:translateY(-2px);border-color:#b49cff55;box-shadow:0 14px 38px #0005,0 0 18px #b49cff12}
+.message-meta{font-size:11px;gap:10px;margin-bottom:8px;align-items:center;flex-wrap:wrap}
+.message-body{font-size:14px;line-height:1.7}
+.message-tags{display:inline-flex;gap:5px;flex-wrap:wrap;vertical-align:middle}
+.message-tag{display:inline-flex;align-items:center;border:1px solid #ffffff24;border-radius:5px;padding:3px 7px;font-size:9px;line-height:1.25;font-weight:700;letter-spacing:.035em;box-shadow:0 2px 8px #0004}
+.message-delete{margin-left:auto;flex:0 0 auto;border:1px solid #8f445455;background:#512a35;color:#ffdbe2;border-radius:6px;padding:5px 9px;font:700 9px "Granse",sans-serif;letter-spacing:.06em;cursor:pointer;transition:background .2s ease,box-shadow .2s ease}
+.message-delete:hover{background:#7b3547;box-shadow:0 0 14px #ff557522}
+.message.mine{background:linear-gradient(145deg,#3a3151,#2a2639);border-color:#b49cff55}
+@media(max-width:560px){.chat-shell{height:66vh;min-height:420px}.message{max-width:100%;min-width:0;padding:13px 14px}.message-body{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.tab,.tab::after,.panel.active,.message,body.app-exit{animation:none!important;transition-duration:.01ms!important}}
+
 </style>
 </head>
 <body>
