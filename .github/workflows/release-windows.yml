@@ -11,6 +11,7 @@ on:
       - "preload.js"
       - "package.json"
       - "RELEASE-NOTES-*.md"
+      - "release-notes-*.md"
     tags:
       - "v*"
 
@@ -61,9 +62,12 @@ jobs:
           node --check production-tools.js
           $pkg = Get-Content package.json -Raw | ConvertFrom-Json
           $releaseNotes = "RELEASE-NOTES-$($pkg.version).md"
-          $required = @("suite-common.js", "supabase-config.js", "maunn-logo.webp", "forum.html", "forum.js", "forum-villain-ipsfocus-base.css", "forum-villain-ipsfocus-theme.css", "forum-villain.css", "node_modules/@supabase/supabase-js/dist/umd/supabase.js", "supabase/migrations/20261130_social_center_v3.sql", "supabase/migrations/20261130_social_center_v4_admin_forum.sql", $releaseNotes)
+          $required = @("suite-common.js", "supabase-config.js", "maunn-logo.webp", "forum.html", "forum.js", "forum-villain-ipsfocus-base.css", "forum-villain-ipsfocus-theme.css", "forum-villain.css", "node_modules/@supabase/supabase-js/dist/umd/supabase.js", "supabase/migrations/20261130_social_center_v3.sql", "supabase/migrations/20261130_social_center_v4_admin_forum.sql")
           foreach ($file in $required) {
             if (-not (Test-Path $file)) { throw "Required MAUNN release file is missing: $file" }
+          }
+          if (-not (Test-Path $releaseNotes)) {
+            throw "Release notes are missing for package version $($pkg.version): $releaseNotes"
           }
 
       - name: Build and publish Windows installer and updater metadata
