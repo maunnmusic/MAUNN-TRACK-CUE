@@ -44,7 +44,7 @@ This is a development preview, not a complete public forum system yet. Member-fa
 
 The uploaded `Villain 4.7.8.xml` is an IPSFocus theme export for Invision Community 4.7.8. It contains theme CSS and global templates; it is not an exported Forum application or a database/backend package.
 
-The MAUNN preview adapts selected visual cues from its theme CSS and templates:
+The MAUNN preview now uses a closer Villain-style port of the uploaded theme CSS and global-template structure:
 
 - A translucent, sticky header with blur and a dark lower edge.
 - A separate dark user/header strip with subtle inset shading.
