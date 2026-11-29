@@ -1,0 +1,109 @@
+:root{
+	--header--background-color: rgba(var(--theme-header), .9);
+	--nav-hover--background: rgba(0,0,0,.2);
+	--nav-active--background: rgba(0,0,0,.5);
+	--nav-active--box-shadow: 0px 1px 15px #000 inset, 1px 0px 0px rgba(255, 255, 255, 0.1), -1px 0px 0px rgba(255, 255, 255, 0.1);
+	--user-nav--border-color: rgba(255,255,255,.1);
+	--user-nav--radius: 0px;
+	--search--color: #fff;
+	--search--background: rgba(255,255,255,0.05);
+	--search--border-radius: 0px;
+	--search--box-shadow: rgba(255,255,255,.08) 1px 0 0 inset;
+	--breadcrumb--border-radius: 0px;
+	--breadcrumb--background: #3b3b3b;
+	--box--radius: 0px;
+	--itemControls--background: transparent;
+	--mega-footer--background: rgb(var(--theme-area_background_light));
+}
+
+[dir='rtl']{
+	--search--box-shadow: rgba(255,255,255,.08) -1px 0 0 inset;
+}
+
+
+
+
+/*
+	----------------
+	- Backgrounds
+	----------------
+*/
+
+@media (min-width: 980px){
+	body{
+		background-color: var(--focus-bg--color);
+		background-image: var(--focus-bg--image);
+		background-attachment: var(--focus-bg--attachment, var(--focus-bg--attachment-default));
+		background-position: var(--focus-bg--position, var(--focus-bg--position-default));
+		background-repeat: var(--focus-bg--repeat, var(--focus-bg--repeat-default));
+		background-size: var(--focus-bg--size, var(--focus-bg--size-default));
+	}
+}
+
+
+/*
+	----------------
+	- Header
+	----------------
+*/
+
+#ipsLayout_header{
+	z-index: var(--z-index--header-primary);
+}
+
+#ipsLayout_header header{
+	box-shadow: 0px 1px 5px rgba(0, 0, 0, 0.4);
+	border-bottom: 1px solid #000;
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+}
+
+.focus-user-bar {
+	background: rgba(var(--theme-header), .84);
+	box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.7), 0px 0px 0px 1px rgba(0, 0, 0, 0.4) inset;
+	color: #fff;
+	margin: 7px 0;
+	position: relative;
+	z-index: var(--z-index--header-secondary);
+}
+
+
+/*
+	----------------
+	- Content wrapper
+	----------------
+*/
+
+.focus-content{
+	background: rgba(15,15,15,0.93);
+	box-shadow: 0px 1px 8px rgba(0,0,0,0.7), 0px 0px 0px 1px rgba(0,0,0,0.4) inset;
+}
+
+
+/*
+	----------------
+	- Breadcrumb navigation
+	----------------
+*/
+
+.ipsApp .ipsBreadcrumb_bottom{
+	--breadcrumb--border-width: 1px 0 0 0;
+}
+
+
+/*
+	----------------
+	- Box styles
+	----------------
+*/
+
+[data-focus-blocks~=&quot;sectiontitle&quot;] .cForumList .ipsType_sectionTitle{
+	background: transparent;
+}
+
+{{if theme.focus_event_holiday = &quot;christmas&quot;}}
+.ipsType_sectionTitle{ z-index: 1; }
+	[data-focus-blocks~=&quot;sectiontitle&quot;] .cForumList .ipsType_sectionTitle__snow{
+		top: 100%;
+	}
+{{endif}}
