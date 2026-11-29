@@ -48,11 +48,12 @@ jobs:
           node --check main.js
           node --check login.js
           node --check social-center.js
+          node --check forum.js
           node --check suite-common.js
           node --check production-tools.js
           $pkg = Get-Content package.json -Raw | ConvertFrom-Json
           $releaseNotes = "RELEASE-NOTES-$($pkg.version).md"
-          $required = @("suite-common.js", "supabase-config.js", "maunn-logo.webp", "node_modules/@supabase/supabase-js/dist/umd/supabase.js", "supabase/migrations/20261130_social_center_v3.sql", $releaseNotes)
+          $required = @("suite-common.js", "supabase-config.js", "maunn-logo.webp", "forum.html", "forum.js", "node_modules/@supabase/supabase-js/dist/umd/supabase.js", "supabase/migrations/20261130_social_center_v3.sql", "supabase/migrations/20261130_maunn_admin_forum.sql", $releaseNotes)
           foreach ($file in $required) {
             if (-not (Test-Path $file)) { throw "Required MAUNN release file is missing: $file" }
           }
