@@ -1,6 +1,6 @@
 {
   "name": "maunn-track-cue",
-  "version": "1.3.8",
+  "version": "1.3.9",
   "description": "MAUNN App Suite — Track Cue, Production Tools and Social Center",
   "main": "main.js",
   "scripts": {
