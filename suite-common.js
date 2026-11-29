@@ -20,6 +20,7 @@
   .maunn-suite-toolbar{position:fixed;right:18px;bottom:18px;z-index:8000;display:flex;gap:7px;align-items:center;font:12px "Granse",sans-serif}
   .maunn-suite-tool{position:relative;border:1px solid #ffffff35;border-radius:9px;background:#171a24ed;color:#f2f3f7;padding:10px 13px;font:700 10px "Granse",sans-serif;letter-spacing:.05em;cursor:pointer;box-shadow:0 6px 22px #0008;backdrop-filter:blur(12px)}
   .maunn-suite-tool:hover{border-color:#daccb2;filter:brightness(1.12)}
+  #maunnSuiteUpdates:disabled{opacity:.65;cursor:wait}
   .maunn-suite-dot{position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#ff4b5f;border:2px solid #11141c}
   .maunn-suite-count{display:inline-grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:20px;background:#ed4058;color:white;font-size:9px;margin-left:5px}
   .maunn-suite-overlay{position:fixed;inset:0;z-index:8500;background:#05060bcc;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px);font:13px/1.5 "Granse",sans-serif}
@@ -281,38 +282,69 @@
   }
   $('maunnSuiteAccount').addEventListener('click',openAccountSettings);
   $('maunnSuiteNotifications').addEventListener('click',openNotifications);
-  $('maunnSuiteUpdates').addEventListener('click',async()=>{
-    if(updateReady){
-      try{await window.maunnUpdater.install()}catch(error){toast(error.message||'Could not install the update.')}
-      return;
-    }
-    $('maunnSuiteUpdates').disabled=true;
-    try{await window.maunnUpdater.check();toast('Checking for MAUNN updates…')}
-    catch(error){toast(error.message||'Could not check for updates.')}
-    finally{setTimeout(()=>$('maunnSuiteUpdates').disabled=false,1200)}
-  });
-  window.maunnUpdater?.onStatus(data=>{
+  let updateStatusTimer=null;
+  function handleUpdaterStatus(data){
+    if(!data||!data.state)return;
     const button=$('maunnSuiteUpdates');
+    clearTimeout(updateStatusTimer);
     if(data.state==='downloaded'){
-      updateReady=true;button.textContent='INSTALL UPDATE';
+      updateReady=true;button.disabled=false;button.textContent='INSTALL UPDATE';button.title=data.message||'';
       $('maunnSuiteUpdateTitle').textContent='MAUNN UPDATE READY';
-      $('maunnSuiteUpdateBody').textContent='Version '+(data.availableVersion||'new')+' is downloaded. Click this card to install and restart MAUNN.';
+      $('maunnSuiteUpdateBody').textContent='Version '+(data.availableVersion||'new')+' is downloaded. Click to install and restart MAUNN.';
       $('maunnSuiteUpdateCard').classList.add('open');
-    }
-    else if(data.state==='error'){button.textContent='UPDATE ERROR';button.title=data.message||'';updateReady=false;}
-    else if(data.state==='current'){updateReady=false;button.textContent='UP TO DATE';$('maunnSuiteUpdateCard').classList.remove('open');setTimeout(()=>button.textContent='CHECK UPDATES',3500);}
-    else if(data.state==='checking'||data.state==='downloading'){
-      button.textContent='UPDATING…';
-      $('maunnSuiteUpdateTitle').textContent='MAUNN UPDATE AVAILABLE';
+    }else if(data.state==='installing'){
+      button.disabled=true;button.textContent='RESTARTING…';
+    }else if(data.state==='error'){
+      updateReady=false;button.disabled=false;button.textContent='UPDATE FAILED';button.title=data.message||'';
+      $('maunnSuiteUpdateCard').classList.remove('open');
+      if(data.message)toast(data.message);
+      updateStatusTimer=setTimeout(()=>{button.textContent='CHECK UPDATES';button.title='';},7000);
+    }else if(data.state==='current'){
+      updateReady=false;button.disabled=false;button.textContent='UP TO DATE';button.title=data.message||'';
+      $('maunnSuiteUpdateCard').classList.remove('open');
+      updateStatusTimer=setTimeout(()=>{button.textContent='CHECK UPDATES';button.title='';},4000);
+    }else if(data.state==='checking'){
+      updateReady=false;button.disabled=true;button.textContent='CHECKING…';button.title=data.message||'';
+      $('maunnSuiteUpdateCard').classList.remove('open');
+    }else if(data.state==='downloading'){
+      updateReady=false;button.disabled=true;button.textContent='DOWNLOADING'+(Number.isFinite(data.percent)?' '+Math.round(data.percent)+'%':'…');
+      button.title=data.message||'';
+      $('maunnSuiteUpdateTitle').textContent='MAUNN UPDATE FOUND';
       $('maunnSuiteUpdateBody').textContent=data.message||'A new MAUNN version is downloading in the background.';
       $('maunnSuiteUpdateCard').classList.add('open');
+    }else if(data.state==='dev'){
+      updateReady=false;button.disabled=false;button.textContent='INSTALLED APP ONLY';button.title=data.message||'';
+      $('maunnSuiteUpdateCard').classList.remove('open');
+      updateStatusTimer=setTimeout(()=>{button.textContent='CHECK UPDATES';button.title='';},5000);
+    }else{
+      updateReady=false;button.disabled=false;button.textContent='CHECK UPDATES';button.title='';
+    }
+  }
+  $('maunnSuiteUpdates').addEventListener('click',async()=>{
+    const button=$('maunnSuiteUpdates');
+    if(button.disabled)return;
+    if(updateReady){
+      try{button.disabled=true;button.textContent='RESTARTING…';await window.maunnUpdater.install()}
+      catch(error){handleUpdaterStatus({state:'error',message:error.message||'Could not install the update.'})}
+      return;
+    }
+    if(!window.maunnUpdater){toast('The MAUNN updater is unavailable in this window.');return}
+    handleUpdaterStatus({state:'checking',message:'Checking GitHub for updates…'});
+    try{
+      const result=await window.maunnUpdater.check();
+      if(result&&['dev','downloaded','downloading','current'].includes(result.state))handleUpdaterStatus(result);
+      else if(result&&result.state==='checked')window.maunnUpdater.getStatus().then(handleUpdaterStatus).catch(()=>{});
+    }catch(error){
+      handleUpdaterStatus({state:'error',message:error.message||'Could not check for updates.'});
     }
   });
+  window.maunnUpdater?.onStatus(handleUpdaterStatus);
+  window.maunnUpdater?.getStatus().then(handleUpdaterStatus).catch(error=>console.warn('[MAUNN] Could not restore updater status:',error));
   $('maunnSuiteSaveProfile').addEventListener('click',saveProfile);
   $('maunnSuiteNewNotice').addEventListener('click',()=>{clearTimeout(noticeTimer);$('maunnSuiteNewNotice').classList.remove('open');openNotifications()});
-  $('maunnSuiteUpdateCard').addEventListener('click',async()=>{
-    if(updateReady){try{await window.maunnUpdater.install()}catch(error){toast(error.message||'Could not install the update.')}}
-    else {try{await window.maunnUpdater.check()}catch(error){toast(error.message||'Could not check for updates.')}}
+  $('maunnSuiteUpdateCard').addEventListener('click',()=>{
+    if(updateReady){$('maunnSuiteUpdates').click();return}
+    $('maunnSuiteUpdates').click();
   });
   $('maunnSuiteOpenSocial').addEventListener('click',()=>window.maunnLauncher.openApp('social-center'));
   $('maunnSuiteLogout').addEventListener('click',async()=>{
