@@ -200,10 +200,15 @@ async function saveImportDb(db){await fsp.writeFile(importDbPath(),JSON.stringif
 function canonicalSoundCloud(raw){try{const u=new URL(raw);u.hostname=u.hostname.toLowerCase().replace(/^www\./,'');u.hash='';for(const k of [...u.searchParams.keys()])if(/^(utm_|si$|in$|feature$)/i.test(k))u.searchParams.delete(k);u.pathname=u.pathname.replace(/\/+$/,'');return u.href.replace(/\?$/,'')}catch{return raw}}
 function authorInfo(msg, textParts){const user=msg.author||{};const display=String(user.global_name||user.username||'Discord user');const username=String(user.username||display);let twitch='';const texts=[...(textParts||[]),...(msg.embeds||[]).flatMap(e=>[e.url||'',e.description||'',e.title||''])].join(' ');const match=texts.match(/(?:https?:\/\/)?(?:www\.)?twitch\.tv\/([A-Za-z0-9_]{3,25})/i);if(match)twitch=match[1];return {discordName:display,discordUsername:username,twitchName:twitch}}
 
-function createAppWindow(file,title,backgroundColor,width=1440,height=940,minWidth=900,minHeight=650){
- const win=new BrowserWindow({width,height,minWidth,minHeight,fullscreen:true,autoHideMenuBar:true,backgroundColor,title,icon:path.join(__dirname,'app-icon.ico'),
+function createAppWindow(file,title,backgroundColor,width=1440,height=940,minWidth=900,minHeight=650,showOnReady=true){
+ const win=new BrowserWindow({width,height,minWidth,minHeight,fullscreen:true,show:showOnReady,autoHideMenuBar:true,backgroundColor,title,icon:path.join(__dirname,'app-icon.ico'),
   webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  win.loadFile(path.join(__dirname,file));
+ if(!showOnReady){
+  win.once('ready-to-show',()=>{
+   win.webContents.executeJavaScript(`(()=>{const s=document.createElement('style');s.textContent='html{opacity:0;transform:translateY(8px) scale(.995);transition:opacity .46s cubic-bezier(.2,.8,.2,1),transform .46s cubic-bezier(.2,.8,.2,1)}html.maunn-entered{opacity:1;transform:translateY(0) scale(1)}@media(prefers-reduced-motion:reduce){html{transition:none!important}}';document.head.appendChild(s);requestAnimationFrame(()=>requestAnimationFrame(()=>document.documentElement.classList.add('maunn-entered')));})();`).then(()=>win.show()).catch(()=>win.show());
+  });
+ }
  win.webContents.setWindowOpenHandler(({url})=>{
   if(url.startsWith('https://')||url.startsWith('http://'))shell.openExternal(url).catch(()=>{});
   return {action:'deny'};
@@ -439,9 +444,13 @@ app.whenReady().then(async()=>{
    if(!access.ok)throw new Error(access.message);
   }
   const current=BrowserWindow.fromWebContents(event.sender);
-  const next=createAppWindow(config.file,config.title,config.backgroundColor,config.width,config.height,config.minWidth,config.minHeight);
+  const next=createAppWindow(config.file,config.title,config.backgroundColor,config.width,config.height,config.minWidth,config.minHeight,false);
   mainWindow=next;
-  if(current&&!current.isDestroyed())current.close();
+  await new Promise(resolve=>next.once('ready-to-show',resolve));
+  if(current&&!current.isDestroyed()){
+   await new Promise(resolve=>setTimeout(resolve,180));
+   current.close();
+  }
   return {ok:true};
  });
  ipcMain.handle('launcher:open-url',async(_event,url)=>{
