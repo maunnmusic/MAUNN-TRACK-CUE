@@ -46,11 +46,14 @@ The uploaded `Villain 4.7.8.xml` is an IPSFocus theme export for Invision Commun
 
 The MAUNN preview now uses a closer Villain-style port of the uploaded theme CSS and global-template structure:
 
-- A translucent, sticky header with blur and a dark lower edge.
-- A separate dark user/header strip with subtle inset shading.
-- A near-black content surface with restrained shadows.
-- Compact, dark breadcrumb navigation.
-- Square-edged section panels and topic rows.
-- Clear topic states for pinned, locked and new discussions.
+- A sticky primary header with the source theme's 8px backdrop blur, dark lower border and 1px/5px shadow.
+- A separate translucent user bar with the Villain 0.84 opacity and inset shadow treatment.
+- The content wrapper uses the source's near-black 0.93 opacity surface and inset shadow.
+- Breadcrumbs use the Villain dark-scheme treatment, 38px height and square corners.
+- Navigation hover/active states use the source's translucent black fills and inset active shadow.
+- Forum category/topic lists are flat, compact bordered rows rather than rounded gradient cards.
+- Section headings are separated from their list boxes, matching the Villain section-title option.
+- Topic posts use 42px headers and 14px body text with 1.6 line height.
+- Inputs, boxes and navigation use square corners, with subtle 1px borders and restrained shadows.
 
 The Forum is implemented as a native MAUNN Electron workspace and uses the existing MAUNN dark UI palette. No IPS PHP application code or theme-owned image resources are required by the preview.
