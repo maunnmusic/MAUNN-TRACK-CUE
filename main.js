@@ -158,7 +158,7 @@ autoUpdater.on('update-downloaded',info=>{
  // Updates are mandatory once downloaded; do not leave the user on an older build.
  setTimeout(()=>{
   sendUpdaterStatus('installing',`Installing MAUNN ${info.version} and restarting…`,{availableVersion:info.version});
-  autoUpdater.quitAndInstall(false,true);
+  autoUpdater.quitAndInstall(true,true);
  },1200);
 });
 autoUpdater.on('error',err=>{
