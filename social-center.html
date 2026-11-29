@@ -101,25 +101,69 @@ h1{font-family:"Brigends Expanded",Impact,sans-serif}
 .announcement-list{display:flex;flex-direction:column;gap:8px}
 .profile-name-button{background:none;border:0;color:inherit;font:700 10px "Granse",sans-serif;text-transform:uppercase;cursor:pointer;padding:0}
 .profile-name-button:hover{color:#d4c2ff;text-decoration:underline}
+
+.top{gap:18px}
+.userbar{align-items:flex-start;order:2;max-width:min(32vw,430px);min-width:180px;margin-right:auto}
+.username-button{border:0;background:transparent;color:#fff;padding:4px 0;font:700 clamp(20px,2.3vw,30px) "Granse",sans-serif;letter-spacing:.015em;text-transform:uppercase;text-align:left;cursor:pointer;line-height:1.1}
+.username-button:hover{color:#daccb2;text-shadow:0 0 16px #daccb266}
+.brandmeta{order:3}
+.topactions{order:4}
+.logo{order:1}
+.tabs{display:flex;width:100%;gap:7px;padding:15px clamp(10px,2vw,28px) 0;flex-wrap:nowrap}
+.tab{flex:1 1 0;min-width:0;white-space:nowrap;text-align:center;padding:12px 8px;font:700 clamp(9px,.8vw,12px) "Granse",sans-serif}
+.profile-social-links{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}
+.profile-link{transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;border:0;font-size:11px;padding:10px 16px}
+.profile-link:hover{transform:translateY(-3px) scale(1.04);filter:brightness(1.12)}
+.profile-link.spotify{background:#1ed760;color:#061b0d;box-shadow:0 0 0 #1ed76000}
+.profile-link.spotify:hover{box-shadow:0 0 18px #1ed76088}
+.profile-link.twitch{background:#9146ff;color:white}
+.profile-link.twitch:hover{box-shadow:0 0 18px #9146ff99}
+.profile-link.soundcloud{background:#ff5500;color:white}
+.profile-link.soundcloud:hover{box-shadow:0 0 18px #ff550099}
+.presence-avatar{position:relative}
+.presence-dot{position:absolute;right:-3px;top:-3px;width:13px;height:13px;border-radius:50%;border:2px solid #151821;z-index:2}
+.presence-dot.online{background:#47e37c;box-shadow:0 0 10px #47e37c99}
+.presence-dot.offline{background:#858b98;box-shadow:0 0 3px #858b9888}
+.profile-presence{font-size:10px;margin-top:5px;letter-spacing:.07em}
+.profile-presence.online{color:#55ee89;text-shadow:0 0 11px #55ee8977}
+.profile-presence.offline{color:#9ba2af}
+.profile-presence b{font-weight:700}
+.profile-stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.profile-stat{padding:11px 14px;border:1px solid #ffffff20;border-radius:8px;background:#121620;min-width:140px}
+.profile-stat strong{display:block;font-size:16px;color:#f1f2f6}
+.profile-stat span{font-size:9px;color:#9299a8;letter-spacing:.1em}
+.profile-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.profile-tag{display:inline-flex;border-radius:5px;padding:4px 8px;font-size:9px;font-weight:700;letter-spacing:.04em;color:#fff;box-shadow:0 2px 9px #0005}
+.tag-editor{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:9px;padding-top:9px;border-top:1px solid #ffffff16}
+.tag-editor input[type=text]{max-width:145px;min-width:100px;padding:7px;background:#0e1119;border:1px solid #ffffff27;border-radius:6px;color:#fff;font:11px "Granse",sans-serif}
+.tag-editor input[type=color]{width:34px;height:30px;padding:2px;background:#0e1119;border:1px solid #ffffff27;border-radius:6px}
+.online-row{display:flex;align-items:center;gap:12px;border:1px solid #ffffff1b;background:#131720;border-radius:9px;padding:11px}
+.online-row .row-title{font-size:13px}
+.social-center-notice{position:fixed;right:22px;top:85px;z-index:9000;width:min(400px,calc(100vw - 44px));padding:14px 16px;background:linear-gradient(145deg,#292d3b,#181c27);border:1px solid #ffffff30;border-radius:12px;box-shadow:0 16px 44px #000b;animation:notice-in .3s ease}
+@keyframes notice-in{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:850px){.tabs{flex-wrap:wrap}.tab{flex-basis:calc(50% - 7px)}.userbar{min-width:0;max-width:100%;width:auto}.brandmeta{flex:1}}
+@media(max-width:560px){.tabs{gap:5px;padding-left:8px;padding-right:8px}.tab{flex-basis:100%}.username-button{font-size:19px}.topactions{width:auto}}
 </style>
 </head>
 <body>
 <header class="top">
   <img class="logo" src="maunn-logo.webp" alt="MAUNN">
+  <div class="userbar"><button class="username-button" id="currentUsername" type="button">LOADING PROFILE…</button></div>
   <div class="brandmeta"><div class="kicker">MAUNN COMMUNITY</div><h1>SOCIAL CENTER</h1></div>
-  <div class="userbar"><div class="username" id="currentUsername">Loading profile…</div></div>
   <div class="topactions"><button class="btn" id="socialHome">APP CENTER</button><button class="btn btn-danger" id="socialLogout">LOG OUT</button></div>
 </header>
 <nav class="tabs">
   <button class="tab active" data-tab="friends">FRIENDS<i class="unread-dot hidden"></i></button>
   <button class="tab" data-tab="all-chat">ALL CHAT</button>
   <button class="tab" data-tab="direct">DIRECT MESSAGES<i class="unread-dot hidden"></i></button>
-  <button class="tab" data-tab="profile">PROFILE</button>
+  <button class="tab" id="yourProfileTab" data-tab="profile">YOUR PROFILE</button>
+  <button class="tab hidden" id="otherProfileTab" data-tab="other-profile">PROFILE</button>
+  <button class="tab hidden" id="onlineTab" data-tab="online">ONLINE USERS</button>
   <button class="tab hidden" id="adminTabButton" data-tab="admin">ADMIN</button>
 </nav>
 <main>
 <section class="panel active" id="panel-friends">
-  <div class="profile-card"><div class="avatar" id="userAvatar">M</div><div class="row-info"><div class="row-title" id="profileUsername">YOUR MAUNN PROFILE</div><div class="row-meta" id="profileSummary">Customize your logo, bio and music/social links in Account Settings.</div></div><button class="mini purple" id="viewOwnProfile">VIEW PROFILE</button></div>
+  <div class="profile-card"><div class="avatar presence-avatar" id="userAvatar">M<span class="presence-dot offline" id="ownPresenceDot"></span></div><div class="row-info"><div class="row-title" id="profileUsername">YOUR MAUNN PROFILE</div><div class="row-meta" id="profileSummary">Customize your logo, bio and music/social links in Account Settings.</div></div><button class="mini purple" id="viewOwnProfile">VIEW PROFILE</button></div>
   <div class="grid">
     <div class="card">
       <h2>FIND PEOPLE</h2><p class="lede">Search by exact username and send a friend request.</p>
@@ -139,12 +183,13 @@ h1{font-family:"Brigends Expanded",Impact,sans-serif}
 </section>
 <section class="panel" id="panel-profile">
   <div class="card profile-public-card">
+    <div class="profile-social-links" id="profilePublicLinks"></div>
     <div class="profile-public-head">
-      <div class="profile-public-avatar" id="profilePublicAvatar">M</div>
-      <div class="row-info"><div class="profile-public-name" id="profilePublicName">MAUNN MEMBER</div><div class="row-meta" id="profilePublicRole"></div></div>
+      <div class="profile-public-avatar presence-avatar" id="profilePublicAvatar">M<span class="presence-dot offline" id="profilePresenceDot"></span></div>
+      <div class="row-info"><div class="profile-public-name" id="profilePublicName">MAUNN MEMBER</div><div class="row-meta" id="profilePublicRole"></div><div class="profile-presence offline" id="profilePresenceText"><b>THIS USER IS OFFLINE</b></div><div class="profile-tags" id="profilePublicTags"></div></div>
     </div>
     <p class="profile-public-description" id="profilePublicDescription">This member has not added a description yet.</p>
-    <div class="profile-public-links" id="profilePublicLinks"></div>
+    <div class="profile-stats" id="profileStats"></div>
     <div class="row-actions profile-public-actions">
       <button class="btn btn-purple" id="editOwnProfile">EDIT MY PROFILE</button>
       <button class="btn btn-purple hidden" id="profileMessage">MESSAGE</button>
@@ -152,6 +197,9 @@ h1{font-family:"Brigends Expanded",Impact,sans-serif}
     </div>
     <div class="status" id="profileStatus"></div>
   </div>
+</section>
+<section class="panel" id="panel-online">
+  <div class="card"><h2>ONLINE MEMBERS</h2><p class="lede">Members currently active in MAUNN.</p><div class="users-list" id="onlineUsers"><div class="empty">Loading online members…</div></div><div class="status" id="onlineStatus"></div></div>
 </section>
 <section class="panel" id="panel-all-chat">
   <div class="card">
