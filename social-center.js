@@ -8,7 +8,7 @@ const setStatus = (id,message,type='') => {
 };
 const cfg=window.MAUNN_SUPABASE_CONFIG||{};
 let supabaseClient=null,user=null,profile=null,currentFriendId='',isAdmin=false,viewedProfileId=null;
-let globalChannel=null,directChannel=null,presenceChannel=null;
+let globalChannel=null,directChannel=null;
 const onlineUserIds=new Set();
 const storage={
   getItem:()=>window.maunnAuthStorage.getItem(),
@@ -112,6 +112,7 @@ async function refreshOnlineIds(){
     onlineUserIds.clear();(data||[]).forEach(row=>onlineUserIds.add(row.user_id));
     setPresenceDot($('ownPresenceDot'),onlineUserIds.has(user.id));
     document.querySelectorAll('[data-presence-user]').forEach(el=>setPresenceDot(el.querySelector('.presence-dot'),onlineUserIds.has(el.dataset.presenceUser)));
+    if(viewedProfileId){const online=onlineUserIds.has(viewedProfileId);setPresenceDot($('profilePresenceDot'),online);if($('profilePresenceText')){$('profilePresenceText').className='profile-presence '+(online?'online':'offline');$('profilePresenceText').innerHTML=online?'<b>THIS USER IS ONLINE</b>':'<b>THIS USER IS OFFLINE</b>';}}
   }catch(error){console.warn('Online presence is unavailable until the v3 migration is applied:',error.message||error)}
 }
 async function loadOnlineUsers(){
@@ -419,7 +420,6 @@ document.addEventListener('click',event=>{
 function startRealtime(){
   if(globalChannel)supabaseClient.removeChannel(globalChannel);
   if(directChannel)supabaseClient.removeChannel(directChannel);
-  if(presenceChannel)supabaseClient.removeChannel(presenceChannel);
   globalChannel=supabaseClient.channel('maunn-global-chat')
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages',filter:'recipient_id=is.null'},loadGlobalMessages)
     .subscribe();
@@ -429,14 +429,7 @@ function startRealtime(){
       if(row.sender_id===user.id||row.recipient_id===user.id)loadDirectMessages();
     })
     .subscribe();
-  presenceChannel=supabaseClient.channel('maunn-user-presence')
-    .on('postgres_changes',{event:'*',schema:'public',table:'user_presence'},async()=>{
-      await refreshOnlineIds();
-      if(document.querySelector('.tab[data-tab="online"]').classList.contains('active'))loadOnlineUsers();
-      if(document.querySelector('.tab[data-tab="friends"]').classList.contains('active'))refreshFriends();
-      if(document.querySelector('.tab[data-tab="profile"]').classList.contains('active')||document.querySelector('.tab[data-tab="other-profile"]').classList.contains('active'))viewProfile(viewedProfileId||user.id);
-    })
-    .subscribe();
+
 }
 
 async function loadAnnouncements(){
@@ -548,7 +541,7 @@ async function init(){
     viewedProfileId=user.id;
     await viewProfile(user.id);
     await loadOnlineUsers();
-    setInterval(()=>{loadOnlineUsers();refreshOnlineIds()},30000);
+    setInterval(loadOnlineUsers,30000);
     startRealtime();
     loadGlobalMessages();
     if(isAdmin)loadAnnouncements();
