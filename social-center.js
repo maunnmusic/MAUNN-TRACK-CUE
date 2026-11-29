@@ -8,7 +8,8 @@ const setStatus = (id,message,type='') => {
 };
 const cfg=window.MAUNN_SUPABASE_CONFIG||{};
 let supabaseClient=null,user=null,profile=null,currentFriendId='',isAdmin=false,viewedProfileId=null;
-let globalChannel=null,directChannel=null;
+let globalChannel=null,directChannel=null,presenceChannel=null;
+const onlineUserIds=new Set();
 const storage={
   getItem:()=>window.maunnAuthStorage.getItem(),
   setItem:(_key,value)=>window.maunnAuthStorage.setItem(_key,value),
@@ -19,15 +20,21 @@ function isConfigured(){
 }
 function showTab(name){
   document.querySelectorAll('.tab[data-tab]').forEach(tab=>tab.classList.toggle('active',tab.dataset.tab===name));
-  document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id==='panel-'+name));
+  document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id==='panel-'+(name==='other-profile'?'profile':name)));
+  $('otherProfileTab').classList.toggle('hidden',name!=='other-profile');
   if(name==='all-chat')loadGlobalMessages();
   if(name==='direct')loadDirectMessages();
-  if(name==='profile'&&user)viewProfile(viewedProfileId||user.id);
+  if(name==='profile'&&user){viewedProfileId=user.id;viewProfile(user.id);}
+  if(name==='other-profile'&&user&&viewedProfileId)viewProfile(viewedProfileId);
+  if(name==='online')loadOnlineUsers();
   if(name==='admin'&&isAdmin){loadAdminUsers();loadAnnouncements();}
   if(name==='friends')markNotificationsRead('friend_request');
 }
 document.querySelectorAll('.tab[data-tab]').forEach(tab=>tab.addEventListener('click',()=>showTab(tab.dataset.tab)));
 $('socialHome').addEventListener('click',()=>window.maunnLauncher.openApp('home'));
+$('currentUsername').addEventListener('click',()=>showTab('profile'));
+$('yourProfileTab').addEventListener('click',()=>showTab('profile'));
+$('otherProfileTab').addEventListener('click',()=>showTab('other-profile'));
 $('socialLogout').addEventListener('click',async()=>{
   try{await supabaseClient.auth.signOut()}catch{}
   await window.maunnAuthStorage.removeItem();
@@ -46,7 +53,7 @@ async function guardSession(){
     setStatus('friendsStatus','Your account is suspended: '+ban.reason,'error');
     window.maunnLauncher.openApp('login');return false;
   }
-  const {data:profileRow,error:profileError}=await supabaseClient.from('profiles').select('id,username,avatar_url,description,soundcloud_url,spotify_url,twitch_url,is_admin,created_at').eq('id',user.id).single();
+  const {data:profileRow,error:profileError}=await supabaseClient.from('profiles').select('id,username,avatar_url,description,soundcloud_url,spotify_url,twitch_url,is_admin,created_at,notification_sound_enabled').eq('id',user.id).single();
   if(profileError)throw new Error('Your profile could not be loaded. Run the Social Center v2 SQL migration.');
   profile=profileRow;
   isAdmin=!!profile.is_admin;
@@ -57,6 +64,7 @@ async function guardSession(){
   if(ownLogo)$('userAvatar').innerHTML='<img src="'+escapeHtml(ownLogo)+'" alt="">';
   else $('userAvatar').textContent=(profile.username[0]||'M').toUpperCase();
   $('adminTabButton').classList.toggle('hidden',!isAdmin);
+  $('onlineTab').classList.remove('hidden');
   return true;
 }
 
@@ -80,6 +88,41 @@ function externalProfileUrl(value,domain){
     const host=url.hostname.toLowerCase().replace(/^www\./,'');
     return url.protocol==='https:'&&(host===domain||host.endsWith('.'+domain))?url.href:'';
   }catch{return ''}
+}
+function formatOnlineTime(seconds){
+  const total=Math.max(0,Number(seconds)||0);
+  const hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60);
+  if(hours>=24){const days=Math.floor(hours/24);return days+'D '+(hours%24)+'H'}
+  if(hours>0)return hours+'H '+minutes+'M';
+  return minutes+'M';
+}
+function setPresenceDot(el,online){
+  if(!el)return;el.classList.toggle('online',!!online);el.classList.toggle('offline',!online);
+}
+function avatarMarkup(row,small=true){
+  const logo=profileLogoUrl(row?.avatar_url);
+  const initial=escapeHtml((row?.username||'M').slice(0,1).toUpperCase());
+  const online=onlineUserIds.has(row?.id);
+  return '<div class="'+(small?'avatar':'profile-public-avatar')+' presence-avatar">'+(logo?'<img src="'+escapeHtml(logo)+'" alt="">':initial)+'<span class="presence-dot '+(online?'online':'offline')+'"></span></div>';
+}
+async function refreshOnlineIds(){
+  try{
+    const {data,error}=await supabaseClient.rpc('maunn_online_users');
+    if(error)throw error;
+    onlineUserIds.clear();(data||[]).forEach(row=>onlineUserIds.add(row.user_id));
+    setPresenceDot($('ownPresenceDot'),onlineUserIds.has(user.id));
+  }catch(error){console.warn('Online presence is unavailable until the v3 migration is applied:',error.message||error)}
+}
+async function loadOnlineUsers(){
+  if(!user)return;
+  try{
+    const {data,error}=await supabaseClient.rpc('maunn_online_users');
+    if(error)throw error;
+    onlineUserIds.clear();(data||[]).forEach(row=>onlineUserIds.add(row.user_id));
+    setPresenceDot($('ownPresenceDot'),onlineUserIds.has(user.id));
+    $('onlineUsers').innerHTML=(data||[]).length?(data||[]).map(row=>'<div class="online-row">'+avatarMarkup({id:row.user_id,username:row.username,avatar_url:row.avatar_url})+'<div class="row-info"><div class="row-title">'+userNameButton(row.user_id,row.username)+(row.is_admin?'<span class="badge admin">ADMIN</span>':'')+'</div><div class="row-meta"><span style="color:#58eb8b">ONLINE NOW</span></div></div><button class="mini" data-view-profile="'+row.user_id+'">PROFILE</button></div>').join(''):'<div class="empty">No members are online right now.</div>';
+    setStatus('onlineStatus',(data||[]).length+' member(s) online.','good');
+  }catch(error){setStatus('onlineStatus',error.message||'Could not load online members. Run the v3 SQL migration.','error')}
 }
 function userNameButton(id,name){
   return '<button class="profile-name-button" type="button" data-view-profile="'+id+'">'+escapeHtml(String(name||'MAUNN MEMBER').toUpperCase())+'</button>';
