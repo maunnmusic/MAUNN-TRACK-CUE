@@ -103,7 +103,7 @@ function avatarMarkup(row,small=true){
   const logo=profileLogoUrl(row?.avatar_url);
   const initial=escapeHtml((row?.username||'M').slice(0,1).toUpperCase());
   const online=onlineUserIds.has(row?.id);
-  return '<div class="'+(small?'avatar':'profile-public-avatar')+' presence-avatar">'+(logo?'<img src="'+escapeHtml(logo)+'" alt="">':initial)+'<span class="presence-dot '+(online?'online':'offline')+'"></span></div>';
+  return '<div class="'+(small?'avatar':'profile-public-avatar')+' presence-avatar" data-presence-user="'+escapeHtml(row?.id||'')+'">'+(logo?'<img src="'+escapeHtml(logo)+'" alt="">':initial)+'<span class="presence-dot '+(online?'online':'offline')+'"></span></div>';
 }
 async function refreshOnlineIds(){
   try{
@@ -111,6 +111,7 @@ async function refreshOnlineIds(){
     if(error)throw error;
     onlineUserIds.clear();(data||[]).forEach(row=>onlineUserIds.add(row.user_id));
     setPresenceDot($('ownPresenceDot'),onlineUserIds.has(user.id));
+    document.querySelectorAll('[data-presence-user]').forEach(el=>setPresenceDot(el.querySelector('.presence-dot'),onlineUserIds.has(el.dataset.presenceUser)));
   }catch(error){console.warn('Online presence is unavailable until the v3 migration is applied:',error.message||error)}
 }
 async function loadOnlineUsers(){
@@ -432,6 +433,8 @@ function startRealtime(){
     .on('postgres_changes',{event:'*',schema:'public',table:'user_presence'},async()=>{
       await refreshOnlineIds();
       if(document.querySelector('.tab[data-tab="online"]').classList.contains('active'))loadOnlineUsers();
+      if(document.querySelector('.tab[data-tab="friends"]').classList.contains('active'))refreshFriends();
+      if(document.querySelector('.tab[data-tab="profile"]').classList.contains('active')||document.querySelector('.tab[data-tab="other-profile"]').classList.contains('active'))viewProfile(viewedProfileId||user.id);
     })
     .subscribe();
 }
