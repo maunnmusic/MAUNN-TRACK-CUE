@@ -57,7 +57,7 @@ After the first administrator is established, further role changes are made in t
 
 ## 5. Build the Windows app
 
-After committing `supabase-config.js` and deploying the database/functions, run the repository's **Build and publish MAUNN TRACK CUE (Windows)** workflow from the GitHub Actions tab. The current planned suite release is **1.3.3**. It includes the private Admin Forum workspace and login-time mandatory update checks. The resulting release contains all workspaces, shared account settings, profile editing, notifications and announcement pop-ups.
+After committing `supabase-config.js` and deploying the database/functions, run the repository's **Build and publish MAUNN TRACK CUE (Windows)** workflow from the GitHub Actions tab. The current planned suite release is **1.3.6** (code pushed to `main`; Windows release publication is a separate step). It includes the private Admin Forum workspace and login-time mandatory update checks. The resulting release contains all workspaces, shared account settings, profile editing, notifications and announcement pop-ups.
 
 ## What is stored
 
