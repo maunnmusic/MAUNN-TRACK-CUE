@@ -112,6 +112,29 @@
   document.querySelectorAll('[data-close-suite]').forEach(b=>b.addEventListener('click',()=>closeOverlay(b.dataset.closeSuite==='account'?'maunnSuiteAccountOverlay':'maunnSuiteNotificationsOverlay')));
   ['maunnSuiteAccountOverlay','maunnSuiteNotificationsOverlay','maunnSuiteAnnouncementOverlay'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)closeOverlay(id)}));
   function toast(message){const el=$('maunnSuiteToast');el.textContent=message;el.classList.add('open');clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove('open'),5000);}
+  function playNotificationSound(){
+    if(currentProfile?.notification_sound_enabled===false)return;
+    try{
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+      const context=new AudioCtx(),now=context.currentTime;
+      [740,980].forEach((frequency,index)=>{
+        const oscillator=context.createOscillator(),gain=context.createGain();
+        oscillator.type='sine';oscillator.frequency.value=frequency;
+        gain.gain.setValueAtTime(.0001,now+index*.13);
+        gain.gain.exponentialRampToValueAtTime(.055,now+index*.13+.025);
+        gain.gain.exponentialRampToValueAtTime(.0001,now+index*.13+.18);
+        oscillator.connect(gain);gain.connect(context.destination);
+        oscillator.start(now+index*.13);oscillator.stop(now+index*.13+.19);
+      });
+      setTimeout(()=>context.close().catch(()=>{}),650);
+    }catch{}
+  }
+  function showNoticeCard(item){
+    $('maunnSuiteNewNoticeTitle').textContent=item.title||'NEW NOTIFICATION';
+    $('maunnSuiteNewNoticeBody').textContent=item.body||'You have a new MAUNN notification.';
+    $('maunnSuiteNewNotice').classList.add('open');
+    clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('maunnSuiteNewNotice').classList.remove('open'),6500);
+  }
   let client=null, currentUser=null, currentProfile=null, notifications=[], notificationChannel=null, announcementNotification=null, updateReady=false, initialNotificationsLoaded=false;
   const knownNotificationIds=new Set();
   let noticeTimer=null;
@@ -191,6 +214,10 @@
       const {data,error}=await c.from('user_notifications').select('id,actor_id,notification_type,title,body,entity_id,created_at,read_at').eq('recipient_id',currentUser.id).order('created_at',{ascending:false}).limit(60);
       if(error)throw error;
       notifications=data||[];
+      const newItems=initialNotificationsLoaded?notifications.filter(n=>!knownNotificationIds.has(n.id)&&!n.read_at):[];
+      notifications.forEach(n=>knownNotificationIds.add(n.id));
+      if(initialNotificationsLoaded&&newItems.length){showNoticeCard(newItems[0]);playNotificationSound();}
+      initialNotificationsLoaded=true;
       renderNotificationState();
       renderNotificationList();
       const freshAnnouncements=notifications.filter(n=>n.notification_type==='announcement'&&!n.read_at);
@@ -251,12 +278,27 @@
   });
   window.maunnUpdater?.onStatus(data=>{
     const button=$('maunnSuiteUpdates');
-    if(data.state==='downloaded'){updateReady=true;button.textContent='INSTALL UPDATE';}
+    if(data.state==='downloaded'){
+      updateReady=true;button.textContent='INSTALL UPDATE';
+      $('maunnSuiteUpdateTitle').textContent='MAUNN UPDATE READY';
+      $('maunnSuiteUpdateBody').textContent='Version '+(data.availableVersion||'new')+' is downloaded. Click this card to install and restart MAUNN.';
+      $('maunnSuiteUpdateCard').classList.add('open');
+    }
     else if(data.state==='error'){button.textContent='UPDATE ERROR';button.title=data.message||'';updateReady=false;}
-    else if(data.state==='current'){updateReady=false;button.textContent='UP TO DATE';setTimeout(()=>button.textContent='CHECK UPDATES',3500);}
-    else if(data.state==='checking'||data.state==='downloading'){button.textContent='UPDATING…';}
+    else if(data.state==='current'){updateReady=false;button.textContent='UP TO DATE';$('maunnSuiteUpdateCard').classList.remove('open');setTimeout(()=>button.textContent='CHECK UPDATES',3500);}
+    else if(data.state==='checking'||data.state==='downloading'){
+      button.textContent='UPDATING…';
+      $('maunnSuiteUpdateTitle').textContent='MAUNN UPDATE AVAILABLE';
+      $('maunnSuiteUpdateBody').textContent=data.message||'A new MAUNN version is downloading in the background.';
+      $('maunnSuiteUpdateCard').classList.add('open');
+    }
   });
   $('maunnSuiteSaveProfile').addEventListener('click',saveProfile);
+  $('maunnSuiteNewNotice').addEventListener('click',()=>{clearTimeout(noticeTimer);$('maunnSuiteNewNotice').classList.remove('open');openNotifications()});
+  $('maunnSuiteUpdateCard').addEventListener('click',async()=>{
+    if(updateReady){try{await window.maunnUpdater.install()}catch(error){toast(error.message||'Could not install the update.')}}
+    else {try{await window.maunnUpdater.check()}catch(error){toast(error.message||'Could not check for updates.')}}
+  });
   $('maunnSuiteOpenSocial').addEventListener('click',()=>window.maunnLauncher.openApp('social-center'));
   $('maunnSuiteLogout').addEventListener('click',async()=>{
     try{const c=getClient();if(c)await c.auth.signOut()}catch{}
