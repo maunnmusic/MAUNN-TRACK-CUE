@@ -44,16 +44,18 @@ This is a development preview, not a complete public forum system yet. Member-fa
 
 The uploaded `Villain 4.7.8.xml` is an IPSFocus theme export for Invision Community 4.7.8. It contains theme CSS and global templates; it is not an exported Forum application or a database/backend package.
 
-The MAUNN preview now uses a closer Villain-style port of the uploaded theme CSS and global-template structure:
+The MAUNN preview uses a native Villain-inspired port of the theme CSS and global-template structure:
 
-- A sticky primary header with the source theme's 8px backdrop blur, dark lower border and 1px/5px shadow.
-- A separate translucent user bar with the Villain 0.84 opacity and inset shadow treatment.
-- The content wrapper uses the source's near-black 0.93 opacity surface and inset shadow.
-- Breadcrumbs use the Villain dark-scheme treatment, 38px height and square corners.
-- Navigation hover/active states use the source's translucent black fills and inset active shadow.
-- Forum category/topic lists are flat, compact bordered rows rather than rounded gradient cards.
-- Section headings are separated from their list boxes, matching the Villain section-title option.
-- Topic posts use 42px headers and 14px body text with 1.6 line height.
-- Inputs, boxes and navigation use square corners, with subtle 1px borders and restrained shadows.
+- A sticky primary header with 8px backdrop blur, dark lower border and subtle shadow.
+- A separate translucent user bar with inset shadow treatment.
+- A near-black translucent content surface.
+- Dark breadcrumbs with 38px height and square corners.
+- Translucent navigation hover and active states.
+- Flat, compact bordered category and topic rows.
+- Section headings separated from list boxes.
+- Topic post headers at 42px and 14px body text with 1.6 line height.
+- Square controls and boxes with subtle borders and restrained shadows.
 
-The Forum is implemented as a native MAUNN Electron workspace and uses the existing MAUNN dark UI palette. No IPS PHP application code or theme-owned image resources are required by the preview.
+The theme stylesheet is `forum-villain.css`, linked by `forum.html` and included in the Windows application build. The packaging step validates that the stylesheet is present, so the themed Forum loads in packaged builds as well as development.
+
+The Forum remains a native MAUNN Electron workspace using the existing MAUNN dark UI palette. No IPS PHP application code or theme-owned image resources are required.
