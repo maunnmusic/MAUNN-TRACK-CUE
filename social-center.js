@@ -458,11 +458,25 @@ async function loadAdminUsers(){
     const {data,error}=await supabaseClient.functions.invoke('social-admin-users',{body:{}});
     if(error)throw error;
     const users=data?.users||[];
+    const ids=users.map(item=>item.id);
+    let tagRows=[];
+    if(ids.length){
+      const {data:tagData,error:tagError}=await supabaseClient.from('profile_tags').select('id,user_id,tag_text,color').in('user_id',ids).order('created_at',{ascending:true});
+      if(tagError)throw tagError;
+      tagRows=tagData||[];
+    }
+    const tagsByUser=new Map();
+    tagRows.forEach(tag=>{const list=tagsByUser.get(tag.user_id)||[];list.push(tag);tagsByUser.set(tag.user_id,list)});
     $('adminUsers').innerHTML=users.length?users.map(item=>{
       const badges=(item.is_admin?'<span class="badge admin">ADMIN</span>':'')+(item.banned?'<span class="badge banned">BANNED</span>':'');
       const roleAction=item.is_admin?'demote':'promote';
       const banAction=item.banned?'unban':'ban';
-      return '<div class="user-row '+(item.banned?'banned':'')+'"><div class="row-info"><div class="row-title">'+userNameButton(item.id,item.username||'NO USERNAME')+badges+'</div><div class="row-meta">'+escapeHtml(item.email)+'</div><div class="row-meta">Registered '+escapeHtml(new Date(item.created_at).toLocaleDateString())+(item.banned?' · '+escapeHtml(item.ban_reason):'')+'</div></div><div class="row-actions">'+(item.id===user.id?'<span class="badge">YOU</span>':'')+'<button class="mini purple" data-admin-action="'+roleAction+'" data-user-id="'+item.id+'" '+(item.id===user.id?'disabled':'')+'>'+(item.is_admin?'REMOVE ADMIN':'MAKE ADMIN')+'</button><button class="mini '+(item.banned?'green':'red')+'" data-admin-action="'+banAction+'" data-user-id="'+item.id+'" '+(item.id===user.id?'disabled':'')+'>'+(item.banned?'UNBAN':'BAN')+'</button></div></div>';
+      const tags=tagsByUser.get(item.id)||[];
+      const tagsHtml=tags.map(tag=>{
+        const color=/^#[0-9a-f]{6}$/i.test(tag.color)?tag.color:'#b49cff';
+        return '<span class="profile-tag" style="background:'+color+'">'+escapeHtml(tag.tag_text)+' <button type="button" class="tag-remove" data-remove-tag="'+tag.id+'" aria-label="Remove tag">×</button></span>';
+      }).join('');
+      return '<div class="user-row '+(item.banned?'banned':'')+'"><div class="row-info"><div class="row-title">'+userNameButton(item.id,item.username||'NO USERNAME')+badges+'</div><div class="row-meta">'+escapeHtml(item.email)+'</div><div class="row-meta">Registered '+escapeHtml(new Date(item.created_at).toLocaleDateString())+(item.banned?' · '+escapeHtml(item.ban_reason):'')+'</div><div class="profile-tags">'+tagsHtml+'</div><div class="tag-editor"><input type="text" maxlength="28" placeholder="CUSTOM USER TAG" data-tag-name="'+item.id+'"><input type="color" value="#b49cff" data-tag-color="'+item.id+'" aria-label="Tag color"><button class="mini purple" data-add-tag="'+item.id+'">ADD TAG</button></div></div><div class="row-actions">'+(item.id===user.id?'<span class="badge">YOU</span>':'')+'<button class="mini purple" data-admin-action="'+roleAction+'" data-user-id="'+item.id+'" '+(item.id===user.id?'disabled':'')+'>'+(item.is_admin?'REMOVE ADMIN':'MAKE ADMIN')+'</button><button class="mini '+(item.banned?'green':'red')+'" data-admin-action="'+banAction+'" data-user-id="'+item.id+'" '+(item.id===user.id?'disabled':'')+'>'+(item.banned?'UNBAN':'BAN')+'</button></div></div>';
     }).join(''):'<div class="empty">No registered users were found.</div>';
     setStatus('adminStatus',users.length+' account(s) loaded.','good');
   }catch(error){$('adminUsers').innerHTML='<div class="empty">Admin list unavailable.</div>';setStatus('adminStatus',error.message||'Admin function is unavailable. Deploy the Supabase Edge Functions.','error')}
@@ -470,6 +484,30 @@ async function loadAdminUsers(){
 $('adminTabButton').addEventListener('click',()=>{if(isAdmin)loadAdminUsers()});
 $('refreshAdmin').addEventListener('click',loadAdminUsers);
 $('adminUsers').addEventListener('click',async event=>{
+  const addTag=event.target.closest('[data-add-tag]');
+  const removeTag=event.target.closest('[data-remove-tag]');
+  if(addTag){
+    const targetUserId=addTag.dataset.addTag;
+    const name=$('adminUsers').querySelector('[data-tag-name="'+targetUserId+'"]')?.value.trim();
+    const color=$('adminUsers').querySelector('[data-tag-color="'+targetUserId+'"]')?.value||'#b49cff';
+    if(!name){setStatus('adminStatus','Enter a tag name first.','error');return}
+    addTag.disabled=true;
+    try{
+      const {error}=await supabaseClient.from('profile_tags').insert({user_id:targetUserId,tag_text:name,color,created_by:user.id});
+      if(error)throw error;
+      setStatus('adminStatus','Custom profile tag added.','good');await loadAdminUsers();
+    }catch(error){setStatus('adminStatus',error.message||'Could not add tag. Run the Social Center v3 migration.','error');addTag.disabled=false}
+    return;
+  }
+  if(removeTag){
+    removeTag.disabled=true;
+    try{
+      const {error}=await supabaseClient.from('profile_tags').delete().eq('id',removeTag.dataset.removeTag);
+      if(error)throw error;
+      setStatus('adminStatus','Custom profile tag removed.','good');await loadAdminUsers();
+    }catch(error){setStatus('adminStatus',error.message||'Could not remove tag.','error');removeTag.disabled=false}
+    return;
+  }
   const button=event.target.closest('[data-admin-action]');if(!button||button.disabled)return;
   const action=button.dataset.adminAction,targetUserId=button.dataset.userId;
   let reason='App access suspended';
