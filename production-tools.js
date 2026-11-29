@@ -6,11 +6,17 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, ch => ({'&':'&am
 
 document.querySelectorAll('.tab[data-tab]').forEach((button) => {
   button.addEventListener('click', () => {
+    const target='panel-'+button.dataset.tab;
     document.querySelectorAll('.tab[data-tab]').forEach((item) => item.classList.toggle('active', item === button));
-    document.querySelectorAll('.panel').forEach((panel) => panel.classList.toggle('active', panel.id === 'panel-' + button.dataset.tab));
+    document.querySelectorAll('.panel').forEach((panel) => panel.classList.toggle('active', panel.id === target));
   });
 });
-$('backToLauncher').addEventListener('click', () => window.maunnLauncher.openApp('home'));
+$('backToLauncher').addEventListener('click', () => {
+  if(document.body.classList.contains('app-exit'))return;
+  document.body.classList.add('app-exit');
+  const delay=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:320;
+  window.setTimeout(()=>window.maunnLauncher.openApp('home'),delay);
+});
 
 const KEY_ROOTS = {'C':0,'C#':1,'D':2,'D#':3,'E':4,'F':5,'F#':6,'G':7,'G#':8,'A':9,'A#':10,'B':11};
 const MAJOR_SCALE = [0,2,4,5,7,9,11];
