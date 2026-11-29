@@ -112,21 +112,33 @@
   document.querySelectorAll('[data-close-suite]').forEach(b=>b.addEventListener('click',()=>closeOverlay(b.dataset.closeSuite==='account'?'maunnSuiteAccountOverlay':'maunnSuiteNotificationsOverlay')));
   ['maunnSuiteAccountOverlay','maunnSuiteNotificationsOverlay','maunnSuiteAnnouncementOverlay'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)closeOverlay(id)}));
   function toast(message){const el=$('maunnSuiteToast');el.textContent=message;el.classList.add('open');clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove('open'),5000);}
+  let notificationAudioContext=null;
+  document.addEventListener('pointerdown',()=>{
+    try{
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;
+      if(AudioCtx&&!notificationAudioContext)notificationAudioContext=new AudioCtx();
+      if(notificationAudioContext?.state==='suspended')notificationAudioContext.resume().catch(()=>{});
+    }catch{}
+  },{once:true});
   function playNotificationSound(){
     if(currentProfile?.notification_sound_enabled===false)return;
     try{
       const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
-      const context=new AudioCtx(),now=context.currentTime;
-      [740,980].forEach((frequency,index)=>{
-        const oscillator=context.createOscillator(),gain=context.createGain();
-        oscillator.type='sine';oscillator.frequency.value=frequency;
-        gain.gain.setValueAtTime(.0001,now+index*.13);
-        gain.gain.exponentialRampToValueAtTime(.055,now+index*.13+.025);
-        gain.gain.exponentialRampToValueAtTime(.0001,now+index*.13+.18);
-        oscillator.connect(gain);gain.connect(context.destination);
-        oscillator.start(now+index*.13);oscillator.stop(now+index*.13+.19);
-      });
-      setTimeout(()=>context.close().catch(()=>{}),650);
+      if(!notificationAudioContext)notificationAudioContext=new AudioCtx();
+      const play=()=>{
+        const context=notificationAudioContext,now=context.currentTime;
+        [740,980].forEach((frequency,index)=>{
+          const oscillator=context.createOscillator(),gain=context.createGain();
+          oscillator.type='sine';oscillator.frequency.value=frequency;
+          gain.gain.setValueAtTime(.0001,now+index*.13);
+          gain.gain.exponentialRampToValueAtTime(.055,now+index*.13+.025);
+          gain.gain.exponentialRampToValueAtTime(.0001,now+index*.13+.18);
+          oscillator.connect(gain);gain.connect(context.destination);
+          oscillator.start(now+index*.13);oscillator.stop(now+index*.13+.19);
+        });
+      };
+      if(notificationAudioContext.state==='suspended')notificationAudioContext.resume().then(play).catch(()=>{});
+      else play();
     }catch{}
   }
   function showNoticeCard(item){
