@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('maunnTwitch',{
 
 contextBridge.exposeInMainWorld('maunnUpdater',{
  getVersion:()=>ipcRenderer.invoke('updater:get-version'),
+ getStatus:()=>ipcRenderer.invoke('updater:get-status'),
  check:()=>ipcRenderer.invoke('updater:check'),
  install:()=>ipcRenderer.invoke('updater:install'),
  onStatus:callback=>ipcRenderer.on('updater:status',(_event,data)=>callback(data))
