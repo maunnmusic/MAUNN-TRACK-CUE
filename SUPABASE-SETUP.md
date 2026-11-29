@@ -16,7 +16,7 @@ Never put a Supabase **Secret** key or legacy **service_role** key in `supabase-
 2. Run the original migration `supabase/migrations/20261128_social_center.sql` if it has not already been applied.
 3. Run `supabase/migrations/20261129_social_center_v2.sql`. This adds editable public profiles, profile-logo storage, admin role markers, persistent notifications, and announcement broadcasts.
 4. Then run `supabase/migrations/20261130_social_center_v3.sql`. This adds administrator-managed coloured profile tags, online presence and time tracking, profile statistics, and the per-account notification sound preference.
-5. Run `supabase/migrations/20261130_maunn_admin_forum.sql`. This adds the private Forum categories, discussions and replies. Every Forum table is protected by Row Level Security and only accounts in `app_admins` can read or change Forum content.
+5. Run `supabase/migrations/20261130_social_center_v4_admin_forum.sql`. This adds the private Forum categories, discussions and replies. Every Forum table is protected by Row Level Security and only accounts in `app_admins` can read or change Forum content.
 6. Confirm all four migrations have completed successfully. The project should contain the original private `friend-zip-shares` bucket and the public `profile-logos` bucket.
 6. In **Authentication → Providers → Email**, enable **Allow new users to sign up** and decide whether **Confirm email** should be enabled. With confirmation enabled, users click the email link, return to MAUNN, and sign in.
 7. In **Authentication → URL Configuration**, set **Site URL** to:
