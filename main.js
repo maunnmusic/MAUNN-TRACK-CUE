@@ -233,7 +233,7 @@ app.whenReady().then(async()=>{
  if(authRememberSession){try{await fsp.access(authSessionPath())}catch{authRememberSession=true}}
  else{try{await fsp.unlink(authSessionPath())}catch{}}
  ipcMain.handle('window-controls:minimize',event=>{const win=BrowserWindow.fromWebContents(event.sender);if(win&&!win.isDestroyed())win.minimize();return true;});
- ipcMain.handle('window-controls:toggle-maximize',event=>{const win=BrowserWindow.fromWebContents(event.sender);if(!win||win.isDestroyed())return {maximized:false};if(win.isMaximized())win.unmaximize();else win.maximize();return {maximized:win.isMaximized()};});
+ ipcMain.handle('window-controls:toggle-maximize',event=>{const win=BrowserWindow.fromWebContents(event.sender);if(!win||win.isDestroyed())return {maximized:false};if(win.isMaximized()){win.unmaximize();return {maximized:false};}win.maximize();return {maximized:true};});
  ipcMain.handle('window-controls:close',event=>{const win=BrowserWindow.fromWebContents(event.sender);if(win&&!win.isDestroyed())win.close();return true;});
  ipcMain.handle('window-controls:is-maximized',event=>{const win=BrowserWindow.fromWebContents(event.sender);return !!(win&&!win.isDestroyed()&&win.isMaximized());});
  ipcMain.handle('auth-storage:get-remember',()=>authRememberSession);
