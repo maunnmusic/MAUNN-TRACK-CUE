@@ -42,6 +42,23 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2
 .footer{text-align:center;margin-top:26px;color:#767d8d;font-size:10px;letter-spacing:.15em;text-transform:uppercase}
 @media(max-width:980px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.apps{grid-template-columns:1fr}.app-card{min-height:310px}.sub{margin-bottom:22px}.suite-logo{height:84px}}
+
+/* Smooth app selection and launch handoff */
+.app-card{transform-origin:center;transition:transform .55s cubic-bezier(.22,.8,.2,1),opacity .42s ease,filter .42s ease,border-color .35s ease,box-shadow .45s ease}
+.app-card:active{transform:translateY(-1px) scale(.992)}
+.apps.is-launching .app-card{opacity:.22;filter:blur(2px);transform:scale(.965);pointer-events:none}
+.apps.is-launching .app-card.is-selected{opacity:1;filter:none;transform:translateY(-8px) scale(1.035);z-index:5;border-color:#daccb2aa;box-shadow:0 0 0 1px #daccb233,0 32px 100px #000b,0 0 45px #daccb222}
+.launch[disabled]{cursor:wait;opacity:.85}
+#appLaunchOverlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:rgba(10,11,16,.0);backdrop-filter:blur(0);opacity:0;visibility:hidden;transition:opacity .45s ease,backdrop-filter .45s ease,background .45s ease;pointer-events:none}
+#appLaunchOverlay.show{opacity:1;visibility:visible;background:rgba(10,11,16,.76);backdrop-filter:blur(18px)}
+.launch-loader{display:grid;justify-items:center;gap:18px;text-align:center;transform:translateY(16px) scale(.96);opacity:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s ease}
+#appLaunchOverlay.show .launch-loader{transform:translateY(0) scale(1);opacity:1}
+.launch-ring{width:58px;height:58px;border:1px solid #daccb255;border-top-color:#f2e5d2;border-right-color:#daccb2;border-radius:50%;animation:maunnLaunchSpin .9s linear infinite;box-shadow:0 0 28px #daccb21c}
+.launch-caption{font:11px 'Granse',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e6d8c2}
+.launch-app-name{font:22px 'Brigends Expanded',Impact,sans-serif;letter-spacing:.04em;color:#f3eadc;margin-top:5px}
+@keyframes maunnLaunchSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.app-card,#appLaunchOverlay,.launch-loader{transition-duration:.01ms!important}.launch-ring{animation-duration:2.5s}}
+
 </style>
 </head>
 <body>
@@ -77,11 +94,49 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#2
 </div>
 <div class="footer">MAUNN SOFTWARE SUITE · ONE ACCOUNT · ONE COMMUNITY</div>
 </main>
+<div id="appLaunchOverlay" aria-live="polite" aria-busy="true">
+ <div class="launch-loader">
+  <div class="launch-ring" aria-hidden="true"></div>
+  <div><div class="launch-caption">MAUNN SOFTWARE SUITE</div><div class="launch-app-name" id="launchAppName">Loading workspace</div></div>
+ </div>
+</div>
 <script>
-document.getElementById('launchCue').addEventListener('click',()=>window.maunnLauncher.openApp('track-cue'));
-document.getElementById('launchTools').addEventListener('click',()=>window.maunnLauncher.openApp('production-tools'));
-document.getElementById('launchSocial').addEventListener('click',()=>window.maunnLauncher.openApp('social-center'));
-document.getElementById('launchForum').addEventListener('click',()=>window.maunnLauncher.openApp('forum').catch(error=>alert(error.message||'Admin access required.')));
+const launchApps=[
+ ['launchCue','track-cue','MAUNN TRACK CUE'],
+ ['launchTools','production-tools','MAUNN PRODUCTION TOOLS'],
+ ['launchSocial','social-center','MAUNN SOCIAL CENTER'],
+ ['launchForum','forum','MAUNN FORUM']
+];
+let appLaunchPending=false;
+function launchWorkspace(buttonId,choice,label){
+ if(appLaunchPending)return;
+ appLaunchPending=true;
+ const button=document.getElementById(buttonId);
+ const card=button.closest('.app-card');
+ const apps=document.querySelector('.apps');
+ apps.classList.add('is-launching');
+ card.classList.add('is-selected');
+ document.querySelectorAll('.launch').forEach(btn=>btn.disabled=true);
+ document.getElementById('launchAppName').textContent=label;
+ document.getElementById('appLaunchOverlay').classList.add('show');
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const delay=reduced?40:560;
+ window.setTimeout(async()=>{
+  try{await window.maunnLauncher.openApp(choice)}
+  catch(error){
+   appLaunchPending=false;
+   apps.classList.remove('is-launching');
+   card.classList.remove('is-selected');
+   document.querySelectorAll('.launch').forEach(btn=>btn.disabled=false);
+   document.getElementById('appLaunchOverlay').classList.remove('show');
+   if(choice==='forum')alert(error.message||'Admin access required.');
+   else alert(error.message||'Could not open the MAUNN workspace.');
+  }
+ },delay);
+}
+launchApps.forEach(([buttonId,choice,label])=>{
+ document.getElementById(buttonId).addEventListener('click',()=>launchWorkspace(buttonId,choice,label));
+});
 </script>
 <script src="./node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
 <script src="supabase-config.js"></script>
