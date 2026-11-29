@@ -538,12 +538,18 @@ async function init(){
   try{
     const valid=await guardSession();
     if(!valid)return;
+    const {error:presenceError}=await supabaseClient.rpc('maunn_presence_heartbeat');
+    if(presenceError)console.warn('Presence heartbeat:',presenceError.message);
     await refreshOnlineIds();
     await refreshFriends();
     viewedProfileId=user.id;
     await viewProfile(user.id);
     await loadOnlineUsers();
-    setInterval(loadOnlineUsers,30000);
+    setInterval(()=>{
+      loadOnlineUsers();
+      const active=document.querySelector('.panel.active');
+      if(active?.id==='panel-profile')viewProfile(viewedProfileId||user.id);
+    },30000);
     startRealtime();
     loadGlobalMessages();
     if(isAdmin)loadAnnouncements();
