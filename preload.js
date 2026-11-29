@@ -19,7 +19,7 @@ window.addEventListener('DOMContentLoaded',()=>{
   :root{--maunn-titlebar-height:42px;--maunn-titlebar-accent:${accent}}
   body{padding-top:var(--maunn-titlebar-height)!important;min-height:calc(100vh - var(--maunn-titlebar-height))!important}
   body>.top,body>.focus-sticky-header,body>header{position:relative!important;top:auto!important;z-index:10!important}
-  #maunnCustomTitlebar{position:fixed;inset:0 0 auto 0;height:var(--maunn-titlebar-height);z-index:2147483647;display:flex;align-items:center;gap:11px;padding:0 9px 0 13px;background:linear-gradient(105deg,#0b0d13f7,#171923f5 55%,#0c0e14f7);border-bottom:1px solid color-mix(in srgb,var(--maunn-titlebar-accent) 34%,transparent);box-shadow:0 5px 20px #0003,inset 0 1px #ffffff08;backdrop-filter:blur(18px);color:#e8eaf0;font:12px/1.2 "Segoe UI",Arial,sans-serif;user-select:none;-webkit-app-region:drag}
+  #maunnCustomTitlebar{position:fixed;inset:0 0 auto 0;height:var(--maunn-titlebar-height);z-index:2147483647;display:flex;align-items:center;gap:11px;padding:0 138px 0 13px;background:linear-gradient(105deg,#0b0d13f7,#171923f5 55%,#0c0e14f7);border-bottom:1px solid color-mix(in srgb,var(--maunn-titlebar-accent) 34%,transparent);box-shadow:0 5px 20px #0003,inset 0 1px #ffffff08;backdrop-filter:blur(18px);color:#e8eaf0;font:12px/1.2 "Segoe UI",Arial,sans-serif;user-select:none;-webkit-app-region:drag}
   #maunnCustomTitlebar .maunn-titlebar-drag{display:flex;align-items:center;gap:10px;min-width:0;flex:1;height:100%;-webkit-app-region:drag}
   #maunnCustomTitlebar .maunn-titlebar-mark{width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--maunn-titlebar-accent) 72%,transparent);border-radius:5px;color:var(--maunn-titlebar-accent);font:800 13px/1 "Segoe UI",Arial,sans-serif;letter-spacing:-.08em;text-shadow:0 0 12px color-mix(in srgb,var(--maunn-titlebar-accent) 50%,transparent);background:color-mix(in srgb,var(--maunn-titlebar-accent) 9%,#101219)}
   #maunnCustomTitlebar .maunn-titlebar-brand{font-weight:800;letter-spacing:.16em;font-size:10px;color:#f0f1f5;white-space:nowrap}
@@ -38,22 +38,10 @@ window.addEventListener('DOMContentLoaded',()=>{
  document.head.appendChild(style);
  const bar=document.createElement('div');
  bar.id='maunnCustomTitlebar';
- bar.innerHTML='<div class="maunn-titlebar-drag" title="Double-click to maximize or restore"><span class="maunn-titlebar-mark">M</span><span class="maunn-titlebar-brand">MAUNN</span><span class="maunn-titlebar-separator"></span><span class="maunn-titlebar-page"></span></div><div class="maunn-titlebar-controls"><button class="maunn-window-btn minimize" type="button" aria-label="Minimize" title="Minimize"><svg viewBox="0 0 16 16"><path d="M3 8.5h10"/></svg></button><button class="maunn-window-btn maximize" type="button" aria-label="Maximize" title="Maximize"><svg viewBox="0 0 16 16"><rect x="3.25" y="3.25" width="9.5" height="9.5" rx=".6"/></svg></button><button class="maunn-window-btn close" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></div>';
+ bar.innerHTML='<div class="maunn-titlebar-drag" title="Drag to move window"><span class="maunn-titlebar-mark">M</span><span class="maunn-titlebar-brand">MAUNN</span><span class="maunn-titlebar-separator"></span><span class="maunn-titlebar-page"></span></div><div class="maunn-titlebar-native-controls" aria-hidden="true"></div>';
  bar.querySelector('.maunn-titlebar-page').textContent=title;
  document.body.prepend(bar);
- const maxButton=bar.querySelector('.maximize');
- const updateState=maximized=>{
-  bar.dataset.maximized=maximized?'true':'false';
-  maxButton.setAttribute('aria-label',maximized?'Restore':'Maximize');
-  maxButton.title=maximized?'Restore':'Maximize';
-  maxButton.innerHTML=maximized?'<svg viewBox="0 0 16 16"><path d="M5.25 3.25h7.5v7.5"/><rect x="3.25" y="5.25" width="7.5" height="7.5" rx=".6"/></svg>':'<svg viewBox="0 0 16 16"><rect x="3.25" y="3.25" width="9.5" height="9.5" rx=".6"/></svg>';
- };
- bar.querySelector('.minimize').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();window.maunnWindowControls.minimize().catch(()=>{});});
- maxButton.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();try{const state=await window.maunnWindowControls.toggleMaximize();updateState(!!state.maximized)}catch{}});
- bar.querySelector('.close').addEventListener('click',event=>{event.preventDefault();event.stopPropagation();window.maunnWindowControls.close().catch(()=>{});});
- bar.querySelector('.maunn-titlebar-drag').addEventListener('dblclick',async event=>{event.preventDefault();try{const state=await window.maunnWindowControls.toggleMaximize();updateState(!!state.maximized)}catch{}});
- window.maunnWindowControls.isMaximized().then(updateState).catch(()=>{});
- window.maunnWindowControls.onState(state=>updateState(!!state.maximized));
+
 });
 
 contextBridge.exposeInMainWorld('maunnDiscord',{
